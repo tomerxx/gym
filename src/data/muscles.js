@@ -30,7 +30,8 @@ const EXCEPTIONS = {
       61, 62, 63, 64, 65, 66, 68, 69, 74, 78, 79, 80, 84, 85, 86, 89, 90, 91, 95, 96, 100, 102, 104,
       105, 107, 109, 111, 112,
     ],
-    forearms: [12, 20, 114],
+    // כפיפות שורש כף יד, וכפיפות באחיזה הפוכה שמעבירות את העומס לאמה
+    forearms: [12, 20, 73, 92, 98, 108, 114, 115],
   },
   back: {
     lowerBack: [3, 4, 6, 9, 21, 27, 31, 44, 45, 46, 47],
@@ -59,7 +60,8 @@ export const getMuscle = (exerciseId) => muscleById.get(exerciseId);
  * האזורים שאפשר לסמן במפת הגוף, לפי סדר האימון: שרירים גדולים קודם.
  * muscles - השרירים שנצבעים
  * pattern - מאיזה שריר לוקחים כל תרגיל, לפי הסדר, במחזוריות
- * min     - מספר תרגילים מינימלי, כדי שכל חלקי האזור ייכללו
+ * min, max - מספר תרגילים מינימלי, כדי שכל חלקי האזור ייכללו, ומקסימלי
+ * preferred - תרגילים מועדפים לאזור, לפני המועדפים של השריר
  */
 export const BODY_REGIONS = [
   {
@@ -87,6 +89,18 @@ export const BODY_REGIONS = [
     pattern: ['biceps', 'triceps'],
     min: 2,
   },
+  { id: 'forearms', name: 'אמות', muscles: ['forearms'], pattern: ['forearms'], min: 1 },
+  {
+    // השרירים שמפעילים את כף היד נמצאים באמה, ולכן התרגילים הם תרגילי אמה עם דגש על האחיזה
+    id: 'hands',
+    name: 'כפות ידיים',
+    note: 'חיזוק האחיזה',
+    muscles: ['hands'],
+    pattern: ['forearms'],
+    preferred: ['arm-114', 'arm-20', 'arm-12'],
+    min: 1,
+    max: 3,
+  },
   { id: 'calves', name: 'שוקיים', muscles: ['calves', 'shins'], pattern: ['calves'], min: 1 },
   {
     id: 'abs',
@@ -110,6 +124,7 @@ const PREFERRED = {
   ],
   biceps: ['arm-24', 'arm-55', 'arm-101', 'arm-57', 'arm-52'],
   triceps: ['arm-36', 'arm-80', 'arm-104', 'arm-62', 'arm-112'],
+  forearms: ['arm-73', 'arm-92', 'arm-20', 'arm-12', 'arm-114', 'arm-98'],
   upperBack: ['back-011', 'back-043', 'back-024', 'back-016', 'back-034'],
   lowerBack: ['back-031', 'back-027', 'back-047'],
   traps: ['shoulders-030', 'shoulders-004'],
@@ -125,19 +140,25 @@ const PREFERRED = {
 // ככל שמסמנים יותר אזורים, לוקחים פחות תרגילים מכל אחד, כדי שהאימון לא יתארך מדי
 const EXERCISES_PER_REGION = [6, 4, 3, 2, 2];
 
-function pickExercises(region, count, isVisible) {
+// ממספר האזורים הזה התוכנית נקראת "גוף מלא", במקום שם ארוך עם כל האזורים
+const FULL_BODY_REGIONS = 7;
+
+function pickExercises(region, regionCount, isAvailable) {
+  const count = Math.min(Math.max(regionCount, region.min), region.max ?? Infinity);
+  const sources = [...new Set([...region.pattern, ...region.muscles])];
   const queues = Object.fromEntries(
-    region.muscles.map((muscle) => {
-      const preferred = (PREFERRED[muscle] ?? []).map(findExercise);
+    sources.map((muscle) => {
+      const ids = new Set([...(region.preferred ?? []), ...(PREFERRED[muscle] ?? [])]);
+      const preferred = [...ids].map(findExercise);
       const rest = EXERCISES.filter((ex) => getMuscle(ex.id) === muscle && !preferred.includes(ex));
-      return [muscle, [...preferred, ...rest].filter(isVisible)];
+      return [muscle, [...preferred, ...rest].filter(isAvailable)];
     })
   );
   const picked = [];
   for (let i = 0; picked.length < count; i += 1) {
     const wanted = region.pattern[i % region.pattern.length];
     // כשאין עוד תרגילים לשריר המבוקש, ממשיכים לשריר אחר באותו אזור
-    const queue = [wanted, ...region.muscles].map((m) => queues[m]).find((q) => q.length > 0);
+    const queue = [wanted, ...sources].map((m) => queues[m]).find((q) => q.length > 0);
     if (!queue) break;
     picked.push(queue.shift().id);
   }
@@ -153,13 +174,14 @@ export function buildProgram(regionIds, isVisible) {
   const count = EXERCISES_PER_REGION[regions.length - 1] ?? 1;
   const names = regions.map((region) => region.name);
   const name =
-    names.length === BODY_REGIONS.length
+    names.length >= FULL_BODY_REGIONS
       ? 'גוף מלא'
       : [names.slice(0, -1).join(', '), names.at(-1)].filter(Boolean).join(' ו');
-  return {
-    name,
-    exerciseIds: regions.flatMap((region) =>
-      pickExercises(region, Math.max(count, region.min), isVisible)
-    ),
-  };
+  // אמות וכפות ידיים חולקות תרגילים: כל תרגיל נכנס פעם אחת
+  const exerciseIds = [];
+  regions.forEach((region) => {
+    const isAvailable = (ex) => isVisible(ex) && !exerciseIds.includes(ex.id);
+    exerciseIds.push(...pickExercises(region, count, isAvailable));
+  });
+  return { name, exerciseIds };
 }
