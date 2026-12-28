@@ -58,6 +58,19 @@ button:focus-visible {
   padding: 28px 36px;
 }
 
+/*
+ * Android TV מדווח בדרך כלל על מסך של 960x540, גם בטלוויזיות 1080p ו-4K, ולכן הכול נראה ענק.
+ * מקטינים את התצוגה כך שייכנס תוכן כמו במסך של 1440x810. הטקסט נשאר חד.
+ * הגובה המינימלי (500px) מוציא מהכלל טלפונים לרוחב.
+ */
+@media (min-width: 900px) and (min-height: 500px) and (max-height: 600px) {
+  .app {
+    --tv-zoom: 0.667;
+    zoom: var(--tv-zoom);
+    min-height: calc(100vh / var(--tv-zoom));
+  }
+}
+
 /* בסיס משותף לכפתורים */
 .btn {
   border: 2px solid transparent;
