@@ -48,8 +48,9 @@ export default function App() {
   const rootRef = useRef(null);
 
   useEffect(() => {
-    saveState({ weights, programs, hidden });
-  }, [weights, programs, hidden]);
+    // הגרסה נשמרת כפי שנטענה, כדי שלשונית ישנה לא תסמן שהתוכניות המוכנות כבר נוספו
+    saveState({ starterVersion: initial.starterVersion, weights, programs, hidden });
+  }, [initial, weights, programs, hidden]);
 
   const isVisible = (exercise) =>
     !hidden.equipment.includes(exercise.equipment) && !hidden.exercises.includes(exercise.id);

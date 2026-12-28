@@ -4,7 +4,7 @@ import { STARTER_PROGRAMS, STARTER_WEIGHTS } from './starterPrograms.js';
 const STORAGE_KEY = 'home_gym_tv_state_v1';
 
 // מעלים את המספר כדי להוסיף תוכניות מוכנות חדשות גם למי שכבר השתמש באתר
-const STARTER_VERSION = 1;
+const STARTER_VERSION = 2;
 
 // התוכניות לדוגמה מהגרסה הקודמת. מוחלפות בתוכניות המוכנות רק אם לא נערכו
 const OLD_SAMPLES = [
@@ -100,6 +100,7 @@ function addStarters({ weights, programs, ...rest }) {
   const missing = STARTER_PROGRAMS.filter(({ id }) => !kept.some((program) => program.id === id));
   return {
     ...rest,
+    starterVersion: STARTER_VERSION,
     weights: { ...weights, ...Object.fromEntries(untouched) },
     programs: [...kept, ...missing],
   };
@@ -121,6 +122,7 @@ export function loadState() {
   const programs = Array.isArray(saved.programs) ? saved.programs : [];
 
   const state = {
+    starterVersion: saved.starterVersion,
     weights: { ...defaultWeights, ...savedWeights },
     programs: programs.filter(isValidProgram).map((program) => ({
       ...program,
@@ -137,7 +139,7 @@ export function loadState() {
 
 export function saveState(state) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, starterVersion: STARTER_VERSION }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // האחסון חסום או מלא: ממשיכים לעבוד בלי שמירה
   }
