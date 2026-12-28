@@ -30,6 +30,8 @@ function findNearest(root, current, direction) {
   for (const el of root.querySelectorAll(FOCUSABLE)) {
     if (el === current) continue;
     if (isFloating(el, current)) continue;
+    // לתפריט העליון מגיעים רק בחץ למעלה. בלי זה, חץ לצד שאין בו כלום קופץ אליו
+    if (horizontal && el.closest('header') !== current.closest('header')) continue;
     const to = el.getBoundingClientRect();
 
     const distance = {

@@ -10,6 +10,7 @@ import '../styles/body-map.css';
  */
 const STOPS = {
   front: {
+    traps: [300, 256, 130, 30],
     shoulders: [195, 290, 339, 40],
     chest: [255, 338, 218, 92],
     arms: [182, 405, 62, 90],
@@ -20,6 +21,7 @@ const STOPS = {
     calves: [251, 1000, 226, 215],
   },
   back: {
+    traps: [1019, 256, 130, 30],
     shoulders: [914, 290, 339, 38],
     back: [970, 338, 228, 270],
     arms: [899, 400, 62, 120],
