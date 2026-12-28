@@ -49,22 +49,17 @@ export default function ExercisesScreen({
   };
 
   const renderManaged = (ex) => {
-    const equipmentEnabled = !hidden.equipment.includes(ex.equipment);
     const enabled = !hidden.exercises.includes(ex.id);
     return (
       <ExerciseCard
         key={ex.id}
         exercise={ex}
-        off={!enabled || !equipmentEnabled}
-        // כשהציוד כולו כבוי, מפעילים קודם את הציוד
-        disabled={!equipmentEnabled}
-        pressed={enabled && equipmentEnabled}
+        off={!enabled}
+        pressed={enabled}
         onClick={() => onToggleHidden('exercises', ex.id)}
       >
-        <span className="exercise-card__state">
-          {!equipmentEnabled ? '✕ הציוד כבוי' : enabled ? '✓ מופעל' : '✕ כבוי'}
-        </span>
-        {equipmentEnabled && <span>{enabled ? 'לחץ לכיבוי' : 'לחץ להפעלה'}</span>}
+        <span className="exercise-card__state">{enabled ? '✓ מופעל' : '✕ כבוי'}</span>
+        <span>{enabled ? 'לחץ לכיבוי' : 'לחץ להפעלה'}</span>
       </ExerciseCard>
     );
   };
@@ -74,8 +69,9 @@ export default function ExercisesScreen({
       <ExerciseBrowser
         filter={filter}
         onFilterChange={onFilterChange}
-        // במצב התאמה מוצגים גם התרגילים הכבויים, כדי שאפשר יהיה להפעיל אותם
-        isVisible={managing ? undefined : isVisible}
+        // במצב התאמה מוצגים גם תרגילים שכובו אחד-אחד, כדי שאפשר יהיה להפעיל אותם.
+        // תרגילים של ציוד כבוי מוסתרים, ומפעילים אותם דרך כפתור הציוד
+        isVisible={managing ? (ex) => !hidden.equipment.includes(ex.equipment) : isVisible}
         autofocus
         focusExerciseId={lastExerciseId}
         renderCard={managing ? renderManaged : renderSelectable}
