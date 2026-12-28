@@ -1,8 +1,13 @@
 import { EXERCISES } from './exercises.js';
+import { STARTER_PROGRAMS, STARTER_WEIGHTS } from './starterPrograms.js';
 
 const STORAGE_KEY = 'home_gym_tv_state_v1';
 
-const DEFAULT_PROGRAMS = [
+// מעלים את המספר כדי להוסיף תוכניות מוכנות חדשות גם למי שכבר השתמש באתר
+const STARTER_VERSION = 1;
+
+// התוכניות לדוגמה מהגרסה הקודמת. מוחלפות בתוכניות המוכנות רק אם לא נערכו
+const OLD_SAMPLES = [
   {
     id: 'prog-full-body',
     name: 'אימון גוף מלא בסיסי',
@@ -75,41 +80,64 @@ const isValidProgram = (program) =>
 const stringList = (value) =>
   Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 
-export function loadState() {
-  const defaultWeights = Object.fromEntries(EXERCISES.map((ex) => [ex.id, ex.defaultWeight]));
+const isUntouchedSample = (program) =>
+  OLD_SAMPLES.some(
+    (sample) =>
+      sample.id === program.id &&
+      sample.name === program.name &&
+      sample.exerciseIds.join() === program.exerciseIds.join()
+  );
 
+const equipmentWeights = Object.fromEntries(EXERCISES.map((ex) => [ex.id, ex.defaultWeight]));
+const defaultWeights = { ...equipmentWeights, ...STARTER_WEIGHTS };
+
+// הוספה חד-פעמית של התוכניות והמשקלים המוכנים, בלי לדרוס מה שהמשתמש שינה
+function addStarters({ weights, programs, ...rest }) {
+  const untouched = Object.entries(STARTER_WEIGHTS).filter(
+    ([id]) => weights[id] === equipmentWeights[id]
+  );
+  const kept = programs.filter((program) => !isUntouchedSample(program));
+  const missing = STARTER_PROGRAMS.filter(({ id }) => !kept.some((program) => program.id === id));
+  return {
+    ...rest,
+    weights: { ...weights, ...Object.fromEntries(untouched) },
+    programs: [...kept, ...missing],
+  };
+}
+
+function readSaved() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    const savedWeights = Object.fromEntries(
-      Object.entries(saved.weights || {}).map(([id, weight]) => [currentId(id), weight])
-    );
-    return {
-      weights: { ...defaultWeights, ...savedWeights },
-      // רשימה ריקה תקינה: המשתמש מחק את כל התוכניות
-      programs: Array.isArray(saved.programs)
-        ? saved.programs.filter(isValidProgram).map((program) => ({
-            ...program,
-            exerciseIds: [...new Set(program.exerciseIds.map(currentId))],
-          }))
-        : DEFAULT_PROGRAMS,
-      // ציוד ותרגילים שהמשתמש כיבה. הם מוסתרים, לא נמחקים
-      hidden: {
-        equipment: stringList(saved.hidden?.equipment),
-        exercises: stringList(saved.hidden?.exercises),
-      },
-    };
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
   } catch {
-    return {
-      weights: defaultWeights,
-      programs: DEFAULT_PROGRAMS,
-      hidden: { equipment: [], exercises: [] },
-    };
+    return {};
   }
+}
+
+export function loadState() {
+  const saved = readSaved();
+  const savedWeights = Object.fromEntries(
+    Object.entries(saved.weights || {}).map(([id, weight]) => [currentId(id), weight])
+  );
+  const programs = Array.isArray(saved.programs) ? saved.programs : [];
+
+  const state = {
+    weights: { ...defaultWeights, ...savedWeights },
+    programs: programs.filter(isValidProgram).map((program) => ({
+      ...program,
+      exerciseIds: [...new Set(program.exerciseIds.map(currentId))],
+    })),
+    // ציוד ותרגילים שהמשתמש כיבה. הם מוסתרים, לא נמחקים
+    hidden: {
+      equipment: stringList(saved.hidden?.equipment),
+      exercises: stringList(saved.hidden?.exercises),
+    },
+  };
+  return saved.starterVersion === STARTER_VERSION ? state : addStarters(state);
 }
 
 export function saveState(state) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, starterVersion: STARTER_VERSION }));
   } catch {
     // האחסון חסום או מלא: ממשיכים לעבוד בלי שמירה
   }
