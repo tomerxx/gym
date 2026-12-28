@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קטלוג תרגילי כושר לפי קבוצות שרירים (v2.1)</title>
+    <!-- טעינת גופן Heebo בעברית -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- טעינת Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* מעבר CSS חלק בין תמונה 1 לתמונה 2 */
+        .exercise-img {
+            transition: opacity 0.55s cubic-bezier(0.45, 0, 0.55, 1), transform 0.55s cubic-bezier(0.45, 0, 0.55, 1);
+            object-fit: contain;
+            will-change: opacity, transform;
+        }
+
+        /* הסתרת סרגל גלילה אופקי בלשוניות */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* עיצוב סליידר מהירות */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #0d9488;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(13, 148, 136, 0.45);
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #0d9488;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(13, 148, 136, 0.45);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- סרגל עליון ובקרות -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-900 border border-teal-200">
+                            גרסה v2.1
+                        </span>
+                        <span class="text-xs font-semibold text-slate-500">
+                            6 קבוצות שרירים &bull; דאטה מעודכן לידיים (75 תרגילים) וכלל קבוצות השרירים
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                        קטלוג תרגילי כושר לפי קבוצות שרירים
+                    </h1>
+                    <p class="text-sm text-slate-500 mt-0.5">
+                        מוצגים <span id="shownCount" class="font-bold text-teal-700">0</span> מתוך <span id="totalCount" class="font-bold text-slate-700">0</span> תרגילים &bull;
+                        <span id="imageHealthStatus" class="font-semibold text-emerald-700">בודק תקינות תמונות...</span>
+                    </p>
+                </div>
+
+                <!-- חיפוש, מהירות והשהיה/הפעלה -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto">
+                    <div class="relative flex-grow sm:w-64">
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="חיפוש לפי תרגיל, תיאור או ציוד..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all"
+                        >
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 flex-1 sm:flex-none">
+                            <span class="text-xs font-medium text-slate-500 whitespace-nowrap">קצב:</span>
+                            <input
+                                type="range"
+                                id="speedSlider"
+                                min="0.3"
+                                max="2.0"
+                                step="0.05"
+                                value="0.75"
+                                class="w-24 sm:w-28 h-1.5 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-teal-600"
+                                aria-label="קצב החלפת תמונות בשניות"
+                            >
+                            <span id="speedValue" class="text-xs font-bold text-teal-700 min-w-[44px] text-center">0.75s</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="togglePlayBtn"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer shrink-0"
+                            aria-label="השהה או הפעל את כל האנימציות"
+                        >
+                            <svg id="playIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <svg id="pauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                            </svg>
+                            <span id="togglePlayText">השהה הכל</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- לשוניות קבוצות שרירים ראשיות -->
+            <div class="pt-2 border-t border-slate-100">
+                <nav id="muscleGroupTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="סינון לפי קבוצת שרירים">
+                    <!-- כפתורי קבוצות השרירים יוזרקו כאן -->
+                </nav>
+            </div>
+
+            <!-- לשוניות תתי-קטגוריות ציוד + פילטר תמונות שבורות -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pt-2 border-t border-slate-100">
+                <nav id="equipmentTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="סינון לפי ציוד">
+                    <!-- כפתורי הציוד יוזרקו כאן -->
+                </nav>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        id="filterBrokenBtn"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+                    >
+                        <span>כשלי טעינה</span>
+                        <span id="brokenCountBadge" class="bg-rose-600 text-white px-1.5 py-0.2 rounded-full text-[11px]">0</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="resetAllBtn"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                    >
+                        איפוס
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- תוכן ראשי -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- הנחיית שימוש וסטטוס -->
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-teal-950 bg-teal-50/90 border border-teal-100 rounded-xl px-4 py-2.5">
+            <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-teal-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>מעבר עכבר על כרטיס משהה אותו; לחיצה על כרטיס מחליפה ידנית בין שלב 1 לשלב 2. הגדרות וסינונים נשמרים אוטומטית בדפדפן.</span>
+            </div>
+        </div>
+
+        <!-- רשת הכרטיסים -->
+        <div id="exercisesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- הכרטיסים יוזרקו כאן -->
+        </div>
+
+        <!-- מצב ריק -->
+        <div id="emptyState" class="hidden text-center py-20 bg-white rounded-2xl border border-slate-200 mt-4">
+            <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <h3 class="text-lg font-bold text-slate-700">לא נמצאו תרגילים התואמים לסינון</h3>
+            <p class="text-slate-500 text-sm mt-1">נסו לשנות את קבוצת השרירים, סוג הציוד, מילת החיפוש או לאפס את הסינון.</p>
+            <button type="button" id="emptyResetBtn" class="mt-4 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer">
+                הצג את כל התרגילים
+            </button>
+        </div>
+    </main>
+
+    <!-- תחתית הדף -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-slate-500">
+            קטלוג תרגילי כושר לפי קבוצות שרירים &bull; גרסה v2.1 &bull; מעבר חלק <code class="text-xs">cubic-bezier(0.45, 0, 0.55, 1)</code>
+        </div>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'exercises_catalog_v2_1_state';
+
+        // קבוצות שרירים ראשיות
+        const muscleGroups = [
+            { id: 'all', name: 'הכל' },
+            { id: 'chest', name: 'חזה' },
+            { id: 'shoulders', name: 'כתפיים' },
+            { id: 'legs', name: 'רגליים' },
+            { id: 'back', name: 'גב' },
+            { id: 'arms', name: 'ידיים' },
+            { id: 'abs', name: 'בטן' }
+        ];
+
+        // תתי-קטגוריות ציוד
+        const equipmentCategories = [
+            { id: 'all', name: 'הכל' },
+            { id: 'barbell', name: 'מוט' },
+            { id: 'dumbbell', name: 'משקולות' },
+            { id: 'cable', name: 'כבלים / פולי' },
+            { id: 'machine', name: 'מכשירים' },
+            { id: 'smith', name: 'סמית׳' },
+            { id: 'bodyweight_gear', name: 'משקל גוף / אביזרים' },
+            { id: 'bands_straps_kettlebell', name: 'גומיות / רצועות / קטלבל' }
+        ];
+
+        // מערך התרגילים המלא לפי 6 קבוצות שרירים (ידיים מעודכן במלואו עם 75 התרגילים התקינים מ-PDF)
+        const exercises = [
+            // ================= חזה (CHEST) =================
+            {
+                id: 'chest-1',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'לחיצת חזה במוט',
+                description: 'לחיצת חזה שטוחה קלאסית במוט',
+                img1: 'https://liftlog.plus/assets/exercises/gv_67de0c3c30b740c0853988b73bdb28a8_0-b8262987373a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_67de0c3c30b740c0853988b73bdb28a8_1-0d3372a5eee4.webp'
+            },
+            {
+                id: 'chest-2',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'לחיצת חזה במוט בשיפוע חיובי',
+                description: 'לחיצה על ספסל משופע לחלק העליון של החזה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_6a9ca87b446840bc92a15c1f35535401_0-450f34f1092b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_6a9ca87b446840bc92a15c1f35535401_1-4ac5da776b6a.webp'
+            },
+            {
+                id: 'chest-3',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'לחיצת חזה במוט בשיפוע שלילי',
+                description: 'לחיצה על ספסל בשיפוע שלילי לחזה התחתון',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f36429cc2076468d80f5effb13ee0159_0-64ccb9ba78c9.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f36429cc2076468d80f5effb13ee0159_1-5ca59cc4f7c5.webp'
+            },
+            {
+                id: 'chest-4',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'לחיצת חזה במשקולות',
+                description: 'לחיצה שטוחה במשקולות יד לטווח תנועה מלא',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f1e286f4905544709888a65fafee26e3_0-1404e3a86cae.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f1e286f4905544709888a65fafee26e3_1-0deb0164235c.webp'
+            },
+            {
+                id: 'chest-5',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'לחיצת חזה במשקולות בשיפוע חיובי',
+                description: 'לחיצת משקולות יד על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_58df320cb0144505ba08188e4432047e_0-7883b110b6e8.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_58df320cb0144505ba08188e4432047e_1-4260b2e0a2f6.webp'
+            },
+            {
+                id: 'chest-6',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'קרוס אובר בכבלים לחזה',
+                description: 'קירוב ידיים כנגד התנגדות כבלים',
+                img1: 'https://liftlog.plus/assets/exercises/gv_41b711a385e34d7b9bcd491915b3edba_0-90b02f073728.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_41b711a385e34d7b9bcd491915b3edba_1-c2008f924f5b.webp'
+            },
+            {
+                id: 'chest-7',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'לחיצת חזה במכונה',
+                description: 'לחיצה מודרכת במכונת חזה ייעודית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9cc57df793ae47f1882f5b10beedc13c_0-edb0d8695158.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9cc57df793ae47f1882f5b10beedc13c_1-e5c496a5da3c.webp'
+            },
+            {
+                id: 'chest-8',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'smith',
+                equipmentLabel: 'סמית׳',
+                title: 'לחיצת חזה בסמית׳ בשיפוע חיובי',
+                description: 'לחיצה מבוקרת במסילה של מכונת סמית׳',
+                img1: 'https://liftlog.plus/assets/exercises/gv_2890b0c35f2c44d88458489415ce63e1_0-1aaa6063d8c2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_2890b0c35f2c44d88458489415ce63e1_1-799ea682afcc.webp'
+            },
+            {
+                id: 'chest-9',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'שכיבות סמיכה קלאסיות',
+                description: 'עבודת חזה וכתפיים במשקל גוף',
+                img1: 'https://liftlog.plus/assets/exercises/gv_ca1d51eff66b4aa38c9476385008e753_0-e3ca914d2c07.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_ca1d51eff66b4aa38c9476385008e753_1-32dbe328985e.webp'
+            },
+            {
+                id: 'chest-10',
+                muscle: 'chest',
+                muscleLabel: 'חזה',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'לחיצת חזה כנגד גומייה',
+                description: 'לחיצת חזה בעמידה או שכיבה כנגד גומייה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b006efb4e7344148a0ddc2d44512fe86_0-be979f8d772c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b006efb4e7344148a0ddc2d44512fe86_1-509ad9bfe6ed.webp'
+            },
+
+            // ================= כתפיים (SHOULDERS) =================
+            {
+                id: 'sh-1',
+                muscle: 'shoulders',
+                muscleLabel: 'כתפיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'לחיצת כתפיים בעמידה במוט',
+                description: 'לחיצה מעל הראש לחיזוק הכתף הקדמית והאמצעית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_65e56227f6e249ac873e655c981c4ff4_0-d4f2c3b211c2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_65e56227f6e249ac873e655c981c4ff4_1-1cfd8f57d4b7.webp'
+            },
+            {
+                id: 'sh-2',
+                muscle: 'shoulders',
+                muscleLabel: 'כתפיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'הרחקת כתפיים לצדדים במשקולות',
+                description: 'הרמת משקולות יד לצדדים לכתף האמצעית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_c932f1777b5c4433ae98a7ae3e65d910_0-822cb941c3f2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_c932f1777b5c4433ae98a7ae3e65d910_1-f61b2c455f2b.webp'
+            },
+            {
+                id: 'sh-3',
+                muscle: 'shoulders',
+                muscleLabel: 'כתפיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'לחיצת כתפיים בישיבה במשקולות',
+                description: 'לחיצת כתפיים בישיבה במשקולות יד',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a80bcbbcd26241f6bf2aa126b842798d_0-af1203f14709.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a80bcbbcd26241f6bf2aa126b842798d_1-e2f11b997c87.webp'
+            },
+            {
+                id: 'sh-4',
+                muscle: 'shoulders',
+                muscleLabel: 'כתפיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'הרחקת כתפיים בכבל',
+                description: 'הרחקה חד-צדדית כנגד התנגדות כבל רציפה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_94b3ea9a56d445e096a39e13c741b3f9_0-3b693f33351b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_94b3ea9a56d445e096a39e13c741b3f9_1-5aee61f6a200.webp'
+            },
+            {
+                id: 'sh-5',
+                muscle: 'shoulders',
+                muscleLabel: 'כתפיים',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'לחיצת כתפיים במכונה',
+                description: 'לחיצת כתפיים מודרכת במכונה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_8ec277d1491b448587b4b296f93b23a3_0-560352df84bf.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_8ec277d1491b448587b4b296f93b23a3_1-42e05986aa92.webp'
+            },
+            {
+                id: 'sh-6',
+                muscle: 'shoulders',
+                muscleLabel: 'כתפיים',
+                equipment: 'smith',
+                equipmentLabel: 'סמית׳',
+                title: 'לחיצת כתפיים במכונת סמית׳',
+                description: 'לחיצת כתפיים במסילה אנכית בסמית׳',
+                img1: 'https://liftlog.plus/assets/exercises/gv_2890b0c35f2c44d88458489415ce63e1_0-1aaa6063d8c2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_2890b0c35f2c44d88458489415ce63e1_1-799ea682afcc.webp'
+            },
+
+            // ================= רגליים (LEGS) =================
+            {
+                id: 'leg-1',
+                muscle: 'legs',
+                muscleLabel: 'רגליים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'סקוואט אחורי במוט',
+                description: 'תרגיל בסיס לרגליים וליבה עם מוט על השכמות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_cd25acd37a2a4e6b8cbeffc1c1c0f84f_0-d32f0de46bc2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_cd25acd37a2a4e6b8cbeffc1c1c0f84f_1-4133f90ec80b.webp'
+            },
+            {
+                id: 'leg-2',
+                muscle: 'legs',
+                muscleLabel: 'רגליים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'מכרעים במשקולות יד',
+                description: 'מכרעים קדימה או לאחור לעבודה על הרגליים והישבן',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b2da80fb76db4af490fa4e3f988ec9d9_0-dbb3a396ef6a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b2da80fb76db4af490fa4e3f988ec9d9_1-c4604043073b.webp'
+            },
+            {
+                id: 'leg-3',
+                muscle: 'legs',
+                muscleLabel: 'רגליים',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'לחיצת רגליים במכונה',
+                description: 'דחיקה כנגד התנגדות במכונת לחיצת רגליים',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b7c1201b6c6a49d1933800254db000e3_0-c2e7b704a7ab.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b7c1201b6c6a49d1933800254db000e3_1-a42fff6796e4.webp'
+            },
+            {
+                id: 'leg-4',
+                muscle: 'legs',
+                muscleLabel: 'רגליים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת ירך בכבל',
+                description: 'עבודת ישבן וירך אחורית כנגד כבל תחתון',
+                img1: 'https://liftlog.plus/assets/exercises/gv_77f6d34898534911a60d7141cb8ec1f0_0-fbdec14b6829.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_77f6d34898534911a60d7141cb8ec1f0_1-30309a72ba23.webp'
+            },
+            {
+                id: 'leg-5',
+                muscle: 'legs',
+                muscleLabel: 'רגליים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'סקוואט על כדור בוסו / יציבות',
+                description: 'תרגול רגליים ושיווי משקל על משטח יציבות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a7313002fe0340719e0055710a6289a6_0-ee210a330127.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a7313002fe0340719e0055710a6289a6_1-ef8bac4bfc1d.webp'
+            },
+
+            // ================= גב (BACK) =================
+            {
+                id: 'back-1',
+                muscle: 'back',
+                muscleLabel: 'גב',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'חתירה במוט בהטיית גו',
+                description: 'משיכת מוט לגוף לחיזוק הרחב גבי ומרכז הגב',
+                img1: 'https://liftlog.plus/assets/exercises/gv_048c618f084d4cc98f5b5314e3ee989b_0-6d57f1184951.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_048c618f084d4cc98f5b5314e3ee989b_1-52ed5afc8b92.webp'
+            },
+            {
+                id: 'back-2',
+                muscle: 'back',
+                muscleLabel: 'גב',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'חתירה במשקולת יד אחת',
+                description: 'חתירה חד-צדדית לחיזוק הגב והליבה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_5083569a992741e8a34ac7489888f366_0-b73c22515d02.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_5083569a992741e8a34ac7489888f366_1-108d7a273a02.webp'
+            },
+            {
+                id: 'back-3',
+                muscle: 'back',
+                muscleLabel: 'גב',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'חתירה בכבל בישיבה',
+                description: 'משיכת ידית כנגד פולי תחתון לרוחב ועומק הגב',
+                img1: 'https://liftlog.plus/assets/exercises/gv_3f8df0d08d8f4c05adb32126d6239b87_0-005739c730bc.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_3f8df0d08d8f4c05adb32126d6239b87_1-6a7ea6f8411c.webp'
+            },
+            {
+                id: 'back-4',
+                muscle: 'back',
+                muscleLabel: 'גב',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'חתירה במכונה לגב',
+                description: 'חתירה מודרכת במכונת גב ייעודית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_808539d8bd9941fc93a62705546f484b_0-e1e44fba362b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_808539d8bd9941fc93a62705546f484b_1-cbe1457c945b.webp'
+            },
+            {
+                id: 'back-5',
+                muscle: 'back',
+                muscleLabel: 'גב',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'חתירה ברצועות תלייה (TRX)',
+                description: 'משיכת גוף אל הרצועות כנגד זווית הגוף',
+                img1: 'https://liftlog.plus/assets/exercises/gv_cdc3e0d044db4752a152bb672f1ea6b7_0-977f500b7575.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_cdc3e0d044db4752a152bb672f1ea6b7_1-06fcf35597e5.webp'
+            },
+
+            // ================= ידיים (ARMS) - 75 תרגילים מאומתים מה-PDF המעודכן =================
+            {
+                id: 'arm-1',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'כפיפת יד קדמית לסירוגין עם גומייה',
+                description: 'כפיפה לסירוגין כנגד גומייה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b006efb4e7344148a0ddc2d44512fe86_0-be979f8d772c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b006efb4e7344148a0ddc2d44512fe86_1-509ad9bfe6ed.webp'
+            },
+            {
+                id: 'arm-2',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'פשיטת יד אחורית בעמידה עם מגבת בסיוע',
+                description: 'פשיטה בסיוע בן זוג ומגבת',
+                img1: 'https://liftlog.plus/assets/exercises/gv_bfef8d0a816a432484deef8ef029d25d_0-f2829422ae97.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_bfef8d0a816a432484deef8ef029d25d_1-831e06a256ea.webp'
+            },
+            {
+                id: 'arm-3',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'מקבילים בסיוע גומייה',
+                description: 'מקבילים עם תמיכת גומייה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b1ce609e2ca042fb909aa138d18389b0_0-7ca92c96835f.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b1ce609e2ca042fb909aa138d18389b0_1-31527d22f0e5.webp'
+            },
+            {
+                id: 'arm-4',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט',
+                description: 'כפיפת מרפקים בסיסית במוט',
+                img1: 'https://liftlog.plus/assets/exercises/gv_cd25acd37a2a4e6b8cbeffc1c1c0f84f_0-d32f0de46bc2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_cd25acd37a2a4e6b8cbeffc1c1c0f84f_1-4133f90ec80b.webp'
+            },
+            {
+                id: 'arm-5',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'לחיצת מוט בשיפוע שלילי באחיזה צרה למצח',
+                description: 'שילוב לחיצה צרה ופשיטה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f36429cc2076468d80f5effb13ee0159_0-64ccb9ba78c9.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f36429cc2076468d80f5effb13ee0159_1-5ca59cc4f7c5.webp'
+            },
+            {
+                id: 'arm-6',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'פשיטת יד אחורית במוט בשיפוע חיובי למצח',
+                description: 'פשיטה במוט על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_6a9ca87b446840bc92a15c1f35535401_0-450f34f1092b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_6a9ca87b446840bc92a15c1f35535401_1-4ac5da776b6a.webp'
+            },
+            {
+                id: 'arm-7',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'לחיצת במוט',
+                description: 'לחיצה צרה ליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_67de0c3c30b740c0853988b73bdb28a8_0-b8262987373a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_67de0c3c30b740c0853988b73bdb28a8_1-0d3372a5eee4.webp'
+            },
+            {
+                id: 'arm-8',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'פשיטת יד אחורית בשכיבה במוט באחיזה צרה',
+                description: 'פשיטה בשכיבה באחיזה צרה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_55aad9c5467646db8bf3325c8a91d216_0-416bb3f0a7ce.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_55aad9c5467646db8bf3325c8a91d216_1-de5c6fb921a6.webp'
+            },
+            {
+                id: 'arm-9',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט בשכיבה על הבטן',
+                description: 'כפיפה מבודדת בשכיבה על הבטן',
+                img1: 'https://liftlog.plus/assets/exercises/gv_ff6868e6188d48b48765e2165623ea0b_0-8cd7ac5be44c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_ff6868e6188d48b48765e2165623ea0b_1-33cac8c404cf.webp'
+            },
+            {
+                id: 'arm-10',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט בכיסא כומר',
+                description: 'כפיפה במוט עם תמיכת זרועות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_ada9025505ca41548ff42b732626d8c2_0-2946569a612e.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_ada9025505ca41548ff42b732626d8c2_1-8795a7fc068b.webp'
+            },
+            {
+                id: 'arm-11',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט בשכיבה על ספסל משופע',
+                description: 'כפיפה בשכיבה על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_954422415e484248948e47442c90dedf_0-46b07e7ccdf1.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_954422415e484248948e47442c90dedf_1-27fc98972b51.webp'
+            },
+            {
+                id: 'arm-12',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת שורש כף יד הפוכה במוט',
+                description: 'חיזוק גב האמה במוט',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e28a0f825151492db1849d9d34b51c39_0-77771d517575.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e28a0f825151492db1849d9d34b51c39_1-94763f0b4cf0.webp'
+            },
+            {
+                id: 'arm-13',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'לחיצת חזה במוט באחיזה הפוכה',
+                description: 'לחיצה באחיזה הפוכה ליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_5c2c2e4f0b574b799c2577725b420333_0-70fb2521e228.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_5c2c2e4f0b574b799c2577725b420333_1-959156f231c8.webp'
+            },
+            {
+                id: 'arm-14',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת ריכוז בישיבה במוט באחיזה צרה',
+                description: 'כפיפת ריכוז צרה בישיבה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_6de14a64c42b4d66998e0aa60811840a_0-123120747330.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_6de14a64c42b4d66998e0aa60811840a_1-63e0470755d2.webp'
+            },
+            {
+                id: 'arm-15',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'פשיטת יד אחורית במוט בישיבה מאחורי הראש',
+                description: 'פשיטה בישיבה מאחורי הראש',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f06d7e04f6d9480e909e2b42c67d2605_0-3425e5c27199.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f06d7e04f6d9480e909e2b42c67d2605_1-b242ceef3c0d.webp'
+            },
+            {
+                id: 'arm-16',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת ספיידר במוט',
+                description: 'כפיפה עם זרועות תלויות קדימה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_176842c908ce41d8bd769b2d688275cd_0-adce73970458.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_176842c908ce41d8bd769b2d688275cd_1-13b496688ef9.webp'
+            },
+            {
+                id: 'arm-17',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט בעמידה באחיזה צרה',
+                description: 'כפיפה בעמידה באחיזה צרה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_cbe502d9f6324537ade7ec55a68caa76_0-e29b7436321e.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_cbe502d9f6324537ade7ec55a68caa76_1-08272a44735f.webp'
+            },
+            {
+                id: 'arm-18',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'פשיטת יד אחורית במוט בעמידה מאחורי הראש',
+                description: 'פשיטה בעמידה מאחורי הראש',
+                img1: 'https://liftlog.plus/assets/exercises/gv_65e56227f6e249ac873e655c981c4ff4_0-d4f2c3b211c2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_65e56227f6e249ac873e655c981c4ff4_1-1cfd8f57d4b7.webp'
+            },
+            {
+                id: 'arm-19',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט באחיזה רחבה',
+                description: 'כפיפה באחיזה רחבה בעמידה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_048c618f084d4cc98f5b5314e3ee989b_0-6d57f1184951.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_048c618f084d4cc98f5b5314e3ee989b_1-52ed5afc8b92.webp'
+            },
+            {
+                id: 'arm-20',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת שורש כף יד במוט',
+                description: 'חיזוק האמה באחיזה עליונה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f181b49cc4724260b7c4cca2ac792bc6_0-4e39537d1936.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f181b49cc4724260b7c4cca2ac792bc6_1-9f4b8590bea4.webp'
+            },
+            {
+                id: 'arm-21',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'מקבילים על ספסל עם רגליים על ספסל',
+                description: 'מקבילים בין שני ספסלים',
+                img1: 'https://liftlog.plus/assets/exercises/gv_45730a003b1b46ceb53563cd1d8d2d3e_0-2a26458ad60d.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_45730a003b1b46ceb53563cd1d8d2d3e_1-d5d6f89f425c.webp'
+            },
+            {
+                id: 'arm-22',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת יד קדמית עם רגל מורמת',
+                description: 'כפיפה עם רגל אחת מורמת',
+                img1: 'https://liftlog.plus/assets/exercises/256_0-28936a0479c3.svg',
+                img2: 'https://liftlog.plus/assets/exercises/256_1-212fc76c825a.svg'
+            },
+            {
+                id: 'arm-23',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת ריכוז בכבל על הברך',
+                description: 'פשיטת ריכוז בכבל בכריעה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_77f6d34898534911a60d7141cb8ec1f0_0-fbdec14b6829.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_77f6d34898534911a60d7141cb8ec1f0_1-30309a72ba23.webp'
+            },
+            {
+                id: 'arm-24',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל',
+                description: 'כפיפת מרפקים כנגד כבל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_41b711a385e34d7b9bcd491915b3edba_0-90b02f073728.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_41b711a385e34d7b9bcd491915b3edba_1-c2008f924f5b.webp'
+            },
+            {
+                id: 'arm-25',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת פטישים בכבל עם חבל',
+                description: 'כפיפת פטישים עם חבל בכבל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_3f8df0d08d8f4c05adb32126d6239b87_0-005739c730bc.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_3f8df0d08d8f4c05adb32126d6239b87_1-6a7ea6f8411c.webp'
+            },
+            {
+                id: 'arm-26',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל בשיפוע חיובי',
+                description: 'כפיפה בכבל על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_d7dba2830f554533a451f9f70de79b9c_0-a93fe239300a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_d7dba2830f554533a451f9f70de79b9c_1-014b5e40d48b.webp'
+            },
+            {
+                id: 'arm-27',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'דחיקת יד אחורית בכבל בשיפוע חיובי',
+                description: 'דחיקת כבל בשיפוע חיובי',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a09cc7bcba2349bc949c8adda3965d1f_0-f91e276e1d9f.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a09cc7bcba2349bc949c8adda3965d1f_1-02fa0ff90556.webp'
+            },
+            {
+                id: 'arm-28',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת יד אחורית בכבל בשיפוע חיובי',
+                description: 'פשיטה בכבל על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_95a15200a29b4e8eb07048f42775e28d_0-b36130996292.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_95a15200a29b4e8eb07048f42775e28d_1-c34c1d36ac04.webp'
+            },
+            {
+                id: 'arm-29',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת יד אחורית בכבל בכריעה',
+                description: 'פשיטה בכבל תוך כריעה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e8f31b3476e84ea8827c6dfe3e243f11_0-ed75bbb94031.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e8f31b3476e84ea8827c6dfe3e243f11_1-2c7ed6e71f88.webp'
+            },
+            {
+                id: 'arm-30',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל בשכיבה באחיזה צרה',
+                description: 'כפיפה בשכיבה באחיזה צרה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_95f3796fbf424e9b9dde4c30c40f203c_0-35166a7d2544.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_95f3796fbf424e9b9dde4c30c40f203c_1-cdd919ca549f.webp'
+            },
+            {
+                id: 'arm-31',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל בשכיבה באחיזה רגילה',
+                description: 'כפיפה בשכיבה באחיזה רגילה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_df91347f79014ceca8e28ce86e26f8f7_0-ae2dd08d0337.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_df91347f79014ceca8e28ce86e26f8f7_1-f91d66eff422.webp'
+            },
+            {
+                id: 'arm-32',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת יד אחורית בכבל בשכיבה',
+                description: 'פשיטה בכבל תוך שכיבה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_04900f35acfd4934ab7a746d914b6d1e_0-aef517b540d8.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_04900f35acfd4934ab7a746d914b6d1e_1-1b147446b515.webp'
+            },
+            {
+                id: 'arm-33',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת יד אחורית בכבל בשכיבה עם חבל',
+                description: 'פשיטה בשכיבה עם חבל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_7bb312e8a55648909fda3f2149ca8f85_0-76dd330172ac.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_7bb312e8a55648909fda3f2149ca8f85_1-777eaa819089.webp'
+            },
+            {
+                id: 'arm-34',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל מעל הראש',
+                description: 'כפיפה בכבל בגובה הראש',
+                img1: 'https://liftlog.plus/assets/exercises/gv_798cc840566d4b4384d4ccb483461bbc_0-e403ab173e52.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_798cc840566d4b4384d4ccb483461bbc_1-e2b17153dcdc.webp'
+            },
+            {
+                id: 'arm-35',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל בכיסא כומר',
+                description: 'כפיפה בכבל עם תמיכת זרועות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_1cf06999ad6b483489b95a4f3bcfbcb5_0-24af82b48f3a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_1cf06999ad6b483489b95a4f3bcfbcb5_1-e195b7b1fc9a.webp'
+            },
+            {
+                id: 'arm-36',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'דחיקת יד אחורית בכבל',
+                description: 'דחיקת כבל כלפי מטה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_352ae8b251a849eea8accc58ce3f4e2b_0-9cd542bc8745.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_352ae8b251a849eea8accc58ce3f4e2b_1-52c31ffc5525.webp'
+            },
+            {
+                id: 'arm-37',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'דחיקת יד אחורית בכבל עם חבל',
+                description: 'דחיקה מטה עם חבל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_477f991829cf45f2b2b8d50c6e87ad41_0-515479d9c3df.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_477f991829cf45f2b2b8d50c6e87ad41_1-41184b4290f4.webp'
+            },
+            {
+                id: 'arm-38',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'דחיקת יד אחורית בכבל באחיזה הפוכה',
+                description: 'דחיקה מטה באחיזה הפוכה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_632329b83b6f46ce814ab2c3ecf3cde2_0-75334b96fe8c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_632329b83b6f46ce814ab2c3ecf3cde2_1-dc5707a560b6.webp'
+            },
+            {
+                id: 'arm-39',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל ביד אחת',
+                description: 'כפיפה חד צדדית בכבל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_94b3ea9a56d445e096a39e13c741b3f9_0-3b693f33351b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_94b3ea9a56d445e096a39e13c741b3f9_1-5aee61f6a200.webp'
+            },
+            {
+                id: 'arm-40',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת יד אחורית בכבל בעמידה באחיזה ניטרלית מאחורי הראש',
+                description: 'פשיטה מאחורי הראש באחיזה ניטרלית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_d3567a49c76a46228d2494f326b57f84_0-fad983ff0623.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_d3567a49c76a46228d2494f326b57f84_1-7704e961bdcd.webp'
+            },
+            {
+                id: 'arm-41',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת יד אחורית בכבל ביד אחת מאחורי הראש',
+                description: 'פשיטה חד צדדית מאחורי הראש',
+                img1: 'https://liftlog.plus/assets/exercises/gv_25a19605f6bb497b977ef9093e2af44a_0-b9358dc8fd0c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_25a19605f6bb497b977ef9093e2af44a_1-608c31766bf0.webp'
+            },
+            {
+                id: 'arm-42',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'פשיטת יד אחורית בכבל ביד אחת בעמידה',
+                description: 'פשיטה חד צדדית בכבל בעמידה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_03f74e6cad604c5799455ac8ffb252cd_0-3c3e561ce854.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_03f74e6cad604c5799455ac8ffb252cd_1-f217cd0e4d34.webp'
+            },
+            {
+                id: 'arm-43',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'דחיקת יד אחורית בכבל עם מוט',
+                description: 'דחיקה מטה עם מוט',
+                img1: 'https://liftlog.plus/assets/exercises/gv_7c2fa026074b4d79bdfec08507610b75_0-517e68e4b6b8.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_7c2fa026074b4d79bdfec08507610b75_1-811bede9e1f5.webp'
+            },
+            {
+                id: 'arm-44',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'שכיבות סמיכה באחיזה צרה',
+                description: 'שכיבות סמיכה ליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_ca1d51eff66b4aa38c9476385008e753_0-e3ca914d2c07.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_ca1d51eff66b4aa38c9476385008e753_1-32dbe328985e.webp'
+            },
+            {
+                id: 'arm-45',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת גרירה במוט',
+                description: 'גרירת מוט לאורך הגוף',
+                img1: 'https://liftlog.plus/assets/exercises/215_0-f84132d34b7f.svg',
+                img2: 'https://liftlog.plus/assets/exercises/215_1-42a3ad4fc457.svg'
+            },
+            {
+                id: 'arm-46',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות לסירוגין',
+                description: 'כפיפה לסירוגין במשקולות יד',
+                img1: 'https://liftlog.plus/assets/exercises/gv_c932f1777b5c4433ae98a7ae3e65d910_0-822cb941c3f2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_c932f1777b5c4433ae98a7ae3e65d910_1-f61b2c455f2b.webp'
+            },
+            {
+                id: 'arm-47',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת פטישים במשקולות לסירוגין',
+                description: 'פטישים לסירוגין במשקולות יד',
+                img1: 'https://liftlog.plus/assets/exercises/gv_legacy_7000b300c1cf488dbbe18a60a33dc671_0-db38946d6635.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_legacy_7000b300c1cf488dbbe18a60a33dc671_1-1afbef72eb96.webp'
+            },
+            {
+                id: 'arm-48',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות',
+                description: 'כפיפה בשתי הידיים יחד',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b2da80fb76db4af490fa4e3f988ec9d9_0-dbb3a396ef6a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b2da80fb76db4af490fa4e3f988ec9d9_1-c4604043073b.webp'
+            },
+            {
+                id: 'arm-49',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת יד קדמית בישיבת על כדור בוסו',
+                description: 'כפיפה בישיבת על בוסו',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a7313002fe0340719e0055710a6289a6_0-ee210a330127.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a7313002fe0340719e0055710a6289a6_1-ef8bac4bfc1d.webp'
+            },
+            {
+                id: 'arm-50',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת יד קדמית ופשיטה מעל הראש על כדור יציבות',
+                description: 'שילוב כפיפה ופשיטה בכריעה על כדור',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9f50938bb0e64aa0affde952cf065a72_0-1c6fb76c4c1a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9f50938bb0e64aa0affde952cf065a72_1-4befdcd69da2.webp'
+            },
+            {
+                id: 'arm-51',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת יד קדמית בעמידת חסידה',
+                description: 'כפיפה תוך שמירה על שיווי משקל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_bc221106ce404ca2afe5fbccb80a7f98_0-da70c0c22876.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_bc221106ce404ca2afe5fbccb80a7f98_1-a16aea7c089f.webp'
+            },
+            {
+                id: 'arm-52',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת ריכוז במשקולת',
+                description: 'כפיפת ריכוז מבודדת במשקולת',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e5283b0a0d4b4a3ebd999733c16ebe2c_0-2ddaf4ffa335.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e5283b0a0d4b4a3ebd999733c16ebe2c_1-546ededc35f5.webp'
+            },
+            {
+                id: 'arm-53',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת פטישים במשקולות בהצלבה על הגוף',
+                description: 'פטישים בהצלבה לכיוון החזה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_8dfe87d4f6054d5aaca77412acda830c_0-228e4d9ea14a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_8dfe87d4f6054d5aaca77412acda830c_1-3cf1d5a7a222.webp'
+            },
+            {
+                id: 'arm-54',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולות בשיפוע שלילי',
+                description: 'פשיטה במשקולות בשיפוע שלילי',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f216fffc13434470a31ab7a6c0678819_0-261d5fc0122e.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f216fffc13434470a31ab7a6c0678819_1-4456d0751fb7.webp'
+            },
+            {
+                id: 'arm-55',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת פטישים במשקולות',
+                description: 'כפיפה באחיזה ניטרלית במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_7000b300c1cf488dbbe18a60a33dc671_0-01d3231c4b5f.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_7000b300c1cf488dbbe18a60a33dc671_1-6f558b543d75.webp'
+            },
+            {
+                id: 'arm-56',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות בשיפוע חיובי לסירוגין',
+                description: 'כפיפה לסירוגין על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e907de92191445799100dd4c45280824_0-c6bbf71c9326.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e907de92191445799100dd4c45280824_1-060b68387d2d.webp'
+            },
+            {
+                id: 'arm-57',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות בשיפוע חיובי',
+                description: 'כפיפה במשקולות על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_58df320cb0144505ba08188e4432047e_0-7883b110b6e8.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_58df320cb0144505ba08188e4432047e_1-4260b2e0a2f6.webp'
+            },
+            {
+                id: 'arm-58',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת מרפקים במשקולות בשיפוע חיובי',
+                description: 'כפיפה על ספסל משופע במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_26b8ecb218ee442c948ef3c5259b7f81_0-80a573a27c08.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_26b8ecb218ee442c948ef3c5259b7f81_1-fa89692081d4.webp'
+            },
+            {
+                id: 'arm-59',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת פטישים במשקולות בשיפוע חיובי',
+                description: 'פטישים על ספסל משופע במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_3cb57b29654c49da8c7998f998e0d98a_0-4d9b3a531e7a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_3cb57b29654c49da8c7998f998e0d98a_1-7297637db1f3.webp'
+            },
+            {
+                id: 'arm-60',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית פנימית במשקולות בשיפוע חיובי',
+                description: 'כפיפה פנימית עם סיבוב בשיפוע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a0bc25bb702147da8a8db13be05c68ad_0-f1ec5b3873b1.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a0bc25bb702147da8a8db13be05c68ad_1-73be62bf7e15.webp'
+            },
+            {
+                id: 'arm-61',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולות בשיפוע חיובי',
+                description: 'פשיטה במשקולות על ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_8d97174b05144c0393883d26b9f6c23b_0-50e9eac80d40.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_8d97174b05144c0393883d26b9f6c23b_1-26553fef6472.webp'
+            },
+            {
+                id: 'arm-62',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'קיקבק ליד אחורית במשקולת',
+                description: 'פשיטה לאחור עם משקולת',
+                img1: 'https://liftlog.plus/assets/exercises/gv_d2dac695ebfe415d98b5105c51b03f07_0-e51bd1af0dda.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_d2dac695ebfe415d98b5105c51b03f07_1-adfa29a3eea5.webp'
+            },
+            {
+                id: 'arm-63',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולת בשכיבה לרוחב הפנים',
+                description: 'פשיטה בשכיבה לרוחב הפנים',
+                img1: 'https://liftlog.plus/assets/exercises/gv_3211b614f3f54001941ff6d0c354e32d_0-9cc724e80632.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_3211b614f3f54001941ff6d0c354e32d_1-9f4aab67729a.webp'
+            },
+            {
+                id: 'arm-64',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולת אחת בשכיבה',
+                description: 'פשיטה ביד אחת בשכיבה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_378c6283c64343759e8815464f9ffc5f_0-8a02d13e2a30.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_378c6283c64343759e8815464f9ffc5f_1-9a3f861d117e.webp'
+            },
+            {
+                id: 'arm-65',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית בשכיבה ביד אחת באחיזה עליונה',
+                description: 'פשיטה חד צדדית באחיזה עליונה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_145001f5c65941158e89a2792a36bc49_0-15d9addc4966.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_145001f5c65941158e89a2792a36bc49_1-bbf66ec9bc02.webp'
+            },
+            {
+                id: 'arm-66',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית בשכיבה ביד אחת באחיזה תחתונה',
+                description: 'פשיטה חד צדדית באחיזה תחתונה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9087c64badbc43df8ab9ee8d8865eca1_0-3386e3b5958d.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9087c64badbc43df8ab9ee8d8865eca1_1-877f615afcdd.webp'
+            },
+            {
+                id: 'arm-67',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות בשכיבה על הגב',
+                description: 'כפיפה מבודדת בשכיבה על הגב',
+                img1: 'https://liftlog.plus/assets/exercises/gv_4acaf2cc62644723b3aaea5a0c7dde0e_0-0a510ed51dac.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_4acaf2cc62644723b3aaea5a0c7dde0e_1-12d23a0e6537.webp'
+            },
+            {
+                id: 'arm-68',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולות בשכיבה',
+                description: 'פשיטה בשכיבה במשקולות יד',
+                img1: 'https://liftlog.plus/assets/exercises/gv_22c4846a5a30419d9e7ca8863ad948f6_0-cc97f902dddf.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_22c4846a5a30419d9e7ca8863ad948f6_1-2adbfd16d079.webp'
+            },
+            {
+                id: 'arm-69',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'לחיצת חזה במשקולות באחיזה ניטרלית',
+                description: 'לחיצה באחיזה ניטרלית לחזה וליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f1e286f4905544709888a65fafee26e3_0-1404e3a86cae.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f1e286f4905544709888a65fafee26e3_1-0deb0164235c.webp'
+            },
+            {
+                id: 'arm-70',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות בכיסא כומר',
+                description: 'כפיפה במשקולות עם תמיכת זרועות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_967fe560456447b49181244b2a492d2a_0-824e02838b6b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_967fe560456447b49181244b2a492d2a_1-8fe38547015b.webp'
+            },
+            {
+                id: 'arm-71',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת פטישים במשקולות בכיסא כומר',
+                description: 'פטישים עם תמיכת זרועות במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9fd78eb165d7424d85aa4cdae4032c93_0-6699926489f1.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9fd78eb165d7424d85aa4cdae4032c93_1-414962252203.webp'
+            },
+            {
+                id: 'arm-72',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות בשכיבה על ספסל משופע',
+                description: 'כפיפה בשכיבה על ספסל משופע במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b9cb9a9683494a04814b416bfbc51b12_0-4c2befef611d.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b9cb9a9683494a04814b416bfbc51b12_1-f8137996b4c5.webp'
+            },
+            {
+                id: 'arm-73',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות באחיזה הפוכה',
+                description: 'כפיפה הפוכה במשקולות יד',
+                img1: 'https://liftlog.plus/assets/exercises/gv_52adf1cc25ea45e9a570ff00485652c7_0-d000f1cfdaa6.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_52adf1cc25ea45e9a570ff00485652c7_1-ea942db19b5b.webp'
+            },
+            {
+                id: 'arm-74',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולות בישיבה בהטיית גו',
+                description: 'פשיטה בשתי הידיים בהטיית גו',
+                img1: 'https://liftlog.plus/assets/exercises/gv_3eb5387f118a4fe3b38e55ed467298a9_0-7e27d761570d.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_3eb5387f118a4fe3b38e55ed467298a9_1-24c7c4eda980.webp'
+            },
+            {
+                id: 'arm-75',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות בישיבה',
+                description: 'כפיפה בישיבה במשקולות יד',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a80bcbbcd26241f6bf2aa126b842798d_0-af1203f14709.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a80bcbbcd26241f6bf2aa126b842798d_1-e2f11b997c87.webp'
+            },
+            {
+                id: 'arm-76',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולות בישיבה על כדור יציבות',
+                description: 'כפיפה בישיבה על כדור יציבות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_df447dd014df4e629d1392335cd0ed81_0-5b620bf0599c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_df447dd014df4e629d1392335cd0ed81_1-ab0ffe2a3dd2.webp'
+            },
+            {
+                id: 'arm-77',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית פנימית במשקולות בישיבה',
+                description: 'כפיפה פנימית בישיבה במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_35c955eb463d4096af8703f2066c8355_0-8772f99a2a5d.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_35c955eb463d4096af8703f2066c8355_1-16df06f9fdf9.webp'
+            },
+            {
+                id: 'arm-78',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'קיקבק ליד אחורית במשקולת בישיבה ביד אחת',
+                description: 'פשיטה לאחור בישיבה ביד אחת',
+                img1: 'https://liftlog.plus/assets/exercises/gv_2fde1eb4d3ed4f0994f9caa207c5fc8c_0-c99cdc6c260d.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_2fde1eb4d3ed4f0994f9caa207c5fc8c_1-683910bc14bf.webp'
+            },
+            {
+                id: 'arm-79',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולת בישיבה ביד אחת מאחורי הראש',
+                description: 'פשיטה בישיבה ביד אחת מאחורי הראש',
+                img1: 'https://liftlog.plus/assets/exercises/gv_653be2906e3d4e74826acc50f1bc752b_0-6dddffb46dbf.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_653be2906e3d4e74826acc50f1bc752b_1-1766f7a6d5dd.webp'
+            },
+            {
+                id: 'arm-80',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולת אחת בישיבה',
+                description: 'פשיטה בישיבה במשקולת אחת לשתי הידיים',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b18efc0da83146919ca4ad68774a0081_0-01570adad94c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b18efc0da83146919ca4ad68774a0081_1-bc38388eb8a6.webp'
+            },
+            {
+                id: 'arm-81',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת ריכוז במשקולת ביד אחת על כדור יציבות',
+                description: 'כפיפת ריכוז על כדור יציבות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_45a6a705e7354cae9d93e7cd08dd2e3a_0-3575fbc5837a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_45a6a705e7354cae9d93e7cd08dd2e3a_1-3d3edce965cc.webp'
+            },
+            {
+                id: 'arm-82',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולת ביד אחת בכיסא כומר',
+                description: 'כפיפה חד צדדית עם תמיכת זרוע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b402c397220d4967977470700a2d4c29_0-fb28526cad9f.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b402c397220d4967977470700a2d4c29_1-57889ac8545c.webp'
+            },
+            {
+                id: 'arm-83',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת ספיידר במשקולות',
+                description: 'כפיפה עם חזה נתמך וזרועות תלויות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_fb80648ddf4b4f0c8c9853f8c7b6b657_0-bc01150d9a71.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_fb80648ddf4b4f0c8c9853f8c7b6b657_1-6316f2b30bea.webp'
+            },
+            {
+                id: 'arm-84',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'לחיצת חזה במשקולות צמודות',
+                description: 'לחיצה במשקולות צמודות לחזה וליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9793a63049d74f309cfb0e6bf0c7c557_0-93fdc824e053.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9793a63049d74f309cfb0e6bf0c7c557_1-14ef854a6982.webp'
+            },
+            {
+                id: 'arm-85',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולת בעמידה בהטיית גו ביד אחת',
+                description: 'קיקבק בעמידה בהטיית גו ביד אחת',
+                img1: 'https://liftlog.plus/assets/exercises/gv_5083569a992741e8a34ac7489888f366_0-b73c22515d02.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_5083569a992741e8a34ac7489888f366_1-108d7a273a02.webp'
+            },
+            {
+                id: 'arm-86',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולות בעמידה בהטיית גו בשתי הידיים',
+                description: 'קיקבק בעמידה בהטיית גו בשתי הידיים',
+                img1: 'https://liftlog.plus/assets/exercises/gv_8e5162c4348f4fd1be99241ce02cb295_0-ff979f381931.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_8e5162c4348f4fd1be99241ce02cb295_1-84834d0a6880.webp'
+            },
+            {
+                id: 'arm-87',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית פנימית במשקולות בעמידה',
+                description: 'כפיפה פנימית בעמידה במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9ecd116437024c3b8ee9bab0c6f524da_0-547b282d1254.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9ecd116437024c3b8ee9bab0c6f524da_1-20679da00ec2.webp'
+            },
+            {
+                id: 'arm-88',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת יד קדמית במשקולת ביד אחת מעל ספסל משופע',
+                description: 'כפיפה חד צדדית מעל ספסל משופע',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e261347c6f714d8d8cd1fe25946ebf5c_0-f65fcd4bf245.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e261347c6f714d8d8cd1fe25946ebf5c_1-6234dfe4eea1.webp'
+            },
+            {
+                id: 'arm-89',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולת בעמידה ביד אחת מאחורי הראש',
+                description: 'פשיטה בעמידה ביד אחת מאחורי הראש',
+                img1: 'https://liftlog.plus/assets/exercises/gv_71ed211022924cc080469d19d98c20b9_0-096f0d3cbb9c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_71ed211022924cc080469d19d98c20b9_1-f18bd1dc304e.webp'
+            },
+            {
+                id: 'arm-90',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'פשיטת יד אחורית במשקולות בעמידה מאחורי הראש',
+                description: 'פשיטה בעמידה מאחורי הראש במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b15b604836ea410a8a880668fba8fe7e_0-b039a7d817a7.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b15b604836ea410a8a880668fba8fe7e_1-0f5aa5bde59d.webp'
+            },
+            {
+                id: 'arm-91',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'לחיצת טייט במשקולות',
+                description: 'לחיצה מיוחדת ליד אחורית במשקולות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_033d542ee0f242e29204aa4bca735043_0-598d10f66003.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_033d542ee0f242e29204aa4bca735043_1-a61863578e75.webp'
+            },
+            {
+                id: 'arm-92',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'dumbbell',
+                equipmentLabel: 'משקולות',
+                title: 'כפיפת זוטמן במשקולות',
+                description: 'כפיפה עם סיבוב משקולות החוצה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f45377c723c345ea95b8efeddb00f766_0-48d3f1758692.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f45377c723c345ea95b8efeddb00f766_1-928f38987107.webp'
+            },
+            {
+                id: 'arm-93',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט באחיזה צרה',
+                description: 'כפיפה במוט באחיזה צרה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_2eb374a3ef8247c5b646f2698abba164_0-fb6a3aa17a68.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_2eb374a3ef8247c5b646f2698abba164_1-8b9fc0be49b1.webp'
+            },
+            {
+                id: 'arm-94',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט',
+                description: 'כפיפה במוט מעוקל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a74e4221c6994b18bc2036175771489b_0-908bccd69359.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a74e4221c6994b18bc2036175771489b_1-1beecb7bd918.webp'
+            },
+            {
+                id: 'arm-95',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'פשיטת יד אחורית במוט בשיפוע שלילי',
+                description: 'פשיטה במוט בשיפוע שלילי',
+                img1: 'https://liftlog.plus/assets/exercises/gv_8da76e3c38e2412f84eb55e399fe8d06_0-88630dc69d0d.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_8da76e3c38e2412f84eb55e399fe8d06_1-38ef7e85a494.webp'
+            },
+            {
+                id: 'arm-96',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'פשיטת יד אחורית במוט בשכיבה',
+                description: 'פשיטה קלאסית בשכיבה במוט',
+                img1: 'https://liftlog.plus/assets/exercises/gv_74605908a22746dc9240665a80cd10c4_0-e9d8e1ecbc05.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_74605908a22746dc9240665a80cd10c4_1-7e44b3fe8d5c.webp'
+            },
+            {
+                id: 'arm-97',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט בכיסא כומר',
+                description: 'כפיפה במוט עם תמיכת זרועות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_7be5f108c95c47e8b1d9b14210bb575b_0-e3a8c600706c.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_7be5f108c95c47e8b1d9b14210bb575b_1-238049a865dd.webp'
+            },
+            {
+                id: 'arm-98',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית במוט באחיזה הפוכה',
+                description: 'כפיפה הפוכה לאמה וליד קדמית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_c27c25b9f0874dd7a7f1d28493c203ef_0-4ceba347dd63.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_c27c25b9f0874dd7a7f1d28493c203ef_1-9bfcf0daa119.webp'
+            },
+            {
+                id: 'arm-99',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפת יד קדמית בכבל בשכיבה',
+                description: 'כפיפה מבודדת בכבל בשכיבה',
+                img1: 'https://liftlog.plus/assets/exercises/225_0-98c2e74c2bd6.svg',
+                img2: 'https://liftlog.plus/assets/exercises/225_1-ca297670f076.svg'
+            },
+            {
+                id: 'arm-100',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'לחיצת יד אחורית בשכיבה באחיזה צרה עד הסנטר',
+                description: 'לחיצה צרה בשכיבה עד הסנטר',
+                img1: 'https://liftlog.plus/assets/exercises/173_0-6ba675ff0a78.svg',
+                img2: 'https://liftlog.plus/assets/exercises/173_1-41b217f5ea11.svg'
+            },
+            {
+                id: 'arm-101',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'כפיפת יד קדמית במכונה',
+                description: 'כפיפה מודרכת במכונת יד קדמית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_b7c1201b6c6a49d1933800254db000e3_0-c2e7b704a7ab.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_b7c1201b6c6a49d1933800254db000e3_1-a42fff6796e4.webp'
+            },
+            {
+                id: 'arm-102',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'מקבילים במכונה באחיזה עליונה ליד אחורית',
+                description: 'דחיקת מקבילים בישיבה במכונה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9cc57df793ae47f1882f5b10beedc13c_0-edb0d8695158.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9cc57df793ae47f1882f5b10beedc13c_1-e5c496a5da3c.webp'
+            },
+            {
+                id: 'arm-103',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'כפיפת יד קדמית במכונת כיסא כומר',
+                description: 'כפיפה במכונה עם תמיכת זרועות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_808539d8bd9941fc93a62705546f484b_0-e1e44fba362b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_808539d8bd9941fc93a62705546f484b_1-cbe1457c945b.webp'
+            },
+            {
+                id: 'arm-104',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'machine',
+                equipmentLabel: 'מכשירים',
+                title: 'פשיטת יד אחורית במכונה',
+                description: 'פשיטה מודרכת במכונת יד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_8ec277d1491b448587b4b296f93b23a3_0-560352df84bf.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_8ec277d1491b448587b4b296f93b23a3_1-42e05986aa92.webp'
+            },
+            {
+                id: 'arm-105',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'פשיטת יד אחורית הפוכה קלאסית במוט',
+                description: 'פשיטה הפוכה קלאסית ליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_591dd3aa049040009ab09e486814a87a_0-8deac78a6611.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_591dd3aa049040009ab09e486814a87a_1-eca2cde7bcc8.webp'
+            },
+            {
+                id: 'arm-106',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'barbell',
+                equipmentLabel: 'מוט',
+                title: 'כפיפת יד קדמית ביד אחת במוט',
+                description: 'כפיפה חד צדדית במוט ליציבות',
+                img1: 'https://liftlog.plus/assets/exercises/247_0-cb7b42afe4b4.svg',
+                img2: 'https://liftlog.plus/assets/exercises/247_1-0770c472742e.svg'
+            },
+            {
+                id: 'arm-107',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'דחיקת יד אחורית בגומייה',
+                description: 'דחיקה מטה כנגד גומייה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e285d32f12ab497fa7403bfb212e38e5_0-120cd47cdbe4.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e285d32f12ab497fa7403bfb212e38e5_1-46d28bf3c8fd.webp'
+            },
+            {
+                id: 'arm-108',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת יד קדמית הפוכה עם פלטה',
+                description: 'כפיפה הפוכה עם פלטת משקל',
+                img1: 'https://liftlog.plus/assets/exercises/234_0-19ac31b1862b.svg',
+                img2: 'https://liftlog.plus/assets/exercises/234_1-f24da1c30178.svg'
+            },
+            {
+                id: 'arm-109',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'smith',
+                equipmentLabel: 'סמית׳',
+                title: 'לחיצת חזה במכונת סמית באחיזה צרה',
+                description: 'לחיצה צרה בסמית ליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_2890b0c35f2c44d88458489415ce63e1_0-1aaa6063d8c2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_2890b0c35f2c44d88458489415ce63e1_1-799ea682afcc.webp'
+            },
+            {
+                id: 'arm-110',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'כפיפת יד קדמית ברצועות תלייה',
+                description: 'כפיפת משקל גוף ברצועות תלייה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_cdc3e0d044db4752a152bb672f1ea6b7_0-977f500b7575.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_cdc3e0d044db4752a152bb672f1ea6b7_1-06fcf35597e5.webp'
+            },
+            {
+                id: 'arm-111',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'פשיטת יד אחורית ברצועות תלייה',
+                description: 'פשיטה בהטיית גוף ברצועות תלייה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_f4dfcc99dd6c42f9b5a44d70060d4045_0-d126011d4fa2.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_f4dfcc99dd6c42f9b5a44d70060d4045_1-9f9cf6e9caf3.webp'
+            },
+            {
+                id: 'arm-112',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'מקבילים ליד אחורית',
+                description: 'מקבילים במשקל גוף ליד אחורית',
+                img1: 'https://liftlog.plus/assets/exercises/gv_6bb27259b4614f2aa787bfe0c5357db8_0-6b0c90ebc375.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_6bb27259b4614f2aa787bfe0c5357db8_1-e05cdc3698b6.webp'
+            },
+            {
+                id: 'arm-113',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת יד קדמית בישיבה על כדור יציבות עם משקל',
+                description: 'כפיפה על כדור יציבות עם משקל',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e58a299bd11d4df8a671353db7b81991_0-f91ca8cdf23b.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e58a299bd11d4df8a671353db7b81991_1-86b9117ad868.webp'
+            },
+            {
+                id: 'arm-114',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'גלגלת שורש כף יד לאמות',
+                description: 'גלגול חבל עם משקל לאמות',
+                img1: 'https://liftlog.plus/assets/exercises/gv_75989a178f8f4ac28749843871ca45bb_0-675c63fc6f11.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_75989a178f8f4ac28749843871ca45bb_1-fa6777d48b38.webp'
+            },
+            {
+                id: 'arm-115',
+                muscle: 'arms',
+                muscleLabel: 'ידיים',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפת זוטמן בכיסא כומר',
+                description: 'כפיפת זוטמן עם תמיכת זרועות',
+                img1: 'https://liftlog.plus/assets/exercises/245_0-8be2b9e02a9b.svg',
+                img2: 'https://liftlog.plus/assets/exercises/245_1-17cb72f7a5fc.svg'
+            },
+
+            // ================= בטן (ABS) =================
+            {
+                id: 'abs-1',
+                muscle: 'abs',
+                muscleLabel: 'בטן',
+                equipment: 'cable',
+                equipmentLabel: 'כבלים / פולי',
+                title: 'כפיפות בטן בכבל בכריעה',
+                description: 'כפיפת גו כנגד התנגדות כבל עליון לחיזוק הבטן',
+                img1: 'https://liftlog.plus/assets/exercises/gv_e8f31b3476e84ea8827c6dfe3e243f11_0-ed75bbb94031.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_e8f31b3476e84ea8827c6dfe3e243f11_1-2c7ed6e71f88.webp'
+            },
+            {
+                id: 'abs-2',
+                muscle: 'abs',
+                muscleLabel: 'בטן',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'כפיפות בטן על כדור יציבות',
+                description: 'עבודה ממוקדת על שרירי הבטן על גבי כדור פיטבול',
+                img1: 'https://liftlog.plus/assets/exercises/gv_9f50938bb0e64aa0affde952cf065a72_0-1c6fb76c4c1a.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_9f50938bb0e64aa0affde952cf065a72_1-4befdcd69da2.webp'
+            },
+            {
+                id: 'abs-3',
+                muscle: 'abs',
+                muscleLabel: 'בטן',
+                equipment: 'bodyweight_gear',
+                equipmentLabel: 'משקל גוף / אביזרים',
+                title: 'עבודת ליבה ושיווי משקל על כדור בוסו',
+                description: 'ייצוב הליבה והבטן על גבי כדור בוסו',
+                img1: 'https://liftlog.plus/assets/exercises/gv_a7313002fe0340719e0055710a6289a6_0-ee210a330127.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_a7313002fe0340719e0055710a6289a6_1-ef8bac4bfc1d.webp'
+            },
+            {
+                id: 'abs-4',
+                muscle: 'abs',
+                muscleLabel: 'בטן',
+                equipment: 'bands_straps_kettlebell',
+                equipmentLabel: 'גומיות / רצועות / קטלבל',
+                title: 'תרגילי ליבה ברצועות תלייה',
+                description: 'חיזוק שרירי הבטן והליבה באמצעות רצועות תלייה',
+                img1: 'https://liftlog.plus/assets/exercises/gv_cdc3e0d044db4752a152bb672f1ea6b7_0-977f500b7575.webp',
+                img2: 'https://liftlog.plus/assets/exercises/gv_cdc3e0d044db4752a152bb672f1ea6b7_1-06fcf35597e5.webp'
+            }
+        ];
+
+        // מעקב אחר תרגילים שבהם אחת או שתי התמונות נכשלו בטעינה
+        const failedExercises = new Set();
+
+        // ברירת מחדל למצב האפליקציה
+        const defaultState = {
+            muscle: 'all',
+            equipment: 'all',
+            search: '',
+            onlyBroken: false,
+            speedSec: 0.75,
+            isPlaying: true,
+            frameState: 0
+        };
+
+        // טעינת מצב מ-localStorage במידת האפשר
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return { ...defaultState };
+                const parsed = JSON.parse(raw);
+                return {
+                    muscle: typeof parsed.muscle === 'string' ? parsed.muscle : 'all',
+                    equipment: typeof parsed.equipment === 'string' ? parsed.equipment : 'all',
+                    search: typeof parsed.search === 'string' ? parsed.search : '',
+                    onlyBroken: Boolean(parsed.onlyBroken),
+                    speedSec: typeof parsed.speedSec === 'number' && parsed.speedSec >= 0.3 && parsed.speedSec <= 2.0 ? parsed.speedSec : 0.75,
+                    isPlaying: typeof parsed.isPlaying === 'boolean' ? parsed.isPlaying : true,
+                    frameState: 0
+                };
+            } catch (err) {
+                return { ...defaultState };
+            }
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    muscle: state.muscle,
+                    equipment: state.equipment,
+                    search: state.search,
+                    onlyBroken: state.onlyBroken,
+                    speedSec: state.speedSec,
+                    isPlaying: state.isPlaying
+                }));
+            } catch (err) {
+                // התעלמות בטוחה אם localStorage אינו זמין
+            }
+        }
+
+        const state = loadSavedState();
+        let animTimer = null;
+
+        // הפניות לאלמנטים
+        const muscleGroupTabsEl = document.getElementById('muscleGroupTabs');
+        const equipmentTabsEl = document.getElementById('equipmentTabs');
+        const exercisesGridEl = document.getElementById('exercisesGrid');
+        const emptyStateEl = document.getElementById('emptyState');
+        const shownCountEl = document.getElementById('shownCount');
+        const totalCountEl = document.getElementById('totalCount');
+        const imageHealthStatusEl = document.getElementById('imageHealthStatus');
+        const brokenCountBadgeEl = document.getElementById('brokenCountBadge');
+        const filterBrokenBtnEl = document.getElementById('filterBrokenBtn');
+        const resetAllBtnEl = document.getElementById('resetAllBtn');
+        const emptyResetBtnEl = document.getElementById('emptyResetBtn');
+        const searchInputEl = document.getElementById('searchInput');
+        const speedSliderEl = document.getElementById('speedSlider');
+        const speedValueEl = document.getElementById('speedValue');
+        const togglePlayBtnEl = document.getElementById('togglePlayBtn');
+        const togglePlayTextEl = document.getElementById('togglePlayText');
+        const playIconEl = document.getElementById('playIcon');
+        const pauseIconEl = document.getElementById('pauseIcon');
+
+        totalCountEl.textContent = exercises.length;
+
+        // סנכרון אלמנטי בקרה עם המצב הנטען
+        function syncControlsToState() {
+            searchInputEl.value = state.search;
+            speedSliderEl.value = String(state.speedSec);
+            speedValueEl.textContent = `${state.speedSec.toFixed(2)}s`;
+
+            if (state.isPlaying) {
+                togglePlayTextEl.textContent = 'השהה הכל';
+                playIconEl.classList.add('hidden');
+                pauseIconEl.classList.remove('hidden');
+            } else {
+                togglePlayTextEl.textContent = 'הפעל הכל';
+                playIconEl.classList.remove('hidden');
+                pauseIconEl.classList.add('hidden');
+            }
+
+            filterBrokenBtnEl.classList.toggle('ring-2', state.onlyBroken);
+            filterBrokenBtnEl.classList.toggle('ring-rose-500', state.onlyBroken);
+        }
+
+        // עדכון סטטוס תמונות שבורות
+        function updateHealthStatus() {
+            const count = failedExercises.size;
+            brokenCountBadgeEl.textContent = count;
+
+            if (count === 0) {
+                imageHealthStatusEl.className = 'font-semibold text-emerald-700';
+                imageHealthStatusEl.textContent = 'כל הקישורים תקינים או ממתינים לטעינה';
+            } else {
+                imageHealthStatusEl.className = 'font-bold text-rose-600';
+                imageHealthStatusEl.textContent = `${count} תרגילים עם כשל טעינת תמונה (אפשר לנסות טעינה חוזרת)`;
+            }
+        }
+
+        // טיפול בכשל טעינת תמונה (onerror) + הפעלת כפתור נסה שוב
+        window.handleImageError = function (imgEl, exerciseId, slotNumber) {
+            if (imgEl.dataset.fallbackApplied === 'true') return;
+            imgEl.dataset.fallbackApplied = 'true';
+            failedExercises.add(exerciseId);
+
+            const card = document.querySelector(`.exercise-card[data-id="${exerciseId}"]`);
+            if (card) {
+                card.classList.add('border-rose-300', 'ring-1', 'ring-rose-200');
+                const retryBar = card.querySelector('.retry-overlay');
+                if (retryBar) {
+                    retryBar.classList.remove('hidden');
+                    const prevSlots = retryBar.dataset.failedSlots ? retryBar.dataset.failedSlots.split(',') : [];
+                    if (!prevSlots.includes(String(slotNumber))) {
+                        prevSlots.push(String(slotNumber));
+                    }
+                    retryBar.dataset.failedSlots = prevSlots.join(',');
+                    const labelEl = retryBar.querySelector('.retry-label');
+                    if (labelEl) {
+                        labelEl.textContent = `שגיאת טעינה (תמונה ${prevSlots.map(s => '#' + s).join(', ')})`;
+                    }
+                }
+            }
+
+            imgEl.src = `https://placehold.co/480x320/fee2e2/991b1b?text=${encodeURIComponent('תמונה #' + slotNumber + ' לא נטענה')}`;
+            imgEl.style.opacity = '1';
+            updateHealthStatus();
+        };
+
+        // ניסיון טעינה חוזרת לתמונות המקוריות של תרגיל מסוים
+        window.retryExerciseImages = function (event, exerciseId) {
+            if (event) event.stopPropagation();
+            const ex = exercises.find(item => item.id === exerciseId);
+            const card = document.querySelector(`.exercise-card[data-id="${exerciseId}"]`);
+            if (!ex || !card) return;
+
+            failedExercises.delete(exerciseId);
+            card.classList.remove('border-rose-300', 'ring-1', 'ring-rose-200');
+
+            const retryBar = card.querySelector('.retry-overlay');
+            if (retryBar) {
+                retryBar.classList.add('hidden');
+                retryBar.dataset.failedSlots = '';
+            }
+
+            const img1 = card.querySelector('.img-primary');
+            const img2 = card.querySelector('.img-secondary');
+            const stamp = `retry=${Date.now()}`;
+
+            if (img1) {
+                img1.dataset.fallbackApplied = 'false';
+                img1.src = `${ex.img1}${ex.img1.includes('?') ? '&' : '?'}${stamp}`;
+            }
+            if (img2) {
+                img2.dataset.fallbackApplied = 'false';
+                img2.src = `${ex.img2}${ex.img2.includes('?') ? '&' : '?'}${stamp}`;
+            }
+
+            applyFrameToCard(card, Number(card.dataset.currentFrame || '0'));
+            updateHealthStatus();
+        };
+
+        // החלפת פריים בכרטיס בודד
+        function applyFrameToCard(card, frameIndex) {
+            const img1 = card.querySelector('.img-primary');
+            const img2 = card.querySelector('.img-secondary');
+            const badge = card.querySelector('.frame-indicator');
+
+            if (!img2) return;
+
+            if (frameIndex === 0) {
+                img1.style.opacity = '1';
+                img1.style.transform = 'scale(1)';
+                img2.style.opacity = '0';
+                img2.style.transform = 'scale(0.985)';
+                if (badge) badge.textContent = 'שלב 1 / 2';
+            } else {
+                img1.style.opacity = '0';
+                img1.style.transform = 'scale(0.985)';
+                img2.style.opacity = '1';
+                img2.style.transform = 'scale(1)';
+                if (badge) badge.textContent = 'שלב 2 / 2';
+            }
+            card.dataset.currentFrame = String(frameIndex);
+        }
+
+        // מחזור החלפת פריימים לכל הכרטיסים שאינם מושהים בריחוף
+        function toggleFrames() {
+            if (!state.isPlaying) return;
+            state.frameState = state.frameState === 0 ? 1 : 0;
+
+            document.querySelectorAll('.exercise-card').forEach(card => {
+                if (card.dataset.hovered === 'true') return;
+                applyFrameToCard(card, state.frameState);
+            });
+        }
+
+        // עדכון משך ה-CSS transition בהתאם לסליידר המהירות
+        function updateTransitionSpeed() {
+            const dur = Math.max(0.22, Math.min(0.95, state.speedSec * 0.72)).toFixed(2);
+            document.querySelectorAll('.exercise-img').forEach(img => {
+                img.style.transition = `opacity ${dur}s cubic-bezier(0.45, 0, 0.55, 1), transform ${dur}s cubic-bezier(0.45, 0, 0.55, 1)`;
+            });
+        }
+
+        function startAnimationLoop() {
+            if (animTimer) clearInterval(animTimer);
+            updateTransitionSpeed();
+            animTimer = setInterval(toggleFrames, state.speedSec * 1000);
+        }
+
+        // רינדור לשוניות קבוצות השרירים
+        function renderMuscleTabs() {
+            muscleGroupTabsEl.innerHTML = muscleGroups.map(mg => {
+                const count = mg.id === 'all'
+                    ? exercises.length
+                    : exercises.filter(ex => ex.muscle === mg.id).length;
+                const active = state.muscle === mg.id;
+
+                return `
+                    <button
+                        type="button"
+                        data-muscle="${mg.id}"
+                        class="muscle-tab inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all cursor-pointer border ${
+                            active
+                                ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                        }"
+                    >
+                        <span>${mg.name}</span>
+                        <span class="text-xs px-1.5 py-0.2 rounded-full ${
+                            active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                        }">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.muscle-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.muscle = btn.dataset.muscle;
+                    persistState();
+                    renderMuscleTabs();
+                    renderEquipmentTabs();
+                    renderGrid();
+                });
+            });
+        }
+
+        // רינדור לשוניות תתי-קטגוריות הציוד
+        function renderEquipmentTabs() {
+            const baseList = state.muscle === 'all'
+                ? exercises
+                : exercises.filter(ex => ex.muscle === state.muscle);
+
+            equipmentTabsEl.innerHTML = equipmentCategories.map(eq => {
+                const count = eq.id === 'all'
+                    ? baseList.length
+                    : baseList.filter(ex => ex.equipment === eq.id).length;
+                const active = state.equipment === eq.id;
+
+                return `
+                    <button
+                        type="button"
+                        data-eq="${eq.id}"
+                        class="eq-tab inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                            active
+                                ? 'bg-slate-800 text-white border-slate-800'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }"
+                    >
+                        <span>${eq.name}</span>
+                        <span class="text-[11px] px-1.5 py-0.1 rounded-full ${
+                            active ? 'bg-white/20 text-white' : 'bg-white text-slate-600 border border-slate-200/70'
+                        }">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.eq-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.equipment = btn.dataset.eq;
+                    persistState();
+                    renderEquipmentTabs();
+                    renderGrid();
+                });
+            });
+        }
+
+        // סינון התרגילים
+        function getFilteredExercises() {
+            const q = state.search.trim().toLowerCase();
+            return exercises.filter(ex => {
+                if (state.muscle !== 'all' && ex.muscle !== state.muscle) return false;
+                if (state.equipment !== 'all' && ex.equipment !== state.equipment) return false;
+                if (state.onlyBroken && !failedExercises.has(ex.id)) return false;
+
+                if (!q) return true;
+                return (
+                    ex.title.toLowerCase().includes(q) ||
+                    ex.description.toLowerCase().includes(q) ||
+                    ex.muscleLabel.toLowerCase().includes(q) ||
+                    ex.equipmentLabel.toLowerCase().includes(q)
+                );
+            });
+        }
+
+        // רינדור כרטיסי התרגילים עם הפרדה ברורה בין כותרת, תיאור ומיכל התמונות המאוחד
+        function renderGrid() {
+            const filtered = getFilteredExercises();
+            shownCountEl.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                exercisesGridEl.innerHTML = '';
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyStateEl.classList.add('hidden');
+
+            exercisesGridEl.innerHTML = filtered.map(ex => {
+                const isKnownBroken = failedExercises.has(ex.id);
+                const isSvg = /\.svg(\?|$)/i.test(`${ex.img1} ${ex.img2}`);
+
+                return `
+                    <article
+                        class="exercise-card group bg-white rounded-2xl border ${isKnownBroken ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200/90'} shadow-sm hover:shadow-md hover:border-teal-300 transition-all duration-200 overflow-hidden flex flex-col justify-between cursor-pointer select-none"
+                        data-id="${ex.id}"
+                        data-current-frame="0"
+                        data-hovered="false"
+                    >
+                        <div>
+                            <!-- אזור 1: כותרת ותגיות -->
+                            <div class="p-4 pb-2">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div class="flex flex-wrap items-center gap-1">
+                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200">
+                                            ${ex.muscleLabel}
+                                        </span>
+                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                            ${ex.equipmentLabel}
+                                        </span>
+                                        ${isSvg ? `
+                                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                                SVG
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    <span class="frame-indicator text-[11px] font-semibold text-slate-400">
+                                        שלב 1 / 2
+                                    </span>
+                                </div>
+
+                                <h2 class="text-base font-extrabold text-slate-900 leading-snug group-hover:text-teal-700 transition-colors">
+                                    ${ex.title}
+                                </h2>
+                            </div>
+
+                            <!-- אזור 2: תיאור התרגיל -->
+                            <div class="px-4 pb-3">
+                                <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
+                                    ${ex.description}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- אזור 3: מיכל תמונה מאוחד דו-שלבי עם מעבר CSS חלק -->
+                        <div class="relative w-full h-52 bg-gradient-to-b from-slate-50 to-slate-100/80 border-t border-slate-100 flex items-center justify-center overflow-hidden p-3">
+                            <!-- שכבת התראה וכפתור טעינה חוזרת במקרה של כשל טעינה -->
+                            <div class="retry-overlay ${isKnownBroken ? '' : 'hidden'} absolute inset-x-2 top-2 z-20 flex items-center justify-between gap-2 bg-rose-600/95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-xs" data-failed-slots="">
+                                <span class="retry-label truncate">שגיאת טעינה</span>
+                                <button
+                                    type="button"
+                                    onclick="retryExerciseImages(event, '${ex.id}')"
+                                    class="px-2 py-0.5 bg-white text-rose-700 hover:bg-rose-50 rounded text-[10px] font-extrabold shrink-0 cursor-pointer"
+                                >
+                                    נסה שוב
+                                </button>
+                            </div>
+
+                            <img
+                                src="${ex.img1}"
+                                alt="${ex.title} - שלב 1"
+                                loading="lazy"
+                                onerror="handleImageError(this, '${ex.id}', 1)"
+                                class="exercise-img img-primary max-h-full max-w-full rounded-lg"
+                                style="opacity: 1; transform: scale(1);"
+                            >
+                            <img
+                                src="${ex.img2}"
+                                alt="${ex.title} - שלב 2"
+                                loading="lazy"
+                                onerror="handleImageError(this, '${ex.id}', 2)"
+                                class="exercise-img img-secondary max-h-full max-w-full rounded-lg absolute inset-0 m-auto p-3"
+                                style="opacity: 0; transform: scale(0.985);"
+                            >
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            attachCardEvents();
+            updateTransitionSpeed();
+        }
+
+        // חיבור אירועי ריחוף ולחיצה לכל כרטיס
+        function attachCardEvents() {
+            document.querySelectorAll('.exercise-card').forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.dataset.hovered = 'true';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.dataset.hovered = 'false';
+                });
+                card.addEventListener('click', () => {
+                    const curr = Number(card.dataset.currentFrame || '0');
+                    applyFrameToCard(card, curr === 0 ? 1 : 0);
+                });
+            });
+        }
+
+        // מאזיני בקרות
+        searchInputEl.addEventListener('input', e => {
+            state.search = e.target.value;
+            persistState();
+            renderGrid();
+        });
+
+        speedSliderEl.addEventListener('input', e => {
+            state.speedSec = parseFloat(e.target.value);
+            speedValueEl.textContent = `${state.speedSec.toFixed(2)}s`;
+            persistState();
+            startAnimationLoop();
+        });
+
+        togglePlayBtnEl.addEventListener('click', () => {
+            state.isPlaying = !state.isPlaying;
+            syncControlsToState();
+            persistState();
+            if (state.isPlaying) {
+                startAnimationLoop();
+            } else if (animTimer) {
+                clearInterval(animTimer);
+            }
+        });
+
+        filterBrokenBtnEl.addEventListener('click', () => {
+            state.onlyBroken = !state.onlyBroken;
+            syncControlsToState();
+            persistState();
+            renderGrid();
+        });
+
+        function resetAllFilters() {
+            state.muscle = 'all';
+            state.equipment = 'all';
+            state.search = '';
+            state.onlyBroken = false;
+            syncControlsToState();
+            persistState();
+            renderMuscleTabs();
+            renderEquipmentTabs();
+            renderGrid();
+        }
+
+        resetAllBtnEl.addEventListener('click', resetAllFilters);
+        emptyResetBtnEl.addEventListener('click', resetAllFilters);
+
+        // אתחול האפליקציה
+        syncControlsToState();
+        renderMuscleTabs();
+        renderEquipmentTabs();
+        renderGrid();
+        updateHealthStatus();
+        startAnimationLoop();
+    </script>
+</body>
+</html>

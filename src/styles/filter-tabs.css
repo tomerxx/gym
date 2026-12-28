@@ -1,0 +1,36 @@
+.filter-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.filter-tabs__item {
+  padding: 18px 16px;
+  border-color: var(--border);
+  border-radius: 16px;
+  background-color: var(--surface);
+  font-size: 22px;
+}
+
+.filter-tabs__item--active {
+  border-color: var(--accent);
+  background-color: var(--selected);
+}
+
+.filter-tabs__count {
+  margin-inline-start: 8px;
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.filter-tabs--small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-tabs--small .filter-tabs__item {
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 17px;
+}
