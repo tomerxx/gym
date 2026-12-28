@@ -1,0 +1,53 @@
+.program-details__title {
+  margin: 0;
+  font-size: 26px;
+}
+
+.program-details__count {
+  margin: 4px 0 14px;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.program-details__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.program-details__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+  border-radius: 14px;
+  background-color: var(--bg);
+}
+
+.program-details__media {
+  flex: 0 0 120px;
+}
+
+.program-details__media .exercise-image {
+  height: 78px;
+}
+
+.program-details__name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.program-details__meta {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.program-details__hidden {
+  margin: 0 0 14px;
+  color: var(--warning);
+  font-size: 17px;
+}

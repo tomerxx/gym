@@ -1,0 +1,134 @@
+.exercises-filters {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.exercises {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.exercise-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background-color: var(--surface);
+  color: var(--text);
+  text-align: start;
+}
+
+.exercise-card__body {
+  flex: 1;
+  align-self: stretch;
+  padding: 18px 20px 14px;
+}
+
+.exercise-card__labels {
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.exercise-card__title {
+  margin-bottom: 8px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.exercise-card__description {
+  color: var(--text-soft);
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.exercise-card__footer {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: space-between;
+  margin: 0 20px;
+  padding: 12px 0 18px;
+  border-top: 1px solid var(--border);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.exercise-card__start {
+  color: var(--success-text);
+}
+
+.exercise-card__state {
+  color: var(--success-text);
+}
+
+.exercise-card--off {
+  border-style: dashed;
+}
+
+.exercise-card--off > * {
+  opacity: 0.4;
+}
+
+.exercise-card--off > .exercise-card__footer {
+  opacity: 1;
+}
+
+.exercise-card--off .exercise-card__state {
+  color: var(--danger);
+}
+
+.exercise-card:disabled {
+  cursor: default;
+}
+
+.exercises-filters__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.exercises-filters__row .manage-button {
+  flex-shrink: 0;
+  height: 44px;
+  font-size: 17px;
+}
+
+.exercises-empty {
+  color: var(--text-muted);
+  font-size: 20px;
+}
+
+.equipment-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.equipment-toggles__title {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.equipment-toggles__item {
+  padding: 12px 18px;
+  border-color: var(--success);
+  background-color: var(--bg);
+  font-size: 18px;
+}
+
+.equipment-toggles__item--off {
+  border-color: var(--border-strong);
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.equipment-toggles__item--off .equipment-toggles__name {
+  text-decoration: line-through;
+}

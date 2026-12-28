@@ -1,0 +1,40 @@
+import React from 'react';
+import ExerciseImage from './ExerciseImage.jsx';
+import { findExercise } from '../data/exercises.js';
+import '../styles/program-details.css';
+
+export default function ProgramDetails({ program, weights, isVisible }) {
+  const all = program.exerciseIds.map(findExercise).filter(Boolean);
+  const exercises = all.filter(isVisible);
+  const hiddenCount = all.length - exercises.length;
+
+  return (
+    <section className="panel" aria-label={`פרטי ${program.name}`}>
+      <h2 className="program-details__title">{program.name}</h2>
+      <p className="program-details__count">{exercises.length} תרגילים בתוכנית</p>
+      {hiddenCount > 0 && (
+        <p className="program-details__hidden">
+          תרגילים כבויים שלא יופיעו באימון: {hiddenCount}. אפשר להפעיל אותם ב״תרגילים לפי שריר״.
+        </p>
+      )}
+      <ol className="program-details__list">
+        {exercises.map((ex, i) => (
+          // tabIndex: כדי שאפשר יהיה לגלול ברשימה עם השלט
+          <li key={ex.id} className="program-details__item" tabIndex={0}>
+            <div className="program-details__media">
+              <ExerciseImage exercise={ex} size="small" />
+            </div>
+            <div>
+              <div className="program-details__name">
+                {i + 1}. {ex.title}
+              </div>
+              <div className="program-details__meta">
+                {ex.muscleLabel} • {ex.equipmentLabel} • {weights[ex.id]} ק״ג
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

@@ -1,0 +1,131 @@
+.workout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.workout__current,
+.workout__next {
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--surface);
+}
+
+.workout__current {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 20px 28px;
+  padding: 20px;
+}
+
+.workout__title {
+  margin: 0 0 10px;
+  font-size: 34px;
+}
+
+.workout__progress {
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.workout__details {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.workout__description {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.workout__next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+  padding: 18px 20px;
+}
+
+.next-exercise {
+  display: flex;
+  flex: 1 1 360px;
+  align-items: center;
+  gap: 18px;
+}
+
+.next-exercise__media {
+  flex: 0 0 170px;
+}
+
+.next-exercise__label {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.next-exercise__title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.workout__end {
+  min-width: 180px;
+  padding: 16px;
+  border-color: var(--danger);
+  background-color: var(--bg);
+  color: var(--danger);
+  font-size: 19px;
+}
+
+.workout__finish {
+  flex: 1 1 360px;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: var(--success);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.workout__completed {
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.weight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background-color: var(--bg);
+}
+
+.weight__button {
+  width: 76px;
+  height: 76px;
+  border-color: var(--border-strong);
+  border-radius: 16px;
+  background-color: var(--surface);
+  font-size: 36px;
+}
+
+.weight__current {
+  text-align: center;
+}
+
+.weight__label {
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.weight__value {
+  color: var(--accent);
+  font-size: 42px;
+  font-weight: 800;
+}
