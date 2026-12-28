@@ -19,6 +19,8 @@ export default function ProgramEditorScreen({
   const [error, setError] = useState('');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const nameRef = useRef(null);
+  const saveRef = useRef(null);
+  const nameEdited = useRef(false);
   // תוכנית שנבנתה במפת הגוף מגיעה עם שם ותרגילים, ונשאר רק לשמור
   const [readyToSave] = useState(!draft.id && draft.name !== '' && draft.exerciseIds.length > 0);
   // תרגילים כבויים נשארים בטיוטה, ורק לא מוצגים
@@ -35,6 +37,20 @@ export default function ProgramEditorScreen({
         ? draft.exerciseIds.filter((item) => item !== id)
         : [...draft.exerciseIds, id],
     });
+  };
+
+  // אישור במקלדת מסיים את ההקלדה: המקלדת נסגרת והפוקוס עובר לשלב הבא
+  const handleNameKeyDown = (e) => {
+    if (e.key !== 'Enter') return;
+    // באנדרואיד, OK בשלט על השדה פותח את המקלדת. מקש של השלט מגיע עם code, ושל המקלדת בלי
+    const opensKeyboard = /Android/.test(navigator.userAgent) && e.code && !nameEdited.current;
+    if (opensKeyboard) return;
+    e.preventDefault();
+    const next =
+      draft.exerciseIds.length > 0
+        ? saveRef.current
+        : document.querySelector('.exercises-filters button');
+    next.focus();
   };
 
   const handleSave = () => {
@@ -68,7 +84,15 @@ export default function ProgramEditorScreen({
             type="text"
             className="program-editor__input"
             value={draft.name}
-            onChange={(e) => updateDraft({ name: e.target.value })}
+            onChange={(e) => {
+              nameEdited.current = true;
+              updateDraft({ name: e.target.value });
+            }}
+            onFocus={() => {
+              nameEdited.current = false;
+            }}
+            onKeyDown={handleNameKeyDown}
+            enterKeyHint="done"
             data-autofocus={!readyToSave || undefined}
             placeholder="למשל: אימון כוח מהיר"
           />
@@ -118,6 +142,7 @@ export default function ProgramEditorScreen({
 
       <ActionBar title={`${selected.length} תרגילים בתוכנית`} error={error}>
         <button
+          ref={saveRef}
           type="button"
           className="btn action-bar__primary program-editor__save"
           data-bar-focus
