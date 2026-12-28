@@ -45,7 +45,7 @@
   opacity: 0;
   /* סכום השקיפויות נשאר 1 לאורך המעבר, כך שהדמות לא מתכהה באמצע */
   mix-blend-mode: plus-lighter;
-  transition: opacity 0.54s cubic-bezier(0.45, 0, 0.55, 1);
+  transition: opacity 0.2s cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 /* ציורי SVG הם קווים שחורים: הופכים אותם ללבן */
