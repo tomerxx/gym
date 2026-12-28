@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import ProgramDetails from '../components/ProgramDetails.jsx';
-import ProgramForm from '../components/ProgramForm.jsx';
 import { findExercise } from '../data/exercises.js';
 import '../styles/programs.css';
 
@@ -29,16 +28,11 @@ export default function ProgramsScreen({
   isVisible,
   selectedId,
   onSelect,
-  draft,
-  formOpen,
   managing,
   onManagingChange,
-  onDraftChange,
   onStart,
   onCreate,
-  onSave,
   onEdit,
-  onCancelForm,
   onDelete,
 }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
@@ -66,7 +60,7 @@ export default function ProgramsScreen({
               className={`btn manage-button${managing ? ' manage-button--active' : ''}`}
               aria-pressed={managing}
               aria-label={managing ? 'סיום מצב עריכה' : 'עריכת התוכניות השמורות'}
-              data-autofocus={(managing && !formOpen) || undefined}
+              data-autofocus={managing || undefined}
               onClick={() => onManagingChange(!managing)}
             >
               {managing ? '✓ סיום' : <PencilIcon />}
@@ -92,7 +86,7 @@ export default function ProgramsScreen({
                   type="button"
                   className={`program__select${isSelected ? ' program__select--active' : ''}`}
                   aria-pressed={isSelected}
-                  data-autofocus={(isSelected && !managing && !formOpen) || undefined}
+                  data-autofocus={(isSelected && !managing) || undefined}
                   onClick={() => onSelect(program.id)}
                 >
                   <div className="program__name">{program.name}</div>
@@ -138,24 +132,14 @@ export default function ProgramsScreen({
         <button
           type="button"
           className="btn programs__create"
-          data-autofocus={(programs.length === 0 && !formOpen) || undefined}
+          data-autofocus={programs.length === 0 || undefined}
           onClick={onCreate}
         >
           + יצירת תוכנית חדשה
         </button>
       </section>
 
-      {formOpen && (
-        <ProgramForm
-          key={draft.id ?? 'new'}
-          draft={draft}
-          isVisible={isVisible}
-          onChange={onDraftChange}
-          onSave={onSave}
-          onCancel={onCancelForm}
-        />
-      )}
-      {!formOpen && selected && (
+      {selected && (
         <ProgramDetails
           key={selected.id}
           program={selected}
