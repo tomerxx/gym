@@ -43,9 +43,8 @@
   padding: 12px;
   object-fit: contain;
   opacity: 0;
-  /* סכום השקיפויות נשאר 1 לאורך המעבר, כך שהדמות לא מתכהה באמצע */
-  mix-blend-mode: plus-lighter;
-  transition: opacity 0.2s cubic-bezier(0.45, 0, 0.55, 1);
+  /* התמונה הישנה נשארת מלאה עד שהחדשה הופיעה מעליה, כך שהדמות לא מתכהה באמצע */
+  transition: opacity 0s 0.2s;
 }
 
 /* ציורי SVG הם קווים שחורים: הופכים אותם ללבן */
@@ -54,7 +53,17 @@
 }
 
 .exercise-image__frame--visible {
+  z-index: 1;
   opacity: 1;
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* בדפדפנים חדשים (Chrome 100 ומעלה) שתי התמונות מתחלפות יחד, וסכום השקיפויות נשאר 1 */
+@supports (mix-blend-mode: plus-lighter) {
+  .exercise-image__frame {
+    mix-blend-mode: plus-lighter;
+    transition: opacity 0.2s ease-in-out;
+  }
 }
 
 .exercise-image__missing {
