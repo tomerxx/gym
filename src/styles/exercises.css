@@ -138,10 +138,6 @@
   color: var(--danger);
 }
 
-.exercise-card__main:disabled {
-  cursor: default;
-}
-
 .exercises-filters__row {
   display: flex;
   align-items: flex-start;

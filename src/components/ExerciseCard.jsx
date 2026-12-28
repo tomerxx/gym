@@ -9,7 +9,6 @@ export default function ExerciseCard({
   exercise,
   order,
   off,
-  disabled,
   pressed,
   autofocus,
   onClick,
@@ -33,7 +32,6 @@ export default function ExerciseCard({
       <button
         type="button"
         className="exercise-card__main"
-        disabled={disabled}
         aria-pressed={pressed}
         data-autofocus={autofocus || undefined}
         onClick={onClick}
