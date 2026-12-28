@@ -37,6 +37,8 @@ export default function App() {
   const [workout, setWorkout] = useState(null);
   const [summary, setSummary] = useState(null);
   const [selectedProgramId, setSelectedProgramId] = useState(null);
+  // התרגיל שנפתח מתוך תוכנית, כדי שהפוקוס יחזור אליו
+  const [openedExerciseId, setOpenedExerciseId] = useState(null);
   // הטיוטה נשמרת גם כשהעורך נסגר ב"חזרה", כדי שלא תאבד בטעות
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [editorReturnTo, setEditorReturnTo] = useState('programs');
@@ -71,7 +73,25 @@ export default function App() {
       return exercise && isVisible(exercise);
     });
     if (exerciseIds.length === 0) return;
+    setOpenedExerciseId(null);
     setWorkout({ exerciseIds, index: 0, completedIds: [], programName, returnTo });
+    setScreen('workout');
+  };
+
+  // פתיחת תרגיל אחד מתוך תוכנית. אימון שכבר התחיל נשמר ב-suspended, וחוזרים אליו בסגירה
+  const openExercise = (programId, id) => {
+    const suspended = workout?.single ? workout.suspended : workout;
+    setSelectedProgramId(programId);
+    setOpenedExerciseId(id);
+    setWorkout({
+      exerciseIds: [id],
+      index: 0,
+      completedIds: [],
+      programName: '',
+      returnTo: 'programs',
+      single: true,
+      suspended,
+    });
     setScreen('workout');
   };
 
@@ -93,7 +113,7 @@ export default function App() {
         programName: workout.programName,
         returnTo: workout.returnTo,
       });
-      setWorkout(null);
+      setWorkout(workout.suspended ?? null);
       setScreen('summary');
     }
   };
@@ -104,6 +124,7 @@ export default function App() {
   };
 
   const navigate = (target) => {
+    setOpenedExerciseId(null);
     setManagingPrograms(false);
     setManagingExercises(false);
     setScreen(target);
@@ -115,6 +136,7 @@ export default function App() {
     } else if (screen === 'workout' && workout.index > 0) {
       setWorkout({ ...workout, index: workout.index - 1 });
     } else if (screen === 'workout') {
+      if (workout.single) setWorkout(workout.suspended);
       setScreen(workout.returnTo);
     } else if (screen === 'editor') {
       setScreen(editorReturnTo);
@@ -128,6 +150,7 @@ export default function App() {
   };
 
   const openEditor = (nextDraft, returnTo) => {
+    setOpenedExerciseId(null);
     setDraft(nextDraft);
     setEditorReturnTo(returnTo);
     setScreen('editor');
@@ -248,7 +271,12 @@ export default function App() {
           weights={weights}
           isVisible={isVisible}
           selectedId={selectedProgramId}
-          onSelect={setSelectedProgramId}
+          onSelect={(id) => {
+            setSelectedProgramId(id);
+            setOpenedExerciseId(null);
+          }}
+          openedExerciseId={openedExerciseId}
+          onOpenExercise={openExercise}
           managing={managingPrograms}
           onManagingChange={setManagingPrograms}
           onStart={(program) => {

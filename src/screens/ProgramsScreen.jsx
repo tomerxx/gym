@@ -28,6 +28,8 @@ export default function ProgramsScreen({
   isVisible,
   selectedId,
   onSelect,
+  openedExerciseId,
+  onOpenExercise,
   managing,
   onManagingChange,
   onStart,
@@ -60,7 +62,7 @@ export default function ProgramsScreen({
               className={`btn manage-button${managing ? ' manage-button--active' : ''}`}
               aria-pressed={managing}
               aria-label={managing ? 'סיום מצב עריכה' : 'עריכת התוכניות השמורות'}
-              data-autofocus={managing || undefined}
+              data-autofocus={(managing && !openedExerciseId) || undefined}
               onClick={() => onManagingChange(!managing)}
             >
               {managing ? '✓ סיום' : <PencilIcon />}
@@ -86,7 +88,7 @@ export default function ProgramsScreen({
                   type="button"
                   className={`program__select${isSelected ? ' program__select--active' : ''}`}
                   aria-pressed={isSelected}
-                  data-autofocus={(isSelected && !managing) || undefined}
+                  data-autofocus={(isSelected && !managing && !openedExerciseId) || undefined}
                   onClick={() => onSelect(program.id)}
                 >
                   <div className="program__name">{program.name}</div>
@@ -145,6 +147,8 @@ export default function ProgramsScreen({
           program={selected}
           weights={weights}
           isVisible={isVisible}
+          openedExerciseId={openedExerciseId}
+          onOpenExercise={(id) => onOpenExercise(selected.id, id)}
         />
       )}
     </main>
