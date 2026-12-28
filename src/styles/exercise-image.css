@@ -3,8 +3,8 @@
   align-self: stretch;
   height: 208px;
   overflow: hidden;
-  /* בהיר מעט במרכז, כדי שמשקולות שחורות ייראו */
-  background: radial-gradient(closest-side, #475569, var(--surface));
+  /* גוון ביניים: לא מסנוור כמו לבן, והמעבר בין התמונות בולט פחות מאשר על רקע כהה */
+  background: linear-gradient(to bottom, #a3b1c4, #8593a8);
 }
 
 .exercise-image--large {
@@ -45,11 +45,6 @@
   opacity: 0;
   /* התמונה הישנה נשארת מלאה עד שהחדשה הופיעה מעליה, כך שהדמות לא מתכהה באמצע */
   transition: opacity 0s 0.2s;
-}
-
-/* ציורי SVG הם קווים שחורים: הופכים אותם ללבן */
-.exercise-image__frame--drawing {
-  filter: invert(1);
 }
 
 .exercise-image__frame--visible {
