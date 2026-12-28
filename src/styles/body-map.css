@@ -1,0 +1,123 @@
+.body-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+}
+
+.body-map__status {
+  margin: 0 0 12px;
+  color: var(--text-soft);
+  font-size: 22px;
+  text-align: center;
+}
+
+.body-map__status strong {
+  color: var(--accent);
+}
+
+.body-map__views {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 16px;
+}
+
+.body-map__view {
+  margin: 0;
+}
+
+.body-map__figure {
+  position: relative;
+  height: 520px;
+}
+
+.body-map__figure .body-figure__muscle {
+  cursor: pointer;
+}
+
+/* לשלט בלבד: העכבר לוחץ על השריר שמתחת. המיקוד מוצג כמסגרת סביב השריר */
+.body-map__stop {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: none;
+  pointer-events: none;
+}
+
+.body-map__stop:focus-visible {
+  outline: none;
+  transform: none;
+}
+
+.body-map__caption {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 18px;
+  text-align: center;
+}
+
+.body-map__empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.body-map__list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.body-map__item {
+  padding: 8px 14px;
+  border-inline-start: 5px solid #ef4444;
+  border-radius: 10px;
+  background-color: var(--bg);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.body-map__note {
+  margin-inline-start: 8px;
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.body-map__note--warning {
+  color: var(--warning);
+}
+
+.body-map__build,
+.body-map__clear {
+  width: 100%;
+  padding: 14px;
+  font-size: 20px;
+}
+
+.body-map__build {
+  background-color: var(--success);
+}
+
+.body-map__build:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.body-map__clear {
+  margin-top: 10px;
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+}
+
+@media (max-width: 800px) {
+  .body-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .body-map__figure {
+    height: 300px;
+  }
+}

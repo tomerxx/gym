@@ -1,0 +1,19 @@
+.body-figure {
+  display: block;
+  height: 100%;
+}
+
+.body-figure__rest,
+.body-figure__muscle {
+  fill: #7c8ba1;
+}
+
+.body-figure__muscle--marked {
+  fill: #ef4444;
+}
+
+.body-figure__muscle--active {
+  stroke: var(--accent);
+  stroke-width: 9;
+  paint-order: stroke;
+}

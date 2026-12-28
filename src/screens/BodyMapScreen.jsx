@@ -1,0 +1,143 @@
+import React, { useState } from 'react';
+import BodyFigure from '../components/BodyFigure.jsx';
+import { BODY_VIEWS } from '../data/bodyPaths.js';
+import { BODY_REGIONS, buildProgram, getSelectedRegions } from '../data/muscles.js';
+import '../styles/body-map.css';
+
+/*
+ * נקודות העצירה של השלט על הגוף: [x, y, רוחב, גובה] בקואורדינטות של הציור.
+ * הן לא חופפות, כדי שהחצים יעברו ביניהן לפי המיקום. בעכבר לוחצים על השריר עצמו.
+ */
+const STOPS = {
+  front: {
+    shoulders: [195, 290, 339, 40],
+    chest: [255, 338, 218, 92],
+    arms: [182, 405, 62, 90],
+    abs: [306, 440, 117, 200],
+    legs: [241, 667, 246, 280],
+    calves: [251, 1000, 226, 230],
+  },
+  back: {
+    shoulders: [914, 290, 339, 38],
+    back: [970, 338, 228, 270],
+    arms: [899, 400, 62, 120],
+    glutes: [976, 620, 214, 150],
+    legs: [962, 785, 243, 165],
+    calves: [970, 980, 227, 250],
+  },
+};
+
+const VIEWS = [
+  { id: 'front', name: 'מלפנים' },
+  { id: 'back', name: 'מאחור' },
+];
+
+const findRegion = (muscle) => BODY_REGIONS.find((region) => region.muscles.includes(muscle));
+
+function stopStyle(view, [x, y, width, height]) {
+  const [left, top, fullWidth, fullHeight] = BODY_VIEWS[view].viewBox.split(' ').map(Number);
+  return {
+    left: `${((x - left) / fullWidth) * 100}%`,
+    top: `${((y - top) / fullHeight) * 100}%`,
+    width: `${(width / fullWidth) * 100}%`,
+    height: `${(height / fullHeight) * 100}%`,
+  };
+}
+
+/** סימון שרירים על הגוף ובניית תוכנית לפיהם. */
+export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild, isVisible }) {
+  const [active, setActive] = useState(null);
+  const regions = getSelectedRegions(selectedIds);
+  const program = buildProgram(selectedIds, isVisible);
+  const marked = regions.flatMap((region) => region.muscles);
+
+  return (
+    <main className="body-map">
+      <section className="panel body-map__body" aria-label="מפת הגוף">
+        <p className="body-map__status">
+          {active ? (
+            <>
+              <strong>{active.name}</strong>
+              {active.note && ` (${active.note})`} •{' '}
+              {selectedIds.includes(active.id) ? 'לחיצה מסירה את הסימון' : 'לחיצה מסמנת'}
+            </>
+          ) : (
+            'על אילו שרירים עובדים היום?'
+          )}
+        </p>
+        <div className="body-map__views">
+          {VIEWS.map(({ id: view, name }) => (
+            <figure key={view} className="body-map__view">
+              <div className="body-map__figure">
+                <BodyFigure
+                  view={view}
+                  marked={marked}
+                  active={active?.muscles}
+                  onMuscleClick={(muscle) => {
+                    const region = findRegion(muscle);
+                    if (region) onToggle(region.id);
+                  }}
+                  onMuscleHover={(muscle) => setActive(findRegion(muscle) ?? null)}
+                />
+                {Object.entries(STOPS[view]).map(([id, box]) => {
+                  const region = BODY_REGIONS.find((item) => item.id === id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="body-map__stop"
+                      style={stopStyle(view, box)}
+                      aria-label={`${region.name}, ${name}`}
+                      aria-pressed={selectedIds.includes(id)}
+                      data-autofocus={(view === 'front' && id === 'chest') || undefined}
+                      onFocus={() => setActive(region)}
+                      onBlur={() => setActive(null)}
+                      onClick={() => onToggle(id)}
+                    />
+                  );
+                })}
+              </div>
+              <figcaption className="body-map__caption">{name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel body-map__side" aria-label="השרירים שנבחרו">
+        <h2 className="panel__title">השרירים שבחרתי</h2>
+        {regions.length === 0 ? (
+          <p className="body-map__empty">
+            סמנו שרירים על הגוף, והם יופיעו כאן. לחיצה נוספת מסירה את הסימון.
+          </p>
+        ) : (
+          <>
+            <ul className="body-map__list">
+              {regions.map((region) => (
+                <li key={region.id} className="body-map__item">
+                  {region.name}
+                  {region.note && <span className="body-map__note">{region.note}</span>}
+                  {buildProgram([region.id], isVisible).exerciseIds.length === 0 && (
+                    <span className="body-map__note body-map__note--warning">
+                      כל התרגילים כבויים
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="btn body-map__build"
+              disabled={program.exerciseIds.length === 0}
+              onClick={() => onBuild(program)}
+            >
+              בניית תוכנית ({program.exerciseIds.length} תרגילים)
+            </button>
+            <button type="button" className="btn body-map__clear" onClick={onClear}>
+              ניקוי הסימון
+            </button>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import BodyFigure from '../components/BodyFigure.jsx';
 import ProgramDetails from '../components/ProgramDetails.jsx';
 import { findExercise } from '../data/exercises.js';
+import { getMuscle } from '../data/muscles.js';
 import '../styles/programs.css';
 
 function PencilIcon() {
@@ -78,9 +80,11 @@ export default function ProgramsScreen({
         <div className="programs__list">
           {programs.map((program) => {
             const isSelected = program === selected;
-            const visibleCount = program.exerciseIds
+            const visible = program.exerciseIds
               .map(findExercise)
-              .filter((ex) => ex && isVisible(ex)).length;
+              .filter((ex) => ex && isVisible(ex));
+            const visibleCount = visible.length;
+            const muscles = visible.map((ex) => getMuscle(ex.id));
             const confirming = confirmDeleteId === program.id;
             return (
               <div key={program.id} className="program">
@@ -91,8 +95,17 @@ export default function ProgramsScreen({
                   data-autofocus={(isSelected && !managing && !openedExerciseId) || undefined}
                   onClick={() => onSelect(program.id)}
                 >
-                  <div className="program__name">{program.name}</div>
-                  <div className="program__meta">{visibleCount} תרגילים</div>
+                  <div>
+                    <div className="program__name">{program.name}</div>
+                    <div className="program__meta">{visibleCount} תרגילים</div>
+                  </div>
+                  {/* במצב עריכה המקום תפוס על ידי כפתורי העריכה והמחיקה */}
+                  {!managing && (
+                    <div className="program__muscles">
+                      <BodyFigure view="front" marked={muscles} />
+                      <BodyFigure view="back" marked={muscles} />
+                    </div>
+                  )}
                 </button>
 
                 {managing ? (

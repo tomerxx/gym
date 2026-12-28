@@ -24,6 +24,9 @@ export default function Header({
         >
           תרגילים לפי שריר
         </button>
+        <button type="button" className={tabClass('body')} onClick={() => onNavigate('body')}>
+          מפת הגוף
+        </button>
         {canResume && (
           <button type="button" className="btn header__resume" onClick={() => onNavigate('workout')}>
             המשך אימון
