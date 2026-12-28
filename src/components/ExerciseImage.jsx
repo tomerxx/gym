@@ -31,13 +31,7 @@ export default function ExerciseImage({ exercise, paused = false, size = 'medium
             {images.map((src, i) => (
               <img
                 key={src}
-                className={[
-                  'exercise-image__frame',
-                  i === frame && 'exercise-image__frame--visible',
-                  src.endsWith('.svg') && 'exercise-image__frame--drawing',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className={`exercise-image__frame${i === frame ? ' exercise-image__frame--visible' : ''}`}
                 src={src}
                 alt={images.length === 2 ? `${title} - שלב ${i + 1}` : title}
                 aria-hidden={i !== frame}

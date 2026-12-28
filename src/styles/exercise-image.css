@@ -3,8 +3,8 @@
   align-self: stretch;
   height: 208px;
   overflow: hidden;
-  /* בהיר מעט במרכז, כדי שמשקולות שחורות ייראו */
-  background: radial-gradient(closest-side, #475569, var(--surface));
+  /* גוון ביניים: לא מסנוור כמו לבן, והמעבר בין התמונות בולט פחות מאשר על רקע כהה */
+  background: linear-gradient(to bottom, #a3b1c4, #8593a8);
 }
 
 .exercise-image--large {
@@ -43,18 +43,22 @@
   padding: 12px;
   object-fit: contain;
   opacity: 0;
-  /* סכום השקיפויות נשאר 1 לאורך המעבר, כך שהדמות לא מתכהה באמצע */
-  mix-blend-mode: plus-lighter;
-  transition: opacity 0.54s cubic-bezier(0.45, 0, 0.55, 1);
-}
-
-/* ציורי SVG הם קווים שחורים: הופכים אותם ללבן */
-.exercise-image__frame--drawing {
-  filter: invert(1);
+  /* התמונה הישנה נשארת מלאה עד שהחדשה הופיעה מעליה, כך שהדמות לא מתכהה באמצע */
+  transition: opacity 0s 0.2s;
 }
 
 .exercise-image__frame--visible {
+  z-index: 1;
   opacity: 1;
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* בדפדפנים חדשים (Chrome 100 ומעלה) שתי התמונות מתחלפות יחד, וסכום השקיפויות נשאר 1 */
+@supports (mix-blend-mode: plus-lighter) {
+  .exercise-image__frame {
+    mix-blend-mode: plus-lighter;
+    transition: opacity 0.2s ease-in-out;
+  }
 }
 
 .exercise-image__missing {
