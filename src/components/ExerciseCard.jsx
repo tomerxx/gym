@@ -1,53 +1,54 @@
 import React, { useState } from 'react';
 import ExerciseImage from './ExerciseImage.jsx';
 
+/**
+ * כרטיס תרגיל. לחיצה בכל מקום בכרטיס מפעילה את onClick, חוץ מכפתורים שב-children.
+ * order - המיקום ברשימת הנבחרים, החל מ-1. ללא ערך: לא נבחר.
+ */
 export default function ExerciseCard({
   exercise,
-  weight,
+  order,
+  off,
+  disabled,
+  pressed,
   autofocus,
-  managing,
-  enabled,
-  equipmentEnabled,
   onClick,
+  children,
 }) {
   const [hovered, setHovered] = useState(false);
-  const off = managing && !(enabled && equipmentEnabled);
+  const className = [
+    'exercise-card',
+    order && 'exercise-card--selected',
+    off && 'exercise-card--off',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <button
-      type="button"
-      className={`exercise-card${off ? ' exercise-card--off' : ''}`}
-      // כשהציוד כולו כבוי, מפעילים קודם את הציוד
-      disabled={managing && !equipmentEnabled}
-      aria-pressed={managing ? enabled && equipmentEnabled : undefined}
-      data-autofocus={autofocus || undefined}
-      onClick={onClick}
+    <article
+      className={className}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <ExerciseImage exercise={exercise} paused={hovered} />
-      <div className="exercise-card__body">
-        <div className="exercise-card__labels">
-          {exercise.muscleLabel} • {exercise.equipmentLabel}
+      <button
+        type="button"
+        className="exercise-card__main"
+        disabled={disabled}
+        aria-pressed={pressed}
+        data-autofocus={autofocus || undefined}
+        onClick={onClick}
+      >
+        <ExerciseImage exercise={exercise} paused={hovered} />
+        <div className="exercise-card__body">
+          <div className="exercise-card__labels">
+            {exercise.muscleLabel} • {exercise.equipmentLabel}
+          </div>
+          <div className="exercise-card__title">{exercise.title}</div>
+          <div className="exercise-card__description">{exercise.description}</div>
         </div>
-        <div className="exercise-card__title">{exercise.title}</div>
-        <div className="exercise-card__description">{exercise.description}</div>
-      </div>
-      <div className="exercise-card__footer">
-        {managing ? (
-          <>
-            <span className="exercise-card__state">
-              {!equipmentEnabled ? '✕ הציוד כבוי' : enabled ? '✓ מופעל' : '✕ כבוי'}
-            </span>
-            {equipmentEnabled && <span>{enabled ? 'לחץ לכיבוי' : 'לחץ להפעלה'}</span>}
-          </>
-        ) : (
-          <>
-            <span>משקל שמור: {weight} ק״ג</span>
-            <span className="exercise-card__start">התחל ←</span>
-          </>
-        )}
-      </div>
-    </button>
+      </button>
+      {order && <span className="exercise-card__order">✓ {order}</span>}
+      <div className="exercise-card__footer">{children}</div>
+    </article>
   );
 }

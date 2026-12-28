@@ -1,20 +1,20 @@
 import React from 'react';
+import ActionBar from '../components/ActionBar.jsx';
 import EquipmentToggles from '../components/EquipmentToggles.jsx';
+import ExerciseBrowser from '../components/ExerciseBrowser.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
-import FilterTabs from '../components/FilterTabs.jsx';
-import {
-  EXERCISES,
-  MUSCLE_GROUPS,
-  filterExercises,
-  getEquipmentOptions,
-} from '../data/exercises.js';
-import '../styles/exercises.css';
+import { EXERCISES } from '../data/exercises.js';
 
 export default function ExercisesScreen({
   weights,
   filter,
   onFilterChange,
   lastExerciseId,
+  selectedIds,
+  onToggleSelected,
+  onClearSelected,
+  onStartSelected,
+  onCreateProgram,
   onStartExercise,
   hidden,
   isVisible,
@@ -22,36 +22,64 @@ export default function ExercisesScreen({
   managing,
   onManagingChange,
 }) {
-  // במצב התאמה מוצגים גם התרגילים הכבויים, כדי שאפשר יהיה להפעיל אותם
-  const shown = managing ? undefined : isVisible;
-  const equipmentOptions = getEquipmentOptions(filter.muscle, shown);
-  // הציוד שסוננו לפיו כובה בינתיים: חוזרים ל"הכל"
-  const equipment = equipmentOptions.some((option) => option.id === filter.equipment)
-    ? filter.equipment
-    : 'all';
-  const exercises = filterExercises(filter.muscle, equipment, shown);
   const hiddenCount = EXERCISES.filter((ex) => !isVisible(ex)).length;
-  // בחזרה מאימון הפוקוס חוזר לכרטיס שממנו יצאנו
-  const returnToCard = exercises.some((ex) => ex.id === lastExerciseId);
+
+  const renderSelectable = (ex) => {
+    const order = selectedIds.indexOf(ex.id) + 1;
+    return (
+      <ExerciseCard
+        key={ex.id}
+        exercise={ex}
+        order={order || undefined}
+        pressed={order > 0}
+        autofocus={ex.id === lastExerciseId}
+        onClick={() => onToggleSelected(ex.id)}
+      >
+        <span>משקל שמור: {weights[ex.id]} ק״ג</span>
+        <button
+          type="button"
+          className="btn exercise-card__start"
+          aria-label={`התחל: ${ex.title}`}
+          onClick={() => onStartExercise(ex.id)}
+        >
+          התחל ←
+        </button>
+      </ExerciseCard>
+    );
+  };
+
+  const renderManaged = (ex) => {
+    const equipmentEnabled = !hidden.equipment.includes(ex.equipment);
+    const enabled = !hidden.exercises.includes(ex.id);
+    return (
+      <ExerciseCard
+        key={ex.id}
+        exercise={ex}
+        off={!enabled || !equipmentEnabled}
+        // כשהציוד כולו כבוי, מפעילים קודם את הציוד
+        disabled={!equipmentEnabled}
+        pressed={enabled && equipmentEnabled}
+        onClick={() => onToggleHidden('exercises', ex.id)}
+      >
+        <span className="exercise-card__state">
+          {!equipmentEnabled ? '✕ הציוד כבוי' : enabled ? '✓ מופעל' : '✕ כבוי'}
+        </span>
+        {equipmentEnabled && <span>{enabled ? 'לחץ לכיבוי' : 'לחץ להפעלה'}</span>}
+      </ExerciseCard>
+    );
+  };
 
   return (
     <main>
-      <div className="exercises-filters">
-        <FilterTabs
-          label="קבוצות שרירים"
-          options={MUSCLE_GROUPS}
-          value={filter.muscle}
-          autofocus={!returnToCard}
-          onChange={(muscle) => onFilterChange({ muscle, equipment: 'all' })}
-        />
-        <div className="exercises-filters__row">
-          <FilterTabs
-            small
-            label="סוג ציוד"
-            options={equipmentOptions}
-            value={equipment}
-            onChange={(id) => onFilterChange({ ...filter, equipment: id })}
-          />
+      <ExerciseBrowser
+        filter={filter}
+        onFilterChange={onFilterChange}
+        // במצב התאמה מוצגים גם התרגילים הכבויים, כדי שאפשר יהיה להפעיל אותם
+        isVisible={managing ? undefined : isVisible}
+        autofocus
+        focusExerciseId={lastExerciseId}
+        renderCard={managing ? renderManaged : renderSelectable}
+        action={
           <button
             type="button"
             className={`btn manage-button${managing ? ' manage-button--active' : ''}`}
@@ -62,36 +90,38 @@ export default function ExercisesScreen({
               ? '✓ סיום'
               : `התאמה לחדר הכושר${hiddenCount > 0 ? ` (${hiddenCount} כבויים)` : ''}`}
           </button>
-        </div>
-        {managing && (
+        }
+      >
+        {managing ? (
           <EquipmentToggles
             hiddenEquipment={hidden.equipment}
             onToggle={(id) => onToggleHidden('equipment', id)}
           />
+        ) : (
+          <p className="exercises-hint">
+            לחיצה על כרטיס בוחרת אותו. אפשר לבחור כמה תרגילים ולהתחיל אימון מהיר.
+          </p>
         )}
-      </div>
+      </ExerciseBrowser>
 
-      {exercises.length === 0 && (
-        <p className="exercises-empty">
-          כל התרגילים בקבוצה הזו כבויים. אפשר להפעיל אותם דרך ״התאמה לחדר הכושר״.
-        </p>
+      {!managing && selectedIds.length > 0 && (
+        <ActionBar title={`נבחרו ${selectedIds.length} תרגילים`}>
+          <button
+            type="button"
+            className="btn action-bar__start"
+            data-bar-focus
+            onClick={onStartSelected}
+          >
+            התחלת אימון מהיר
+          </button>
+          <button type="button" className="btn action-bar__primary" onClick={onCreateProgram}>
+            + יצירת תוכנית מהבחירה
+          </button>
+          <button type="button" className="btn action-bar__secondary" onClick={onClearSelected}>
+            ניקוי
+          </button>
+        </ActionBar>
       )}
-      <section className="exercises" aria-label="תרגילים">
-        {exercises.map((ex) => (
-          <ExerciseCard
-            key={ex.id}
-            exercise={ex}
-            weight={weights[ex.id]}
-            autofocus={ex.id === lastExerciseId}
-            managing={managing}
-            enabled={!hidden.exercises.includes(ex.id)}
-            equipmentEnabled={!hidden.equipment.includes(ex.equipment)}
-            onClick={() =>
-              managing ? onToggleHidden('exercises', ex.id) : onStartExercise(ex.id)
-            }
-          />
-        ))}
-      </section>
     </main>
   );
 }

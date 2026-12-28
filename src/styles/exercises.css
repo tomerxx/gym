@@ -11,16 +11,67 @@
 }
 
 .exercise-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 0;
-  overflow: hidden;
   border: 2px solid var(--border);
   border-radius: 18px;
   background-color: var(--surface);
+}
+
+.exercise-card .exercise-image {
+  border-radius: 16px 16px 0 0;
+}
+
+.exercise-card--selected {
+  border-color: var(--accent);
+  background-color: #0c4a6e;
+}
+
+.exercise-card__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--text);
   text-align: start;
+}
+
+/* כל הכרטיס לחיץ, ומסגרת הפוקוס מקיפה את כולו */
+.exercise-card__main::after {
+  position: absolute;
+  inset: -2px;
+  border-radius: 18px;
+  content: '';
+}
+
+.exercise-card__main:focus-visible {
+  outline: none;
+  transform: none;
+}
+
+.exercise-card__main:focus-visible::after {
+  outline: 4px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* שלא יוסתר מאחורי סרגל הפעולות בגלילה */
+.exercise-card__main,
+.exercise-card__start {
+  scroll-margin-bottom: 120px;
+}
+
+.exercise-card__order {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background-color: var(--primary);
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .exercise-card__body {
@@ -52,15 +103,19 @@
   align-items: center;
   align-self: stretch;
   justify-content: space-between;
+  min-height: 68px;
   margin: 0 20px;
-  padding: 12px 0 18px;
+  padding: 10px 0;
   border-top: 1px solid var(--border);
   font-size: 20px;
   font-weight: 700;
 }
 
 .exercise-card__start {
-  color: var(--success-text);
+  position: relative; /* מעל שכבת הלחיצה של הכרטיס */
+  padding: 8px 18px;
+  background-color: var(--success);
+  font-size: 18px;
 }
 
 .exercise-card__state {
@@ -83,7 +138,7 @@
   color: var(--danger);
 }
 
-.exercise-card:disabled {
+.exercise-card__main:disabled {
   cursor: default;
 }
 
@@ -98,6 +153,12 @@
   flex-shrink: 0;
   height: 44px;
   font-size: 17px;
+}
+
+.exercises-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 18px;
 }
 
 .exercises-empty {

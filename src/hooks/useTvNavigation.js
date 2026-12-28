@@ -6,12 +6,19 @@ const BACK_KEYS = ['Escape', 'GoBack', 'BrowserBack'];
 const BACK_KEY_CODES = [10009, 461]; // Samsung Tizen, LG webOS
 const EDGE_TOLERANCE = 4; // האלמנט הממוקד מוגדל מעט ב-CSS
 
-// פריט שנגלל אל מחוץ לאזור גלילה פנימי אינו יעד חוקי, אלא אם כבר נמצאים באותו אזור
-function isClipped(el, rect, current) {
-  const scroller = el.closest('[data-scroll-area]');
-  if (!scroller || scroller.contains(current)) return false;
-  const area = scroller.getBoundingClientRect();
-  return rect.bottom <= area.top || rect.top >= area.bottom;
+// סרגל הפעולות צף מעל התוכן, ולכן המיקום שלו לא אומר דבר על הסדר במסך.
+// נכנסים אליו רק דרך barTarget
+const isFloating = (el, current) => {
+  const bar = el.closest('[data-action-bar]');
+  return bar && !bar.contains(current);
+};
+
+// מקצה הרשימה, שמאלה או למטה, עוברים לסרגל הפעולות
+function barTarget(root, current, direction) {
+  const leaving =
+    direction === 'down' || (direction === 'left' && current.closest('[data-bar-area]'));
+  const target = leaving && root.querySelector('[data-bar-focus]');
+  return target && isFloating(target, current) ? target : null;
 }
 
 function findNearest(root, current, direction) {
@@ -22,8 +29,8 @@ function findNearest(root, current, direction) {
 
   for (const el of root.querySelectorAll(FOCUSABLE)) {
     if (el === current) continue;
+    if (isFloating(el, current)) continue;
     const to = el.getBoundingClientRect();
-    if (isClipped(el, to, current)) continue;
 
     const distance = {
       up: from.top - to.bottom,
@@ -102,12 +109,7 @@ export function useTvNavigation({ rootRef, view, depth, onBack }) {
       if (!active || !root.contains(active)) {
         focusDefault(root);
       } else {
-        // חץ שמאלה בקצה רשימה ארוכה מדלג לכפתור שאחריה, בלי לעבור את כולה
-        const exit =
-          direction === 'left' &&
-          active.closest('[data-scroll-area]') &&
-          root.querySelector('[data-scroll-exit]');
-        focusElement(findNearest(root, active, direction) || exit);
+        focusElement(findNearest(root, active, direction) || barTarget(root, active, direction));
       }
     };
 

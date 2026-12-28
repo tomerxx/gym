@@ -4,6 +4,7 @@ import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
+import ProgramEditorScreen from './screens/ProgramEditorScreen.jsx';
 import ProgramsScreen from './screens/ProgramsScreen.jsx';
 import SummaryScreen from './screens/SummaryScreen.jsx';
 import WorkoutScreen from './screens/WorkoutScreen.jsx';
@@ -11,14 +12,13 @@ import WorkoutScreen from './screens/WorkoutScreen.jsx';
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
 // כמה לחיצות "חזרה" יש מהמסך הנוכחי עד רשימת התוכניות, שהיא המסך הראשי
-function getDepth({ screen, workout, summary, managing, managingExercises, formOpen }) {
-  const programsDepth = Number(managing) + Number(formOpen);
-  const depthOf = (name) => (name === 'exercises' ? programsDepth + 1 : programsDepth);
+function getDepth({ screen, workout, summary, editorReturnTo, managing, managingExercises }) {
+  const depths = { programs: Number(managing), exercises: 1 + Number(managingExercises) };
 
-  if (screen === 'workout') return depthOf(workout.returnTo) + 1 + workout.index;
-  if (screen === 'summary') return depthOf(summary.returnTo) + 1;
-  if (screen === 'exercises') return depthOf(screen) + Number(managingExercises);
-  return depthOf(screen);
+  if (screen === 'workout') return depths[workout.returnTo] + 1 + workout.index;
+  if (screen === 'summary') return depths[summary.returnTo] + 1;
+  if (screen === 'editor') return depths[editorReturnTo] + 1;
+  return depths[screen];
 }
 
 export default function App() {
@@ -27,17 +27,19 @@ export default function App() {
   const [programs, setPrograms] = useState(initial.programs);
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'editor' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
+  // תרגילים שנבחרו לאימון מהיר, לפי סדר הבחירה
+  const [quickIds, setQuickIds] = useState([]);
   // האימון נשמר גם כשעוברים למסך אחר, כדי שאפשר יהיה להמשיך אותו
   const [workout, setWorkout] = useState(null);
   const [summary, setSummary] = useState(null);
   const [selectedProgramId, setSelectedProgramId] = useState(null);
-  // הטיוטה נשמרת גם כשהטופס נסגר ב"חזרה", כדי שלא תאבד בטעות
+  // הטיוטה נשמרת גם כשהעורך נסגר ב"חזרה", כדי שלא תאבד בטעות
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const [formOpen, setFormOpen] = useState(false);
+  const [editorReturnTo, setEditorReturnTo] = useState('programs');
   // מצב עריכה ברשימת התוכניות: מציג עריכה ומחיקה במקום התחלת אימון
   const [managingPrograms, setManagingPrograms] = useState(false);
   // מצב התאמה במסך התרגילים: כיבוי והפעלה של ציוד ותרגילים
@@ -107,14 +109,14 @@ export default function App() {
   };
 
   const goBack = () => {
-    if (screen === 'programs' && formOpen) {
-      setFormOpen(false);
-    } else if (screen === 'programs') {
+    if (screen === 'programs') {
       setManagingPrograms(false);
     } else if (screen === 'workout' && workout.index > 0) {
       setWorkout({ ...workout, index: workout.index - 1 });
     } else if (screen === 'workout') {
       setScreen(workout.returnTo);
+    } else if (screen === 'editor') {
+      setScreen(editorReturnTo);
     } else if (screen === 'exercises' && managingExercises) {
       setManagingExercises(false);
     } else if (screen === 'summary') {
@@ -124,14 +126,15 @@ export default function App() {
     }
   };
 
-  const openForm = (nextDraft) => {
+  const openEditor = (nextDraft, returnTo) => {
     setDraft(nextDraft);
-    setFormOpen(true);
+    setEditorReturnTo(returnTo);
+    setScreen('editor');
   };
 
-  const closeForm = () => {
+  const cancelEditor = () => {
     setDraft(EMPTY_DRAFT);
-    setFormOpen(false);
+    setScreen(editorReturnTo);
   };
 
   const saveProgram = (saved) => {
@@ -142,36 +145,42 @@ export default function App() {
         : [program, ...prev]
     );
     setSelectedProgramId(program.id);
-    closeForm();
+    setDraft(EMPTY_DRAFT);
+    if (editorReturnTo === 'exercises') setQuickIds([]);
+    setScreen('programs');
   };
 
   const deleteProgram = (id) => {
     setPrograms((prev) => prev.filter((item) => item.id !== id));
-    if (draft.id === id) closeForm();
+    if (draft.id === id) setDraft(EMPTY_DRAFT);
     if (programs.length === 1) setManagingPrograms(false);
   };
+
+  const visibleQuickIds = quickIds.filter((id) => isVisible(findExercise(id)));
 
   const depth = getDepth({
     screen,
     workout,
     summary,
+    editorReturnTo,
     managing: managingPrograms,
     managingExercises,
-    formOpen,
   });
-  const view = screen === 'programs' && formOpen ? `form:${draft.id}` : screen;
-  useTvNavigation({ rootRef, view, depth, onBack: goBack });
+  useTvNavigation({ rootRef, view: screen, depth, onBack: goBack });
 
   return (
     <div ref={rootRef} className="app">
-      <Header
-        screen={screen}
-        programCount={programs.length}
-        canGoBack={depth > 0}
-        canResume={Boolean(workout) && screen !== 'workout'}
-        onNavigate={navigate}
-        onBack={goBack}
-      />
+      {/* העורך תופס את כל המסך, עם כותרת משלו */}
+      {screen !== 'editor' && (
+        <Header
+          screen={screen}
+          programCount={programs.length}
+          canGoBack={depth > 0}
+          canResume={Boolean(workout) && screen !== 'workout'}
+          onNavigate={navigate}
+          onBack={goBack}
+        />
+      )}
 
       {screen === 'exercises' && (
         <ExercisesScreen
@@ -179,6 +188,20 @@ export default function App() {
           filter={filter}
           onFilterChange={setFilter}
           lastExerciseId={lastExerciseId}
+          selectedIds={visibleQuickIds}
+          onToggleSelected={(id) =>
+            setQuickIds((prev) =>
+              prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+            )
+          }
+          onClearSelected={() => setQuickIds([])}
+          onStartSelected={() => {
+            startWorkout(visibleQuickIds, 'exercises', 'אימון מהיר');
+            setQuickIds([]);
+          }}
+          onCreateProgram={() =>
+            openEditor({ ...EMPTY_DRAFT, exerciseIds: visibleQuickIds }, 'exercises')
+          }
           hidden={hidden}
           isVisible={isVisible}
           onToggleHidden={toggleHidden}
@@ -188,6 +211,19 @@ export default function App() {
             setLastExerciseId(id);
             startWorkout([id], 'exercises');
           }}
+        />
+      )}
+
+      {screen === 'editor' && (
+        <ProgramEditorScreen
+          draft={draft}
+          savedName={programs.find((program) => program.id === draft.id)?.name}
+          weights={weights}
+          isVisible={isVisible}
+          onChange={setDraft}
+          onSave={saveProgram}
+          onCancel={cancelEditor}
+          onBack={goBack}
         />
       )}
 
@@ -211,23 +247,18 @@ export default function App() {
           weights={weights}
           isVisible={isVisible}
           selectedId={selectedProgramId}
-          onSelect={(id) => {
-            setSelectedProgramId(id);
-            setFormOpen(false);
-          }}
-          draft={draft}
-          formOpen={formOpen}
+          onSelect={setSelectedProgramId}
           managing={managingPrograms}
           onManagingChange={setManagingPrograms}
-          onDraftChange={setDraft}
           onStart={(program) => {
             setSelectedProgramId(program.id);
             startWorkout(program.exerciseIds, 'programs', program.name);
           }}
-          onCreate={() => openForm(draft.id ? EMPTY_DRAFT : draft)}
-          onSave={saveProgram}
-          onEdit={openForm}
-          onCancelForm={closeForm}
+          onCreate={() => openEditor(draft.id ? EMPTY_DRAFT : draft, 'programs')}
+          // חזרה לעריכה שלא נשמרה ממשיכה מאותה נקודה
+          onEdit={(program) =>
+            openEditor(draft.id === program.id ? draft : program, 'programs')
+          }
           onDelete={deleteProgram}
         />
       )}
