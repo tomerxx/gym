@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
+import BodyMapScreen from './screens/BodyMapScreen.jsx';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
 import ProgramEditorScreen from './screens/ProgramEditorScreen.jsx';
 import ProgramsScreen from './screens/ProgramsScreen.jsx';
@@ -13,7 +14,7 @@ const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
 // כמה לחיצות "חזרה" יש מהמסך הנוכחי עד רשימת התוכניות, שהיא המסך הראשי
 function getDepth({ screen, workout, summary, editorReturnTo, managing, managingExercises }) {
-  const depths = { programs: Number(managing), exercises: 1 + Number(managingExercises) };
+  const depths = { programs: Number(managing), exercises: 1 + Number(managingExercises), body: 1 };
 
   if (screen === 'workout') return depths[workout.returnTo] + 1 + workout.index;
   if (screen === 'summary') return depths[summary.returnTo] + 1;
@@ -27,12 +28,14 @@ export default function App() {
   const [programs, setPrograms] = useState(initial.programs);
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'editor' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'body' | 'editor' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
   // תרגילים שנבחרו לאימון מהיר, לפי סדר הבחירה
   const [quickIds, setQuickIds] = useState([]);
+  // האזורים שסומנו במפת הגוף
+  const [bodyRegionIds, setBodyRegionIds] = useState([]);
   // האימון נשמר גם כשעוברים למסך אחר, כדי שאפשר יהיה להמשיך אותו
   const [workout, setWorkout] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -171,6 +174,7 @@ export default function App() {
     setSelectedProgramId(program.id);
     setDraft(EMPTY_DRAFT);
     if (editorReturnTo === 'exercises') setQuickIds([]);
+    if (editorReturnTo === 'body') setBodyRegionIds([]);
     setScreen('programs');
   };
 
@@ -235,6 +239,20 @@ export default function App() {
             setLastExerciseId(id);
             startWorkout([id], 'exercises');
           }}
+        />
+      )}
+
+      {screen === 'body' && (
+        <BodyMapScreen
+          selectedIds={bodyRegionIds}
+          onToggle={(id) =>
+            setBodyRegionIds((prev) =>
+              prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+            )
+          }
+          onClear={() => setBodyRegionIds([])}
+          onBuild={(program) => openEditor({ ...EMPTY_DRAFT, ...program }, 'body')}
+          isVisible={isVisible}
         />
       )}
 

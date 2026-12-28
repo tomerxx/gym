@@ -19,6 +19,8 @@ export default function ProgramEditorScreen({
   const [error, setError] = useState('');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const nameRef = useRef(null);
+  // תוכנית שנבנתה במפת הגוף מגיעה עם שם ותרגילים, ונשאר רק לשמור
+  const [readyToSave] = useState(!draft.id && draft.name !== '' && draft.exerciseIds.length > 0);
   // תרגילים כבויים נשארים בטיוטה, ורק לא מוצגים
   const selected = draft.exerciseIds.map(findExercise).filter((ex) => ex && isVisible(ex));
 
@@ -67,7 +69,7 @@ export default function ProgramEditorScreen({
             className="program-editor__input"
             value={draft.name}
             onChange={(e) => updateDraft({ name: e.target.value })}
-            data-autofocus
+            data-autofocus={!readyToSave || undefined}
             placeholder="למשל: אימון כוח מהיר"
           />
         </label>
@@ -119,6 +121,7 @@ export default function ProgramEditorScreen({
           type="button"
           className="btn action-bar__primary program-editor__save"
           data-bar-focus
+          data-autofocus={readyToSave || undefined}
           onClick={handleSave}
         >
           {draft.id ? 'שמור שינויים' : 'שמור תוכנית'}

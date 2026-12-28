@@ -1,0 +1,35 @@
+import React from 'react';
+import { BODY_VIEWS } from '../data/bodyPaths.js';
+import '../styles/body-figure.css';
+
+/**
+ * ציור הגוף מצד אחד, עם השרירים שצריך לצבוע באדום.
+ * view   - 'front' | 'back'
+ * marked - השרירים הצבועים
+ * active - השרירים שבפוקוס, מקבלים מסגרת
+ * onMuscleClick, onMuscleHover - רק במפה שאפשר לסמן בה
+ */
+export default function BodyFigure({ view, marked, active = [], onMuscleClick, onMuscleHover }) {
+  const { viewBox, rest, muscles } = BODY_VIEWS[view];
+  return (
+    <svg className="body-figure" viewBox={viewBox} aria-hidden="true">
+      <path className="body-figure__rest" d={rest} />
+      {Object.entries(muscles).map(([muscle, d]) => (
+        <path
+          key={muscle}
+          d={d}
+          className={[
+            'body-figure__muscle',
+            marked.includes(muscle) && 'body-figure__muscle--marked',
+            active.includes(muscle) && 'body-figure__muscle--active',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          onClick={onMuscleClick && (() => onMuscleClick(muscle))}
+          onMouseEnter={onMuscleHover && (() => onMuscleHover(muscle))}
+          onMouseLeave={onMuscleHover && (() => onMuscleHover(null))}
+        />
+      ))}
+    </svg>
+  );
+}
