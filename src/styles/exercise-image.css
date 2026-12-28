@@ -1,4 +1,3 @@
-/* המעבר זהה ל-gym-data.html: עמעום והגדלה קלה, 0.54 שניות */
 .exercise-image {
   position: relative;
   align-self: stretch;
@@ -29,6 +28,13 @@
   text-align: center;
 }
 
+/* קבוצה נפרדת מהרקע, כדי ששתי התמונות יתחברו זו לזו ולא לרקע */
+.exercise-image__frames {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
 .exercise-image__frame {
   position: absolute;
   inset: 0;
@@ -37,10 +43,9 @@
   padding: 12px;
   object-fit: contain;
   opacity: 0;
-  transform: scale(0.985);
-  transition:
-    opacity 0.54s cubic-bezier(0.45, 0, 0.55, 1),
-    transform 0.54s cubic-bezier(0.45, 0, 0.55, 1);
+  /* סכום השקיפויות נשאר 1 לאורך המעבר, כך שהדמות לא מתכהה באמצע */
+  mix-blend-mode: plus-lighter;
+  transition: opacity 0.54s cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 /* ציורי SVG הם קווים שחורים: הופכים אותם ללבן */
@@ -50,7 +55,6 @@
 
 .exercise-image__frame--visible {
   opacity: 1;
-  transform: scale(1);
 }
 
 .exercise-image__missing {
