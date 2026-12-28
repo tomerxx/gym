@@ -47,6 +47,14 @@ function stopStyle(view, [x, y, width, height]) {
 /** סימון שרירים על הגוף ובניית תוכנית לפיהם. */
 export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild, isVisible }) {
   const [active, setActive] = useState(null);
+  // הדמות שנמצאים עליה: רק בה מסומן הפוקוס, כדי שיהיה ברור איפה עומדים
+  const [activeView, setActiveView] = useState(null);
+
+  const activate = (view, region) => {
+    setActive(region);
+    setActiveView(region && view);
+  };
+
   const regions = getSelectedRegions(selectedIds);
   const program = buildProgram(selectedIds, isVisible);
   const marked = regions.flatMap((region) => region.muscles);
@@ -59,6 +67,7 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
             <>
               <strong>{active.name}</strong>
               {active.note && ` (${active.note})`} •{' '}
+              {VIEWS.find((item) => item.id === activeView).name} •{' '}
               {selectedIds.includes(active.id) ? 'לחיצה מסירה את הסימון' : 'לחיצה מסמנת'}
             </>
           ) : (
@@ -67,17 +76,20 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
         </p>
         <div className="body-map__views">
           {VIEWS.map(({ id: view, name }) => (
-            <figure key={view} className="body-map__view">
+            <figure
+              key={view}
+              className={`body-map__view${view === activeView ? ' body-map__view--active' : ''}`}
+            >
               <div className="body-map__figure">
                 <BodyFigure
                   view={view}
                   marked={marked}
-                  active={active?.muscles}
+                  active={view === activeView ? active.muscles : undefined}
                   onMuscleClick={(muscle) => {
                     const region = findRegion(muscle);
                     if (region) onToggle(region.id);
                   }}
-                  onMuscleHover={(muscle) => setActive(findRegion(muscle) ?? null)}
+                  onMuscleHover={(muscle) => activate(view, findRegion(muscle) ?? null)}
                 />
                 {Object.entries(STOPS[view]).map(([id, box]) => {
                   const region = BODY_REGIONS.find((item) => item.id === id);
@@ -90,8 +102,8 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
                       aria-label={`${region.name}, ${name}`}
                       aria-pressed={selectedIds.includes(id)}
                       data-autofocus={(view === 'front' && id === 'chest') || undefined}
-                      onFocus={() => setActive(region)}
-                      onBlur={() => setActive(null)}
+                      onFocus={() => activate(view, region)}
+                      onBlur={() => activate(view, null)}
                       onClick={() => onToggle(id)}
                     />
                   );
