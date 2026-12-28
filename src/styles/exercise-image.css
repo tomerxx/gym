@@ -4,7 +4,8 @@
   height: 208px;
   overflow: hidden;
   /* גוון ביניים: לא מסנוור כמו לבן, והמעבר בין התמונות בולט פחות מאשר על רקע כהה */
-  background: linear-gradient(to bottom, #a3b1c4, #8593a8);
+  /* background: linear-gradient(to bottom, #000000, #8593a8); */
+  background: none;
 }
 
 .exercise-image--large {
@@ -44,20 +45,20 @@
   object-fit: contain;
   opacity: 0;
   /* התמונה הישנה נשארת מלאה עד שהחדשה הופיעה מעליה, כך שהדמות לא מתכהה באמצע */
-  transition: opacity 0s 0.2s;
+  transition: opacity 0s 0.6s;
 }
 
 .exercise-image__frame--visible {
   z-index: 1;
   opacity: 1;
-  transition: opacity 0.2s ease-in-out;
+  transition: opacity 0.6s ease-in-out;
 }
 
 /* בדפדפנים חדשים (Chrome 100 ומעלה) שתי התמונות מתחלפות יחד, וסכום השקיפויות נשאר 1 */
 @supports (mix-blend-mode: plus-lighter) {
   .exercise-image__frame {
     mix-blend-mode: plus-lighter;
-    transition: opacity 0.2s ease-in-out;
+    transition: opacity 0.6s ease-in-out;
   }
 }
 
