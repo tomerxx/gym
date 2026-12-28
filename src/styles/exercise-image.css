@@ -4,7 +4,8 @@
   align-self: stretch;
   height: 208px;
   overflow: hidden;
-  background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+  /* בהיר מעט במרכז, כדי שמשקולות שחורות ייראו */
+  background: radial-gradient(closest-side, #475569, var(--surface));
 }
 
 .exercise-image--large {
@@ -35,13 +36,16 @@
   height: 100%;
   padding: 12px;
   object-fit: contain;
-  /* התמונות על רקע לבן: כך הוא נטמע ברקע הכרטיס */
-  mix-blend-mode: multiply;
   opacity: 0;
   transform: scale(0.985);
   transition:
     opacity 0.54s cubic-bezier(0.45, 0, 0.55, 1),
     transform 0.54s cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* ציורי SVG הם קווים שחורים: הופכים אותם ללבן */
+.exercise-image__frame--drawing {
+  filter: invert(1);
 }
 
 .exercise-image__frame--visible {
