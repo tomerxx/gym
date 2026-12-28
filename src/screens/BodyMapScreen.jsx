@@ -6,24 +6,28 @@ import '../styles/body-map.css';
 
 /*
  * נקודות העצירה של השלט על הגוף: [x, y, רוחב, גובה] בקואורדינטות של הציור.
- * הן לא חופפות, כדי שהחצים יעברו ביניהן לפי המיקום. בעכבר לוחצים על השריר עצמו.
+ * הן לא חופפות, והזרוע, האמה וכף היד זו מתחת לזו, כדי שהחצים יעברו ביניהן לפי המיקום. בעכבר לוחצים על השריר עצמו.
  */
 const STOPS = {
   front: {
     shoulders: [195, 290, 339, 40],
     chest: [255, 338, 218, 92],
     arms: [182, 405, 62, 90],
+    forearms: [110, 505, 100, 187],
+    hands: [53, 695, 105, 120],
     abs: [306, 440, 117, 200],
     legs: [241, 667, 246, 280],
-    calves: [251, 1000, 226, 230],
+    calves: [251, 1000, 226, 215],
   },
   back: {
     shoulders: [914, 290, 339, 38],
     back: [970, 338, 228, 270],
     arms: [899, 400, 62, 120],
+    forearms: [830, 528, 100, 164],
+    hands: [773, 695, 105, 120],
     glutes: [976, 620, 214, 150],
     legs: [962, 785, 243, 165],
-    calves: [970, 980, 227, 250],
+    calves: [970, 980, 227, 270],
   },
 };
 
@@ -47,6 +51,14 @@ function stopStyle(view, [x, y, width, height]) {
 /** סימון שרירים על הגוף ובניית תוכנית לפיהם. */
 export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild, isVisible }) {
   const [active, setActive] = useState(null);
+  // הדמות שנמצאים עליה: רק בה מסומן הפוקוס, כדי שיהיה ברור איפה עומדים
+  const [activeView, setActiveView] = useState(null);
+
+  const activate = (view, region) => {
+    setActive(region);
+    setActiveView(region && view);
+  };
+
   const regions = getSelectedRegions(selectedIds);
   const program = buildProgram(selectedIds, isVisible);
   const marked = regions.flatMap((region) => region.muscles);
@@ -59,6 +71,7 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
             <>
               <strong>{active.name}</strong>
               {active.note && ` (${active.note})`} •{' '}
+              {VIEWS.find((item) => item.id === activeView).name} •{' '}
               {selectedIds.includes(active.id) ? 'לחיצה מסירה את הסימון' : 'לחיצה מסמנת'}
             </>
           ) : (
@@ -67,17 +80,20 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
         </p>
         <div className="body-map__views">
           {VIEWS.map(({ id: view, name }) => (
-            <figure key={view} className="body-map__view">
+            <figure
+              key={view}
+              className={`body-map__view${view === activeView ? ' body-map__view--active' : ''}`}
+            >
               <div className="body-map__figure">
                 <BodyFigure
                   view={view}
                   marked={marked}
-                  active={active?.muscles}
+                  active={view === activeView ? active.muscles : undefined}
                   onMuscleClick={(muscle) => {
                     const region = findRegion(muscle);
                     if (region) onToggle(region.id);
                   }}
-                  onMuscleHover={(muscle) => setActive(findRegion(muscle) ?? null)}
+                  onMuscleHover={(muscle) => activate(view, findRegion(muscle) ?? null)}
                 />
                 {Object.entries(STOPS[view]).map(([id, box]) => {
                   const region = BODY_REGIONS.find((item) => item.id === id);
@@ -90,8 +106,8 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
                       aria-label={`${region.name}, ${name}`}
                       aria-pressed={selectedIds.includes(id)}
                       data-autofocus={(view === 'front' && id === 'chest') || undefined}
-                      onFocus={() => setActive(region)}
-                      onBlur={() => setActive(null)}
+                      onFocus={() => activate(view, region)}
+                      onBlur={() => activate(view, null)}
                       onClick={() => onToggle(id)}
                     />
                   );
