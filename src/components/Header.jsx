@@ -2,6 +2,7 @@ import React from 'react';
 import Clock from './Clock.jsx';
 import MusicToggle from './MusicToggle.jsx';
 import NowPlaying from './NowPlaying.jsx';
+import PhoneButton from './PhoneButton.jsx';
 import { SECTIONS } from '../data/theme.js';
 import '../styles/header.css';
 
@@ -46,6 +47,7 @@ export default function Header({
             </button>
           );
         })}
+        <PhoneButton />
         {stationId && (
           <div className="header__music">
             <MusicToggle

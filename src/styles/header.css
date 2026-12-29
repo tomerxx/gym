@@ -49,6 +49,28 @@
   content: '';
 }
 
+/* ריבוע בגובה של כפתורי הקטגוריות */
+.header__phone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  background-color: var(--surface);
+  color: var(--text-soft);
+}
+
+.header__phone--sent {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.header__phone--error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .header__music {
   display: flex;
   align-items: center;
