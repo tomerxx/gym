@@ -103,13 +103,15 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
                     <button
                       key={id}
                       type="button"
-                      className="body-map__stop"
+                      className={`body-map__stop body-map__stop--${id}`}
                       style={stopStyle(view, box)}
                       aria-label={`${region.name}, ${name}`}
                       aria-pressed={selectedIds.includes(id)}
                       data-autofocus={(view === 'front' && id === 'chest') || undefined}
                       onFocus={() => activate(view, region)}
                       onBlur={() => activate(view, null)}
+                      onMouseEnter={() => activate(view, region)}
+                      onMouseLeave={() => activate(view, null)}
                       onClick={() => onToggle(id)}
                     />
                   );

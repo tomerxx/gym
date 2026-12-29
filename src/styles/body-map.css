@@ -5,10 +5,14 @@
 }
 
 .body-map__status {
+  /* שורה אחת תמיד: שורה שנייה הייתה מזיזה את הדמות מתחת לסמן של העכבר */
+  overflow: hidden;
   margin: 0 0 12px;
   color: var(--text-soft);
   font-size: 22px;
   text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .body-map__status strong {
@@ -55,6 +59,12 @@
   border: none;
   background: none;
   pointer-events: none;
+}
+
+/* הטרפז קטן מלפנים, ולכן בעכבר אפשר ללחוץ גם על הצוואר */
+.body-map__stop--traps {
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .body-map__stop:focus-visible {
