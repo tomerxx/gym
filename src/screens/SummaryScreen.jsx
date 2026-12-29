@@ -2,7 +2,7 @@ import React from 'react';
 import { findExercise } from '../data/exercises.js';
 import '../styles/summary.css';
 
-export default function SummaryScreen({ summary, weights, onClose }) {
+export default function SummaryScreen({ summary, getWeightText, onClose }) {
   return (
     <main className="summary">
       <h1 className="summary__title">כל הכבוד, סיימת את האימון! 💪</h1>
@@ -11,7 +11,7 @@ export default function SummaryScreen({ summary, weights, onClose }) {
         {summary.completedIds.map((id) => (
           <li key={id} className="summary__item">
             <span>✓ {findExercise(id).title}</span>
-            <span className="summary__weight">{weights[id]} ק״ג</span>
+            <span className="summary__weight">{getWeightText(id)}</span>
           </li>
         ))}
       </ul>

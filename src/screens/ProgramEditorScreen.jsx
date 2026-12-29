@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import ActionBar from '../components/ActionBar.jsx';
 import ExerciseBrowser from '../components/ExerciseBrowser.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
+import NameInput from '../components/NameInput.jsx';
 import { MUSCLE_GROUPS, findExercise } from '../data/exercises.js';
 import '../styles/program-editor.css';
 
@@ -10,7 +10,7 @@ import '../styles/program-editor.css';
 export default function ProgramEditorScreen({
   draft,
   savedName,
-  weights,
+  getWeightText,
   isVisible,
   onChange,
   onSave,
@@ -20,8 +20,6 @@ export default function ProgramEditorScreen({
   const [error, setError] = useState('');
   const nameRef = useRef(null);
   const saveRef = useRef(null);
-  // שדה השם נעול עד שלוחצים עליו, כדי שהמקלדת לא תיפתח בכל פעם שעוברים דרכו בחצים
-  const [typing, setTyping] = useState(false);
   // תוכנית שנבנתה במפת הגוף מגיעה עם שם ותרגילים, ונשאר רק לשמור
   const [readyToSave] = useState(!draft.id && draft.name !== '' && draft.exerciseIds.length > 0);
   // תרגילים כבויים נשארים בטיוטה, ורק לא מוצגים
@@ -47,30 +45,8 @@ export default function ProgramEditorScreen({
     });
   };
 
-  const startTyping = () => {
-    if (typing) return;
-    const input = nameRef.current;
-    // אנדרואיד פותח את המקלדת רק כשהפוקוס נכנס לשדה שכבר פתוח להקלדה
-    input.blur();
-    flushSync(() => setTyping(true));
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
-  };
-
-  // אישור בשלט פותח את המקלדת. אישור במקלדת סוגר אותה ועובר לשלב הבא
-  const handleNameKeyDown = (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key !== 'Enter') {
-      // במקלדת של מחשב אפשר פשוט להתחיל להקליד
-      if (e.key.length === 1) startTyping();
-      return;
-    }
-    e.preventDefault();
-    if (e.repeat) return;
-    if (!typing) {
-      startTyping();
-      return;
-    }
+  // אחרי שמקלידים שם עוברים לשמירה, או לבחירת תרגילים אם עוד אין
+  const handleNameDone = () => {
     const next =
       draft.exerciseIds.length > 0
         ? saveRef.current
@@ -104,17 +80,12 @@ export default function ProgramEditorScreen({
 
         <label className="program-editor__label">
           שם התוכנית:
-          <input
-            ref={nameRef}
-            type="text"
+          <NameInput
+            inputRef={nameRef}
             className="program-editor__input"
             value={draft.name}
-            readOnly={!typing}
             onChange={(e) => updateDraft({ name: e.target.value })}
-            onClick={startTyping}
-            onBlur={() => setTyping(false)}
-            onKeyDown={handleNameKeyDown}
-            enterKeyHint="done"
+            onDone={handleNameDone}
             data-autofocus={!readyToSave || undefined}
             placeholder="למשל: אימון כוח מהיר"
           />
@@ -156,7 +127,7 @@ export default function ProgramEditorScreen({
               pressed={order > 0}
               onClick={() => toggleExercise(ex.id)}
             >
-              <span>משקל שמור: {weights[ex.id]} ק״ג</span>
+              <span>משקל שמור: {getWeightText(ex.id)}</span>
               <span className="exercise-card__state">{order ? '✓ בתוכנית' : '+ הוספה'}</span>
             </ExerciseCard>
           );

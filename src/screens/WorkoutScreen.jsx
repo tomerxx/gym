@@ -5,8 +5,36 @@ import '../styles/workout.css';
 
 const WEIGHT_STEP = 5;
 
+function WeightControl({ name, weight, onAdjust }) {
+  const renderButton = (delta, sign, verb) => (
+    <button
+      type="button"
+      className="btn weight__button"
+      dir="ltr"
+      data-repeatable
+      aria-label={`${verb} ${WEIGHT_STEP} ק״ג${name && `, ${name}`}`}
+      onClick={() => onAdjust(delta)}
+    >
+      {sign}
+      {WEIGHT_STEP}
+    </button>
+  );
+
+  return (
+    <div className="weight">
+      {renderButton(-WEIGHT_STEP, '-', 'הורד')}
+      <div className="weight__current" aria-live="polite">
+        <div className="weight__label">{name || 'משקל נוכחי'}</div>
+        <div className="weight__value">{weight} ק״ג</div>
+      </div>
+      {renderButton(WEIGHT_STEP, '+', 'הוסף')}
+    </div>
+  );
+}
+
 export default function WorkoutScreen({
   workout,
+  users,
   weights,
   onAdjustWeight,
   onFinishExercise,
@@ -31,31 +59,16 @@ export default function WorkoutScreen({
             <p className="workout__description">{exercise.description}</p>
           </div>
 
-          <div className="weight">
-            <button
-              type="button"
-              className="btn weight__button"
-              dir="ltr"
-              data-repeatable
-              aria-label={`הורד ${WEIGHT_STEP} ק״ג`}
-              onClick={() => onAdjustWeight(exercise.id, -WEIGHT_STEP)}
-            >
-              -{WEIGHT_STEP}
-            </button>
-            <div className="weight__current" aria-live="polite">
-              <div className="weight__label">משקל נוכחי</div>
-              <div className="weight__value">{weights[exercise.id]} ק״ג</div>
-            </div>
-            <button
-              type="button"
-              className="btn weight__button"
-              dir="ltr"
-              data-repeatable
-              aria-label={`הוסף ${WEIGHT_STEP} ק״ג`}
-              onClick={() => onAdjustWeight(exercise.id, WEIGHT_STEP)}
-            >
-              +{WEIGHT_STEP}
-            </button>
+          <div className={`weights${users.length > 1 ? ' weights--compact' : ''}`}>
+            {users.map((user) => (
+              <WeightControl
+                key={user.id}
+                // מתאמן יחיד לא צריך שם ליד המשקל
+                name={users.length > 1 ? user.name : ''}
+                weight={weights[user.id][exercise.id]}
+                onAdjust={(delta) => onAdjustWeight(user.id, exercise.id, delta)}
+              />
+            ))}
           </div>
 
           <div className="workout__completed">

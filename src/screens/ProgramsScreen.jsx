@@ -26,7 +26,7 @@ function PencilIcon() {
 
 export default function ProgramsScreen({
   programs,
-  weights,
+  getWeightText,
   isVisible,
   selectedId,
   onSelect,
@@ -158,7 +158,7 @@ export default function ProgramsScreen({
         <ProgramDetails
           key={selected.id}
           program={selected}
-          weights={weights}
+          getWeightText={getWeightText}
           isVisible={isVisible}
           openedExerciseId={openedExerciseId}
           onOpenExercise={(id) => onOpenExercise(selected.id, id)}

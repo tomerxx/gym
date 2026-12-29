@@ -6,7 +6,7 @@ import '../styles/program-details.css';
 /** פרטי תוכנית. לחיצה על תרגיל פותחת אותו על כל המסך. */
 export default function ProgramDetails({
   program,
-  weights,
+  getWeightText,
   isVisible,
   openedExerciseId,
   onOpenExercise,
@@ -41,7 +41,7 @@ export default function ProgramDetails({
                   {i + 1}. {ex.title}
                 </div>
                 <div className="program-details__meta">
-                  {ex.muscleLabel} • {ex.equipmentLabel} • {weights[ex.id]} ק״ג
+                  {ex.muscleLabel} • {ex.equipmentLabel} • {getWeightText(ex.id)}
                 </div>
               </div>
             </button>

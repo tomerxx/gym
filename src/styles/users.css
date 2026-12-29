@@ -1,0 +1,135 @@
+.users {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 32px;
+}
+
+.users__title {
+  margin: 0;
+  font-size: 34px;
+}
+
+.users__program {
+  color: var(--accent);
+  font-size: 21px;
+}
+
+.users__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.users__row {
+  display: flex;
+  gap: 12px;
+}
+
+.users__toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px 20px;
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+  color: var(--text-soft);
+  font-size: 24px;
+  text-align: start;
+}
+
+.users__toggle--active {
+  border-color: var(--accent);
+  background-color: var(--selected);
+  color: #fff;
+}
+
+.users__check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+}
+
+.users__edit,
+.users__add,
+.users__cancel {
+  padding: 14px 20px;
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+  font-size: 19px;
+}
+
+.users__form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+}
+
+.users__label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.users__input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 22px;
+}
+
+.users__error {
+  color: var(--warning);
+  font-size: 18px;
+}
+
+.users__form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.users__save {
+  padding: 14px 28px;
+  background-color: var(--primary);
+  font-size: 19px;
+}
+
+.users__delete {
+  margin-inline-start: auto;
+  padding: 14px 20px;
+  border-color: var(--danger);
+  background-color: var(--bg);
+  color: var(--danger);
+  font-size: 19px;
+}
+
+.users__start {
+  padding: 18px;
+  background-color: var(--success);
+  font-size: 26px;
+}
+
+.users__start:disabled {
+  background-color: var(--border);
+  color: var(--text-muted);
+  cursor: default;
+}
