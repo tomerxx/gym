@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import BodyFigure from '../components/BodyFigure.jsx';
 import { BODY_VIEWS } from '../data/bodyPaths.js';
-import { BODY_REGIONS, buildProgram, getSelectedRegions } from '../data/muscles.js';
+import {
+  BODY_REGIONS,
+  buildProgram,
+  countRegionExercises,
+  getExercisesPerRegion,
+  getSelectedRegions,
+} from '../data/muscles.js';
 import '../styles/body-map.css';
 
 /*
@@ -56,6 +62,15 @@ function findRegionNear(x, y) {
     }
   }
   return null;
+}
+
+/** מה להגיד על אזור שאין לו מספיק תרגילים לתוכנית, או null */
+function regionWarning(region, wanted, isVisible) {
+  const total = countRegionExercises(region);
+  if (total === 0) return 'חסר במאגר: אין תרגיל לאזור הזה';
+  if (buildProgram([region.id], isVisible).exerciseIds.length === 0) return 'כל התרגילים כבויים';
+  if (total >= wanted) return null;
+  return `חסר במאגר: יש רק ${total === 1 ? 'תרגיל אחד' : `${total} תרגילים`}`;
 }
 
 function stopStyle(view, [x, y, width, height]) {
@@ -164,17 +179,22 @@ export default function BodyMapScreen({
         ) : (
           <>
             <ul className="body-map__list">
-              {regions.map((region) => (
-                <li key={region.id} className="body-map__item">
-                  {region.name}
-                  {region.note && <span className="body-map__note">{region.note}</span>}
-                  {buildProgram([region.id], isVisible).exerciseIds.length === 0 && (
-                    <span className="body-map__note body-map__note--warning">
-                      כל התרגילים כבויים
-                    </span>
-                  )}
-                </li>
-              ))}
+              {regions.map((region) => {
+                const warning = regionWarning(
+                  region,
+                  getExercisesPerRegion(regions.length),
+                  isVisible
+                );
+                return (
+                  <li key={region.id} className="body-map__item">
+                    {region.name}
+                    {region.note && <span className="body-map__note">{region.note}</span>}
+                    {warning && (
+                      <span className="body-map__note body-map__note--warning">{warning}</span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <button
               type="button"

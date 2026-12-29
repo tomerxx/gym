@@ -111,6 +111,8 @@
 }
 
 .body-map__note--warning {
+  display: block;
+  margin-inline: 0;
   color: var(--warning);
 }
 
