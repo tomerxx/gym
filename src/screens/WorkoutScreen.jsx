@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import ExerciseImage from '../components/ExerciseImage.jsx';
 import { MuscleIcon, MuscleLabel } from '../components/Muscle.jsx';
 import { findExercise } from '../data/exercises.js';
@@ -103,7 +104,14 @@ export default function WorkoutScreen({
           data-autofocus
           onClick={onFinishExercise}
         >
-          {nextExercise ? 'סיום ועבור לתרגיל הבא ←' : 'סיום אימון'}
+          {nextExercise ? (
+            <>
+              לתרגיל הבא
+              <ArrowLeft className="workout__arrow" aria-hidden="true" />
+            </>
+          ) : (
+            'סיום אימון'
+          )}
         </button>
         {nextExercise && (
           <button
@@ -112,7 +120,7 @@ export default function WorkoutScreen({
             onClick={() => (confirmingEnd ? onEndWorkout() : setConfirmingEnd(true))}
             onBlur={() => setConfirmingEnd(false)}
           >
-            {confirmingEnd ? 'לסיים עכשיו?' : 'סיום האימון כולו'}
+            {confirmingEnd ? 'לסיים עכשיו?' : 'סיום אימון'}
           </button>
         )}
       </section>
