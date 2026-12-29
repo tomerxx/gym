@@ -1,16 +1,28 @@
 import React, { useState } from 'react';
-import { Pencil, Play, Plus } from 'lucide-react';
+import { Heart, Pencil, Play, Plus } from 'lucide-react';
 import BodyFigure from '../components/BodyFigure.jsx';
+import FavoriteButton from '../components/FavoriteButton.jsx';
+import FilterTabs from '../components/FilterTabs.jsx';
 import ProgramDetails from '../components/ProgramDetails.jsx';
 import SectionTitle from '../components/SectionTitle.jsx';
 import { findExercise } from '../data/exercises.js';
 import { getMuscle } from '../data/muscles.js';
-import { SECTIONS } from '../data/theme.js';
+import { PROGRAM_CATEGORIES, findCategory } from '../data/programCategories.js';
+import { CATEGORY_THEME, SECTIONS } from '../data/theme.js';
 import '../styles/programs.css';
+
+const CATEGORY_TABS = PROGRAM_CATEGORIES.map(({ id, name }) => {
+  const { Icon, tint } = CATEGORY_THEME[id];
+  return { id, name, tint, icon: <Icon aria-hidden="true" /> };
+});
 
 export default function ProgramsScreen({
   mobile,
   programs,
+  categoryId,
+  onCategoryChange,
+  favoriteIds,
+  onToggleFavorite,
   getWeightText,
   isVisible,
   selectedId,
@@ -29,7 +41,9 @@ export default function ProgramsScreen({
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   // בטלפון אין פוקוס של שלט: לחיצה פותחת את הכרטיס, ובתוכו הפירוט וכפתור ההתחלה
   const [openId, setOpenId] = useState(selectedId);
-  const selected = programs.find((program) => program.id === selectedId) || programs[0];
+  const category = findCategory(categoryId);
+  const shown = category.filter(programs, favoriteIds);
+  const selected = shown.find((program) => program.id === selectedId) || shown[0];
 
   const handleDelete = (id) => {
     if (confirmDeleteId === id) {
@@ -46,10 +60,19 @@ export default function ProgramsScreen({
     else onStart(program);
   };
 
+  const renderFavorite = (program) => (
+    <FavoriteButton
+      active={favoriteIds.includes(program.id)}
+      programName={program.name}
+      onToggle={() => onToggleFavorite(program.id)}
+    />
+  );
+
   const renderDetails = (program) => (
     <ProgramDetails
       key={program.id}
       program={program}
+      favoriteButton={!mobile && renderFavorite(program)}
       getWeightText={getWeightText}
       isVisible={isVisible}
       openedExerciseId={openedExerciseId}
@@ -80,13 +103,29 @@ export default function ProgramsScreen({
           )}
         </div>
 
+        {programs.length > 0 && (
+          <div className="programs__categories">
+            <FilterTabs
+              label="קטגוריות של תוכניות"
+              options={CATEGORY_TABS}
+              value={categoryId}
+              onChange={onCategoryChange}
+              autofocus={shown.length === 0 && !managing}
+            />
+          </div>
+        )}
+
         {managing && (
           <p className="manage-notice">מצב עריכה פעיל: אפשר לערוך או למחוק תוכניות.</p>
         )}
-        {programs.length === 0 && <p className="programs__empty">אין עדיין תוכניות שמורות.</p>}
+        {shown.length === 0 && (
+          <p className="programs__empty">
+            {category.empty}
+          </p>
+        )}
 
         <div className="programs__list" data-list>
-          {programs.map((program) => {
+          {shown.map((program) => {
             const isSelected = program === selected;
             const isOpen = mobile && !managing && program.id === openId;
             const visible = program.exerciseIds
@@ -117,7 +156,12 @@ export default function ProgramsScreen({
                   onClick={() => handleCardClick(program)}
                 >
                   <div>
-                    <div className="program__name">{program.name}</div>
+                    <div className="program__name">
+                      {program.name}
+                      {favoriteIds.includes(program.id) && (
+                        <Heart className="program__favorite" fill="currentColor" aria-label="מועדפת" />
+                      )}
+                    </div>
                     <div className="program__meta">
                       {visibleCount} תרגילים{skippedCount > 0 && ` • דילוג על ${skippedCount}`}
                     </div>
@@ -154,15 +198,18 @@ export default function ProgramsScreen({
                 )}
                 {isOpen && (
                   <div className="program__open">
-                    <button
-                      type="button"
-                      className="btn program__start"
-                      disabled={visibleCount === skippedCount}
-                      onClick={() => onStart(program)}
-                    >
-                      <Play className="btn__icon" fill="currentColor" aria-hidden="true" />
-                      התחלת אימון
-                    </button>
+                    <div className="program__open-actions">
+                      <button
+                        type="button"
+                        className="btn program__start"
+                        disabled={visibleCount === skippedCount}
+                        onClick={() => onStart(program)}
+                      >
+                        <Play className="btn__icon" fill="currentColor" aria-hidden="true" />
+                        התחלת אימון
+                      </button>
+                      {renderFavorite(program)}
+                    </div>
                     {renderDetails(program)}
                   </div>
                 )}

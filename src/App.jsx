@@ -60,6 +60,9 @@ export default function App() {
   // מי מהם מתאמן. הבחירה נשמרת לאימון הבא
   const [activeIds, setActiveIds] = useState(initialUsers.activeIds);
   const [programs, setPrograms] = useState(initial.programs);
+  const [favoriteIds, setFavoriteIds] = useState(initial.favoriteIds);
+  // הקטגוריה הפתוחה בתוכניות השמורות
+  const [categoryId, setCategoryId] = useState('all');
   const [hidden, setHidden] = useState(initial.hidden);
 
   // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'editor' | 'users' | 'workout' | 'summary'
@@ -97,9 +100,10 @@ export default function App() {
       starterVersion: initial.starterVersion,
       weights: weights[MAIN_USER_ID],
       programs,
+      favoriteIds,
       hidden,
     });
-  }, [initial, weights, programs, hidden]);
+  }, [initial, weights, programs, favoriteIds, hidden]);
 
   useEffect(() => {
     saveUsers({ users, listedIds, activeIds, weights });
@@ -323,13 +327,22 @@ export default function App() {
         : [program, ...prev]
     );
     setSelectedProgramId(program.id);
+    // תוכנית חדשה מופיעה ראשונה ב"אחרונות"
+    if (!saved.id) setCategoryId('recent');
     setDraft(EMPTY_DRAFT);
     if (editorReturnTo === 'exercises') setQuickIds([]);
     if (editorReturnTo === 'body') setBodyRegionIds([]);
     setScreen('programs');
   };
 
+  const toggleFavorite = (id) => {
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
   const deleteProgram = (id) => {
+    setFavoriteIds((prev) => prev.filter((item) => item !== id));
     setPrograms((prev) => prev.filter((item) => item.id !== id));
     if (draft.id === id) setDraft(EMPTY_DRAFT);
     if (programs.length === 1) setManagingPrograms(false);
@@ -483,6 +496,10 @@ export default function App() {
         <ProgramsScreen
           mobile={mobile}
           programs={programs}
+          categoryId={categoryId}
+          onCategoryChange={setCategoryId}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={toggleFavorite}
           getWeightText={getWeightText}
           isVisible={isVisible}
           selectedId={selectedProgramId}

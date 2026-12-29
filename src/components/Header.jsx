@@ -1,4 +1,5 @@
 import React from 'react';
+import Clock from './Clock.jsx';
 import MusicToggle from './MusicToggle.jsx';
 import NowPlaying from './NowPlaying.jsx';
 import { SECTIONS } from '../data/theme.js';
@@ -65,6 +66,7 @@ export default function Header({
             → חזרה
           </button>
         )}
+        <Clock className="header__clock" />
       </nav>
       <div className="header__hint">
         <span>חצים לניווט • אישור לבחירה • חזרה למסך קודם</span>

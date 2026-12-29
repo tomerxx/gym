@@ -1,5 +1,6 @@
 import {
   Cable,
+  Clock,
   ClipboardList,
   Cog,
   Columns2,
@@ -9,12 +10,14 @@ import {
   Flame,
   Guitar,
   Headphones,
+  Heart,
   Lasso,
   LayoutGrid,
   MicVocal,
   Music,
   PersonStanding,
   Radio,
+  Sparkles,
   Users,
   Weight,
   Zap,
@@ -38,6 +41,15 @@ export const SECTIONS = {
 };
 
 export const COACH_TINT = SAND;
+
+/** הקטגוריות של התוכניות השמורות */
+export const CATEGORY_THEME = {
+  all: { Icon: LayoutGrid, tint: PEACH },
+  favorites: { Icon: Heart, tint: ROSE },
+  recent: { Icon: Clock, tint: SKY },
+  ai: { Icon: Sparkles, tint: VIOLET },
+  quick: { Icon: Zap, tint: MINT },
+};
 
 /**
  * הצבע של כל קבוצת שרירים, והחלק של ציור הגוף שמשמש לה כאייקון.
