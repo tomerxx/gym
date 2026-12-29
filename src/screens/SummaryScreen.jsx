@@ -14,6 +14,12 @@ export default function SummaryScreen({ summary, getWeightText, onClose }) {
             <span className="summary__weight">{getWeightText(id)}</span>
           </li>
         ))}
+        {summary.skippedIds.map((id) => (
+          <li key={id} className="summary__item summary__item--skipped">
+            <span className="summary__skipped-name">{findExercise(id).title}</span>
+            <span>דילוג</span>
+          </li>
+        ))}
       </ul>
       <button type="button" className="btn summary__close" data-autofocus onClick={onClose}>
         {summary.returnTo === 'exercises' ? 'חזרה לתרגילים' : 'חזרה לתוכניות שלי'}

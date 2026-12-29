@@ -66,3 +66,44 @@
   color: var(--warning);
   font-size: 17px;
 }
+
+.program-details__hint {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+/* לחיצה ארוכה לא תסמן טקסט ולא תפתח תפריט */
+.program-details__item {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.program-details__item img {
+  pointer-events: none;
+}
+
+.program-details__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.program-details__item--skipped .program-details__media,
+.program-details__item--skipped .program-details__text {
+  opacity: 0.45;
+}
+
+.program-details__item--skipped .program-details__name {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.program-details__skip {
+  flex-shrink: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background-color: var(--warning);
+  color: #0f172a;
+  font-size: 17px;
+  font-weight: 700;
+}
