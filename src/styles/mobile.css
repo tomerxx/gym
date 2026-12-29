@@ -398,9 +398,11 @@
   height: min(84vw, 400px);
 }
 
-/* אצבע גדולה מהשריר, ולכן כל האזור לחיץ */
-.app--mobile .body-map__stop {
-  pointer-events: auto;
+/* הטרפז קטן מאוד בטלפון, ולכן גם הצוואר שמעליו לחיץ */
+.app--mobile .body-map__stop--traps::before {
+  position: absolute;
+  inset: -200% -5% 0;
+  content: '';
 }
 
 .app--mobile .body-map__list {

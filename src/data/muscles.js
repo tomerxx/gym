@@ -4,6 +4,7 @@ import { EXERCISES, findExercise } from './exercises.js';
  * השריר העיקרי של כל תרגיל. קבוצות השרירים שבקטלוג רחבות מדי למפת הגוף:
  * "ידיים" כולל יד קדמית ואחורית, ו"רגליים" כולל גם ישבן ושוקיים.
  * כאן רשומים רק תרגילים ששונים מברירת המחדל של הקבוצה שלהם. המספרים הם סוף המזהה.
+ * השיוך נבדק מול התמונות, שבהן השריר שעובד צבוע באדום.
  */
 const DEFAULT_MUSCLE = {
   chest: 'chest',
@@ -15,13 +16,15 @@ const DEFAULT_MUSCLE = {
 };
 
 const EXCEPTIONS = {
+  // לחיצות צרות: בעיקר יד אחורית
+  chest: { triceps: [3, 11, 31] },
   legs: {
     hamstrings: [
-      15, 17, 19, 27, 46, 48, 51, 58, 63, 64, 65, 71, 72, 76, 78, 81, 82, 99, 108, 109, 112,
+      15, 17, 27, 46, 48, 51, 58, 63, 64, 65, 71, 72, 76, 78, 81, 82, 99, 108, 109, 112,
     ],
     glutes: [7, 9, 28, 34, 36, 37, 41, 56, 57, 59, 68, 69, 74, 86, 90, 103, 110, 113],
     adductors: [35, 75],
-    calves: [2, 3, 18, 24, 25, 47, 52, 73, 80, 84, 85, 91, 100, 115],
+    calves: [2, 18, 24, 25, 47, 52, 73, 80, 84, 85, 91, 100, 115],
     shins: [104, 111],
   },
   arms: {
@@ -30,18 +33,22 @@ const EXCEPTIONS = {
       61, 62, 63, 64, 65, 66, 68, 69, 74, 78, 79, 80, 84, 85, 86, 89, 90, 91, 95, 96, 100, 102, 104,
       105, 107, 109, 111, 112,
     ],
-    // כפיפות שורש כף יד, וכפיפות באחיזה הפוכה שמעבירות את העומס לאמה
-    forearms: [12, 20, 73, 92, 98, 108, 114, 115],
+    // רק תרגילי שורש כף יד. כפיפות באחיזה הפוכה נשארות ביד הקדמית
+    forearms: [12, 20, 114],
+    chest: [84],
   },
   back: {
     lowerBack: [3, 4, 6, 9, 21, 27, 31, 44, 45, 46, 47],
     hamstrings: [8, 23],
     glutes: [25, 28],
-    traps: [42],
+    shoulders: [42],
   },
   shoulders: { traps: [4, 30, 44, 46] },
   abs: { obliques: [4, 6, 7, 9, 17, 27, 28, 31] },
 };
+
+// חימום ואיזון: נשארים במאגר, אבל לא נכנסים לתוכנית שנבנית ממפת הגוף
+const WARM_UPS = ['legs-002', 'legs-003', 'legs-066'];
 
 const idNumber = (id) => Number(id.split('-').pop());
 
@@ -60,8 +67,8 @@ export const getMuscle = (exerciseId) => muscleById.get(exerciseId);
  * האזורים שאפשר לסמן במפת הגוף, לפי סדר האימון: שרירים גדולים קודם.
  * muscles - השרירים שנצבעים
  * pattern - מאיזה שריר לוקחים כל תרגיל, לפי הסדר, במחזוריות
- * min, max - מספר תרגילים מינימלי, כדי שכל חלקי האזור ייכללו, ומקסימלי
- * preferred - תרגילים מועדפים לאזור, לפני המועדפים של השריר
+ * min - מספר תרגילים מינימלי, כדי שכל חלקי האזור ייכללו
+ * only - רק התרגילים האלה מתאימים לאזור
  */
 export const BODY_REGIONS = [
   {
@@ -82,20 +89,11 @@ export const BODY_REGIONS = [
   { id: 'glutes', name: 'ישבן', muscles: ['glutes'], pattern: ['glutes'], min: 1 },
   { id: 'shoulders', name: 'כתפיים', muscles: ['shoulders'], pattern: ['shoulders'], min: 1 },
   {
-    // חתירה זקופה מסווגת לכתפיים, אבל עובדת גם על הטרפז
     id: 'traps',
     name: 'טרפז',
     note: 'בין הצוואר לכתפיים',
     muscles: ['traps'],
     pattern: ['traps'],
-    preferred: [
-      'shoulders-030',
-      'shoulders-046',
-      'shoulders-015',
-      'shoulders-004',
-      'shoulders-034',
-      'back-042',
-    ],
     min: 1,
   },
   {
@@ -108,17 +106,22 @@ export const BODY_REGIONS = [
   },
   { id: 'forearms', name: 'אמות', muscles: ['forearms'], pattern: ['forearms'], min: 1 },
   {
-    // השרירים שמפעילים את כף היד נמצאים באמה, ולכן התרגילים הם תרגילי אמה עם דגש על האחיזה
+    // השרירים שמפעילים את כף היד נמצאים באמה. במאגר יש רק תרגיל אחד שעובד על האחיזה
     id: 'hands',
     name: 'כפות ידיים',
     note: 'חיזוק האחיזה',
     muscles: ['hands'],
     pattern: ['forearms'],
-    preferred: ['arm-114', 'arm-20', 'arm-12'],
+    only: ['arm-114'],
     min: 1,
-    max: 3,
   },
-  { id: 'calves', name: 'שוקיים', muscles: ['calves', 'shins'], pattern: ['calves'], min: 1 },
+  {
+    id: 'calves',
+    name: 'שוקיים',
+    muscles: ['calves', 'shins'],
+    pattern: ['calves', 'calves', 'shins'],
+    min: 1,
+  },
   {
     id: 'abs',
     name: 'בטן',
@@ -128,9 +131,9 @@ export const BODY_REGIONS = [
   },
 ];
 
-// תרגילים מועדפים לכל שריר. אחריהם באים שאר התרגילים, לפי הסדר בקטלוג
+// תרגילים מועדפים לכל שריר, כך שגם שניים או שלושה ראשונים מכסים חלקים שונים שלו. אחריהם באים שאר התרגילים, לפי הסדר בקטלוג
 const PREFERRED = {
-  chest: ['chest-037', 'chest-022', 'chest-040', 'chest-027', 'chest-018', 'chest-043'],
+  chest: ['chest-037', 'chest-027', 'chest-040', 'chest-022', 'chest-018', 'chest-043'],
   shoulders: [
     'shoulders-029',
     'shoulders-022',
@@ -139,16 +142,18 @@ const PREFERRED = {
     'shoulders-035',
     'shoulders-018',
   ],
+  traps: ['shoulders-030', 'shoulders-044', 'shoulders-046', 'shoulders-004'],
   biceps: ['arm-24', 'arm-55', 'arm-101', 'arm-57', 'arm-52'],
   triceps: ['arm-36', 'arm-80', 'arm-104', 'arm-62', 'arm-112'],
-  forearms: ['arm-73', 'arm-92', 'arm-20', 'arm-12', 'arm-114', 'arm-98'],
+  forearms: ['arm-20', 'arm-12', 'arm-114'],
   upperBack: ['back-011', 'back-043', 'back-024', 'back-016', 'back-034'],
   lowerBack: ['back-031', 'back-027', 'back-047'],
   quads: ['legs-077', 'legs-070', 'legs-044', 'legs-096', 'legs-040'],
   hamstrings: ['legs-046', 'legs-076', 'legs-071', 'legs-108'],
   adductors: ['legs-075', 'legs-035'],
-  glutes: ['legs-069', 'legs-068', 'legs-041', 'legs-074', 'legs-037', 'legs-057'],
-  calves: ['legs-073', 'legs-080', 'legs-052', 'legs-084', 'legs-100', 'legs-024'],
+  glutes: ['legs-069', 'legs-074', 'legs-041', 'legs-068', 'legs-037', 'legs-057'],
+  calves: ['legs-080', 'legs-084', 'legs-052', 'legs-100', 'legs-024', 'legs-073'],
+  shins: ['legs-111', 'legs-104'],
   abs: ['abs-024', 'abs-026', 'abs-019', 'abs-005', 'abs-013'],
   obliques: ['abs-027', 'abs-028', 'abs-017', 'abs-009'],
 };
@@ -156,18 +161,31 @@ const PREFERRED = {
 // ככל שמסמנים יותר אזורים, לוקחים פחות תרגילים מכל אחד, כדי שהאימון לא יתארך מדי
 const EXERCISES_PER_REGION = [6, 4, 3, 2, 2];
 
+/** כמה תרגילים לוקחים מכל אזור, לפי מספר האזורים שסומנו */
+export const getExercisesPerRegion = (regionCount) => EXERCISES_PER_REGION[regionCount - 1] ?? 1;
+
 // ממספר האזורים הזה התוכנית נקראת "גוף מלא", במקום שם ארוך עם כל האזורים
 const FULL_BODY_REGIONS = 7;
 
+const canUse = (region, ex) =>
+  !WARM_UPS.includes(ex.id) &&
+  (region.only ? region.only.includes(ex.id) : region.muscles.includes(getMuscle(ex.id)));
+
+/** כמה תרגילים יש במאגר לאזור, כולל תרגילים כבויים */
+export const countRegionExercises = (region) =>
+  EXERCISES.filter((ex) => canUse(region, ex)).length;
+
 function pickExercises(region, regionCount, isAvailable) {
-  const count = Math.min(Math.max(regionCount, region.min), region.max ?? Infinity);
+  const count = Math.max(regionCount, region.min);
   const sources = [...new Set([...region.pattern, ...region.muscles])];
   const queues = Object.fromEntries(
     sources.map((muscle) => {
-      const ids = new Set([...(region.preferred ?? []), ...(PREFERRED[muscle] ?? [])]);
-      const preferred = [...ids].map(findExercise);
+      const preferred = (PREFERRED[muscle] ?? []).map(findExercise);
       const rest = EXERCISES.filter((ex) => getMuscle(ex.id) === muscle && !preferred.includes(ex));
-      return [muscle, [...preferred, ...rest].filter(isAvailable)];
+      return [
+        muscle,
+        [...preferred, ...rest].filter((ex) => isAvailable(ex) && canUse(region, ex)),
+      ];
     })
   );
   const picked = [];
@@ -187,7 +205,7 @@ export const getSelectedRegions = (regionIds) =>
 /** בונה תוכנית לאזורים שסומנו: { name, exerciseIds } */
 export function buildProgram(regionIds, isVisible) {
   const regions = getSelectedRegions(regionIds);
-  const count = EXERCISES_PER_REGION[regions.length - 1] ?? 1;
+  const count = getExercisesPerRegion(regions.length);
   const names = regions.map((region) => region.name);
   const name =
     names.length >= FULL_BODY_REGIONS

@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import BodyFigure from '../components/BodyFigure.jsx';
 import { BODY_VIEWS } from '../data/bodyPaths.js';
-import { BODY_REGIONS, buildProgram, getSelectedRegions } from '../data/muscles.js';
+import {
+  BODY_REGIONS,
+  buildProgram,
+  countRegionExercises,
+  getExercisesPerRegion,
+  getSelectedRegions,
+} from '../data/muscles.js';
 import '../styles/body-map.css';
 
 /*
@@ -40,6 +46,33 @@ const VIEWS = [
 
 const findRegion = (muscle) => BODY_REGIONS.find((region) => region.muscles.includes(muscle));
 
+const TOUCH_RADIUS = 18; // בפיקסלים
+
+// אצבע לא מדייקת בשריר קטן: מחפשים את השריר הקרוב ביותר לנקודת הלחיצה
+function findRegionNear(x, y) {
+  for (let radius = 2; radius <= TOUCH_RADIUS; radius += 2) {
+    for (let step = 0; step < 16; step += 1) {
+      const angle = (step / 16) * 2 * Math.PI;
+      const el = document.elementFromPoint(
+        x + Math.cos(angle) * radius,
+        y + Math.sin(angle) * radius
+      );
+      const region = el?.dataset.muscle && findRegion(el.dataset.muscle);
+      if (region) return region;
+    }
+  }
+  return null;
+}
+
+/** מה להגיד על אזור שאין לו מספיק תרגילים לתוכנית, או null */
+function regionWarning(region, wanted, isVisible) {
+  const total = countRegionExercises(region);
+  if (total === 0) return 'חסר במאגר: אין תרגיל לאזור הזה';
+  if (buildProgram([region.id], isVisible).exerciseIds.length === 0) return 'כל התרגילים כבויים';
+  if (total >= wanted) return null;
+  return `חסר במאגר: יש רק ${total === 1 ? 'תרגיל אחד' : `${total} תרגילים`}`;
+}
+
 function stopStyle(view, [x, y, width, height]) {
   const [left, top, fullWidth, fullHeight] = BODY_VIEWS[view].viewBox.split(' ').map(Number);
   return {
@@ -51,7 +84,14 @@ function stopStyle(view, [x, y, width, height]) {
 }
 
 /** סימון שרירים על הגוף ובניית תוכנית לפיהם. */
-export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild, isVisible }) {
+export default function BodyMapScreen({
+  mobile,
+  selectedIds,
+  onToggle,
+  onClear,
+  onBuild,
+  isVisible,
+}) {
   const [active, setActive] = useState(null);
   // הדמות שנמצאים עליה: רק בה מסומן הפוקוס, כדי שיהיה ברור איפה עומדים
   const [activeView, setActiveView] = useState(null);
@@ -59,6 +99,13 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
   const activate = (view, region) => {
     setActive(region);
     setActiveView(region && view);
+  };
+
+  // לחיצה על שריר עצמו או על כפתור מטופלת אצלם. כאן רק לחיצה שנפלה לידם
+  const handleFigureClick = (e) => {
+    if (e.target.closest('button') || findRegion(e.target.dataset.muscle)) return;
+    const region = findRegionNear(e.clientX, e.clientY);
+    if (region) onToggle(region.id);
   };
 
   const regions = getSelectedRegions(selectedIds);
@@ -86,7 +133,7 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
               key={view}
               className={`body-map__view${view === activeView ? ' body-map__view--active' : ''}`}
             >
-              <div className="body-map__figure">
+              <div className="body-map__figure" onClick={mobile ? handleFigureClick : undefined}>
                 <BodyFigure
                   view={view}
                   marked={marked}
@@ -132,17 +179,22 @@ export default function BodyMapScreen({ selectedIds, onToggle, onClear, onBuild,
         ) : (
           <>
             <ul className="body-map__list">
-              {regions.map((region) => (
-                <li key={region.id} className="body-map__item">
-                  {region.name}
-                  {region.note && <span className="body-map__note">{region.note}</span>}
-                  {buildProgram([region.id], isVisible).exerciseIds.length === 0 && (
-                    <span className="body-map__note body-map__note--warning">
-                      כל התרגילים כבויים
-                    </span>
-                  )}
-                </li>
-              ))}
+              {regions.map((region) => {
+                const warning = regionWarning(
+                  region,
+                  getExercisesPerRegion(regions.length),
+                  isVisible
+                );
+                return (
+                  <li key={region.id} className="body-map__item">
+                    {region.name}
+                    {region.note && <span className="body-map__note">{region.note}</span>}
+                    {warning && (
+                      <span className="body-map__note body-map__note--warning">{warning}</span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <button
               type="button"

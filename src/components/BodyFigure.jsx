@@ -17,6 +17,7 @@ export default function BodyFigure({ view, marked, active = [], onMuscleClick, o
       {Object.entries(muscles).map(([muscle, d]) => (
         <path
           key={muscle}
+          data-muscle={muscle}
           d={d}
           className={[
             'body-figure__muscle',
