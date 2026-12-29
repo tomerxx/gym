@@ -18,7 +18,6 @@ export default function ProgramEditorScreen({
   onBack,
 }) {
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const nameRef = useRef(null);
   const saveRef = useRef(null);
   // שדה השם נעול עד שלוחצים עליו, כדי שהמקלדת לא תיפתח בכל פעם שעוברים דרכו בחצים
@@ -27,6 +26,13 @@ export default function ProgramEditorScreen({
   const [readyToSave] = useState(!draft.id && draft.name !== '' && draft.exerciseIds.length > 0);
   // תרגילים כבויים נשארים בטיוטה, ורק לא מוצגים
   const selected = draft.exerciseIds.map(findExercise).filter((ex) => ex && isVisible(ex));
+  // הרשימה נפתחת על קבוצת השרירים הראשונה שבתוכנית
+  const [filter, setFilter] = useState(() => ({
+    muscle: (
+      MUSCLE_GROUPS.find(({ id }) => selected.some((ex) => ex.muscle === id)) ?? MUSCLE_GROUPS[0]
+    ).id,
+    equipment: 'all',
+  }));
 
   const updateDraft = (changes) => {
     setError('');
@@ -138,6 +144,7 @@ export default function ProgramEditorScreen({
       <ExerciseBrowser
         filter={filter}
         onFilterChange={setFilter}
+        programExercises={selected}
         isVisible={isVisible}
         renderCard={(ex) => {
           const order = selected.indexOf(ex) + 1;
