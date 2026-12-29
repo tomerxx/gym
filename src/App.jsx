@@ -6,9 +6,11 @@ import { loadState, saveState } from './data/storage.js';
 import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
 import { logWorkout } from './data/workoutLog.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
+import { useRadio } from './hooks/useRadio.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
+import MusicScreen from './screens/MusicScreen.jsx';
 import ProgramEditorScreen from './screens/ProgramEditorScreen.jsx';
 import ProgramsScreen from './screens/ProgramsScreen.jsx';
 import SummaryScreen from './screens/SummaryScreen.jsx';
@@ -18,7 +20,7 @@ import WorkoutScreen from './screens/WorkoutScreen.jsx';
 import './styles/mobile.css';
 
 // המסכים של התפריט הראשי
-const TABS = ['programs', 'exercises', 'body', 'trainees'];
+const TABS = ['programs', 'exercises', 'body', 'trainees', 'music'];
 
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
@@ -37,6 +39,7 @@ function getDepth({
     exercises: 1 + Number(managingExercises),
     body: 1,
     trainees: 1,
+    music: 1,
   };
 
   if (screen === 'workout') return depths[workout.returnTo] + 1 + workout.index;
@@ -59,7 +62,7 @@ export default function App() {
   const [programs, setPrograms] = useState(initial.programs);
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'body' | 'trainees' | 'editor' | 'users' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'editor' | 'users' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
@@ -345,6 +348,8 @@ export default function App() {
   });
   useTvNavigation({ rootRef, view: screen, depth, onBack: goBack, mobile });
 
+  const radio = useRadio({ pauseWhenHidden: !mobile });
+
   const ScreenHeader = mobile ? MobileHeader : Header;
   const appClass = [
     'app',
@@ -361,6 +366,8 @@ export default function App() {
         <ScreenHeader
           screen={screen}
           programCount={programs.length}
+          musicStatus={radio.status}
+          onToggleMusic={radio.toggle}
           canGoBack={depth > 0}
           canResume={Boolean(workout) && screen !== 'workout'}
           onNavigate={navigate}
@@ -436,6 +443,10 @@ export default function App() {
           onRename={renameUser}
           onDelete={deleteUser}
         />
+      )}
+
+      {screen === 'music' && (
+        <MusicScreen stationId={radio.stationId} status={radio.status} onPlay={radio.play} />
       )}
 
       {screen === 'users' && (

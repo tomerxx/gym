@@ -1,9 +1,12 @@
 import React from 'react';
+import MusicToggle from './MusicToggle.jsx';
 import '../styles/header.css';
 
 export default function Header({
   screen,
   programCount,
+  musicStatus,
+  onToggleMusic,
   canResume,
   canGoBack,
   onNavigate,
@@ -38,6 +41,14 @@ export default function Header({
         >
           מתאמנים
         </button>
+        <button type="button" {...tabProps('music')} onClick={() => onNavigate('music')}>
+          מוזיקה
+        </button>
+        <MusicToggle
+          status={musicStatus}
+          onToggle={onToggleMusic}
+          className="header__music-toggle"
+        />
         {canResume && (
           <button type="button" className="btn header__resume" onClick={() => onNavigate('workout')}>
             המשך אימון
