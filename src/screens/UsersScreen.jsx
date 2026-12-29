@@ -1,14 +1,25 @@
 import React from 'react';
 import '../styles/users.css';
 
-/** "מי מתאמן?": בחירת המתאמנים לפני אימון. הניהול שלהם נמצא במסך "מתאמנים". */
+/** לפני אימון: התחלה מיידית, ומתחתיה "מי מתאמן?" לשינוי המתאמנים. הניהול שלהם נמצא במסך "מתאמנים". */
 export default function UsersScreen({ users, activeIds, programName, onToggle, onStart }) {
   const activeCount = users.filter(({ id }) => activeIds.includes(id)).length;
 
   return (
     <main className="users panel">
-      <h1 className="users__title">מי מתאמן?</h1>
-      {programName && <div className="users__program">{programName}</div>}
+      <h1 className="users__title">{programName}</h1>
+
+      <button
+        type="button"
+        className="btn users__start"
+        data-autofocus={activeCount > 0 || undefined}
+        disabled={activeCount === 0}
+        onClick={onStart}
+      >
+        {activeCount === 0 ? 'צריך לסמן לפחות מתאמן אחד' : 'התחלת אימון'}
+      </button>
+
+      <h2 className="users__question">מי מתאמן?</h2>
 
       <ul className="users__list">
         {users.map((user) => {
@@ -30,16 +41,6 @@ export default function UsersScreen({ users, activeIds, programName, onToggle, o
           );
         })}
       </ul>
-
-      <button
-        type="button"
-        className="btn users__start"
-        data-autofocus
-        disabled={activeCount === 0}
-        onClick={onStart}
-      >
-        {activeCount === 0 ? 'צריך לסמן לפחות מתאמן אחד' : 'התחלת אימון'}
-      </button>
     </main>
   );
 }
