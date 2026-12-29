@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Smartphone } from 'lucide-react';
 
-/** הכתובת שהכפתור שולח אליה, כולל הפורט. לדוגמה: http://192.168.1.50:8080/path */
-const PHONE_URL = '';
+/** הכתובת ברשת הביתית שהכפתור שולח אליה, כולל הפורט. */
+const PHONE_URL = 'http://192.168.1.113:1111/';
 
 const TIMEOUT_MS = 5000;
 const FEEDBACK_MS = 2000;
