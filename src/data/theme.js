@@ -69,8 +69,7 @@ export const EQUIPMENT_ICONS = {
 };
 
 /** לפי המזהים שב-stations.js */
-export const STATION_THEME = {
-  glglz: { Icon: Radio, tint: SKY },
+const STATION_THEME = {
   'fip-pop': { Icon: Disc3, tint: ROSE },
   'fip-electro': { Icon: Zap, tint: VIOLET },
   'fip-hiphop': { Icon: MicVocal, tint: SAND },
@@ -79,3 +78,15 @@ export const STATION_THEME = {
   'fip-metal': { Icon: Flame, tint: PEACH },
   'radio-paradise': { Icon: Headphones, tint: MINT },
 };
+
+/** הלוגואים של התחנות: קובץ בשם <id>.webp. לתחנה בלי קובץ מוצגים התדר או אייקון. */
+const LOGO_FILES = import.meta.glob('../assets/stations/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+export const stationLogo = (id) => LOGO_FILES[`../assets/stations/${id}.webp`];
+
+const STATION_TINTS = [SKY, PEACH, MINT, VIOLET, ROSE, SAND];
+export const stationTheme = (id, index) =>
+  STATION_THEME[id] ?? { Icon: Radio, tint: STATION_TINTS[index % STATION_TINTS.length] };

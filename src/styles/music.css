@@ -1,5 +1,4 @@
 .music {
-  max-width: 1000px;
   margin: 0 auto;
 }
 
@@ -14,26 +13,95 @@
   font-size: 17px;
 }
 
+/* בטלוויזיה: הישראליות בצד אחד, ותחנות העולם לידן */
+.music__groups {
+  display: grid;
+  grid-template-columns: 3fr minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.music__group-title {
+  margin: 0 0 14px;
+  color: var(--music);
+  font-size: 23px;
+}
+
 .music__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.music__group--world .music__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .station {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   overflow: hidden;
   width: 100%;
-  padding: 13px 16px;
+  height: 100%;
+  padding: 10px 12px;
   border-color: var(--border-strong);
   background-color: var(--bg);
   text-align: start;
+}
+
+.station__banner {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  width: 84px;
+  height: 56px;
+  border-radius: 10px;
+  color: var(--tint);
+}
+
+.station__banner::before {
+  position: absolute;
+  inset: 0;
+  background-color: var(--tint);
+  opacity: 0.16;
+  content: '';
+}
+
+.station__banner--logo {
+  background-color: #fff;
+}
+
+.station__banner--logo::before {
+  content: none;
+}
+
+.station__banner img {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  object-fit: contain;
+}
+
+.station__banner svg {
+  width: 28px;
+  height: 28px;
+}
+
+.station__mark {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.station__freq {
+  color: var(--tint);
+  font-weight: 700;
 }
 
 .station--active {
@@ -57,13 +125,14 @@
 }
 
 .station .speaker {
-  width: 34px;
-  height: 34px;
-  margin-inline-end: 6px;
+  flex: none;
+  width: 30px;
+  height: 30px;
 }
 
 .station__name {
-  font-size: 22px;
+  font-size: 20px;
+  line-height: 1.2;
 }
 
 .station__info {

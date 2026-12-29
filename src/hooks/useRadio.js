@@ -3,6 +3,7 @@ import { findStation } from '../data/stations.js';
 
 const RETRY_MS = 3000;
 const MAX_RETRIES = 4;
+const isHls = (url) => /\.m3u8(\?|$)/.test(url);
 
 /**
  * נגן הרדיו. הוא חי ב-App ולא במסך, ולכן המוזיקה ממשיכה בזמן מעבר בין מסכים ובאימון.
@@ -14,9 +15,15 @@ export function useRadio({ pauseWhenHidden }) {
   const audioRef = useRef(null);
   const retry = useRef({ count: 0, timer: null });
   const current = useRef(null); // התחנה שאמורה להתנגן כרגע
+  const hlsRef = useRef(null);
+  const attempt = useRef(0); // מזהה ניסיון החיבור האחרון, כדי להתעלם מטעינה שהתחלפה באמצע
+  const onBroken = useRef(() => {});
 
   const disconnect = useCallback(() => {
     clearTimeout(retry.current.timer);
+    attempt.current += 1;
+    hlsRef.current?.destroy();
+    hlsRef.current = null;
     const audio = audioRef.current;
     if (!audio?.hasAttribute('src')) return;
     audio.pause();
@@ -25,16 +32,42 @@ export function useRadio({ pauseWhenHidden }) {
     audio.load();
   }, []);
 
-  const connect = useCallback(() => {
+  const connect = useCallback(async () => {
     const id = current.current;
-    clearTimeout(retry.current.timer);
+    const { url } = findStation(id);
+    disconnect();
+    const thisAttempt = attempt.current;
     setStatus('loading');
-    audioRef.current.src = findStation(id).url;
-    audioRef.current.play().catch((error) => {
-      // תקלות רשת מטופלות באירוע error. כאן רק דפדפן שחוסם ניגון
-      if (error.name === 'NotAllowedError' && current.current === id) setStatus('error');
-    });
-  }, []);
+    const audio = audioRef.current;
+    const start = () =>
+      audio.play().catch((error) => {
+        // תקלות רשת מטופלות באירוע error. כאן רק דפדפן שחוסם ניגון
+        if (error.name === 'NotAllowedError' && attempt.current === thisAttempt) setStatus('error');
+      });
+
+    if (!isHls(url)) {
+      audio.src = url;
+      start();
+      return;
+    }
+    // תחנות "כאן" משדרות ב-HLS. הנגן שלו נטען רק כשבוחרים תחנה כזו
+    try {
+      const { default: Hls } = await import('hls.js/light');
+      if (attempt.current !== thisAttempt) return;
+      if (Hls.isSupported()) {
+        const hls = new Hls();
+        hlsRef.current = hls;
+        hls.on(Hls.Events.ERROR, (_, { fatal }) => fatal && onBroken.current());
+        hls.loadSource(url);
+        hls.attachMedia(audio);
+      } else {
+        audio.src = url; // אייפון מנגן HLS בעצמו
+      }
+      start();
+    } catch {
+      if (attempt.current === thisAttempt) onBroken.current();
+    }
+  }, [disconnect]);
 
   const play = (id) => {
     current.current = id;
@@ -65,7 +98,7 @@ export function useRadio({ pauseWhenHidden }) {
     const handleWaiting = () => current.current && setStatus('loading');
     // שידור חי שנקטע לא חוזר לבד, ולכן מתחברים אליו מחדש
     const handleBroken = () => {
-      if (!current.current || !audio.hasAttribute('src')) return;
+      if (!current.current) return;
       clearTimeout(retry.current.timer);
       if (retry.current.count === MAX_RETRIES) {
         setStatus('error');
@@ -75,6 +108,7 @@ export function useRadio({ pauseWhenHidden }) {
       setStatus('loading');
       retry.current.timer = setTimeout(connect, RETRY_MS);
     };
+    onBroken.current = handleBroken;
     audio.addEventListener('playing', handlePlaying);
     audio.addEventListener('waiting', handleWaiting);
     audio.addEventListener('error', handleBroken);
