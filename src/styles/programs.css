@@ -1,6 +1,7 @@
 .programs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  /* auto-fill: הרוחב לא קופץ כשבקטגוריה אין תוכניות ואין פירוט */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
   gap: 24px;
 }
 
@@ -90,4 +91,62 @@
 
 .program__action--delete {
   color: var(--danger);
+}
+
+.program__favorite {
+  width: 20px;
+  height: 20px;
+  margin-inline-start: 8px;
+  color: var(--favorite);
+  vertical-align: -2px;
+}
+
+.favorite-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+  color: var(--text-soft);
+}
+
+.favorite-button--active {
+  border-color: var(--favorite);
+  color: var(--favorite);
+}
+
+/* סרגל הקטגוריות: חמישה כפתורים בשורה אחת, כל אחד ברוחב השם שלו */
+.programs__categories {
+  margin-bottom: 16px;
+}
+
+.programs__categories .filter-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.programs__categories .filter-tabs__item {
+  flex: 1 1 auto;
+  gap: 7px;
+  padding: 11px 8px;
+  border-color: var(--border-strong);
+  border-radius: 14px;
+  background-color: #273449;
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.programs__categories .filter-tabs__item--active {
+  border-color: var(--tint);
+}
+
+.programs__categories svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  color: var(--tint);
 }

@@ -175,6 +175,20 @@
   background: none;
 }
 
+.app--mobile .programs__categories .filter-tabs {
+  gap: 5px;
+}
+
+.app--mobile .programs__categories .filter-tabs__item {
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 5px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
 .app--mobile .programs__list {
   gap: 12px;
 }
@@ -229,10 +243,15 @@
   padding: 0 12px 12px;
 }
 
-.program__start {
-  width: 100%;
-  min-height: 52px;
+.program__open-actions {
+  display: flex;
+  gap: 10px;
   margin-bottom: 10px;
+}
+
+.program__start {
+  flex: 1;
+  min-height: 52px;
   background-color: var(--success);
   font-size: 19px;
 }

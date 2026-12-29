@@ -128,6 +128,7 @@ export function loadState() {
       ...program,
       exerciseIds: [...new Set(program.exerciseIds.map(currentId))],
     })),
+    favoriteIds: stringList(saved.favoriteIds),
     // ציוד ותרגילים שהמשתמש כיבה. הם מוסתרים, לא נמחקים
     hidden: {
       equipment: stringList(saved.hidden?.equipment),
