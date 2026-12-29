@@ -247,6 +247,11 @@
   height: 64px;
 }
 
+.app--mobile .program-details__skip {
+  padding: 0 12px;
+  font-size: 15px;
+}
+
 .app--mobile .program-details__name {
   font-size: 16px;
 }
@@ -470,7 +475,7 @@
   font-size: 16px;
 }
 
-.app--mobile .users__program {
+.app--mobile .users__question {
   font-size: 18px;
 }
 
