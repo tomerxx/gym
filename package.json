@@ -1,7 +1,7 @@
 {
   "name": "home-gym-tv",
   "private": true,
-  "version": "1.11.0",
+  "version": "1.12.0",
   "type": "module",
   "scripts": {
     "start": "vite",
@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "lucide-react": "^1.96.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

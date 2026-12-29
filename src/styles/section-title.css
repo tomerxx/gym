@@ -1,0 +1,84 @@
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--tint);
+}
+
+.section-title__text {
+  min-width: 0;
+}
+
+.icon-chip {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 13px;
+  color: var(--tint);
+}
+
+/* רקע בצבע של האייקון. בלי color-mix, שלא נתמך בטלוויזיות ישנות */
+.icon-chip::before {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  opacity: 0.15;
+  content: '';
+}
+
+.icon-chip svg {
+  position: relative;
+  width: 25px;
+  height: 25px;
+}
+
+.icon-chip--small {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.icon-chip--small svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* קבוצת שרירים: ציור מוקטן של השריר, והשם בצבע שלה */
+.muscle-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--bg);
+}
+
+.muscle-icon .body-figure {
+  width: 100%;
+}
+
+.muscle-icon .body-figure__rest,
+.muscle-icon .body-figure__muscle {
+  fill: #56657c;
+}
+
+.muscle-icon .body-figure__muscle--marked {
+  fill: var(--tint);
+}
+
+.muscle-label {
+  font-weight: 700;
+}
+
+/* אייקון קטן בתוך כפתור */
+.btn__icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin-inline-end: 0.45em;
+  vertical-align: -0.2em;
+}

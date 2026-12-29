@@ -5,7 +5,15 @@
 }
 
 .filter-tabs__item {
-  padding: 18px 16px;
+  --tint: var(--accent);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 10px 14px;
   border-color: var(--border);
   border-radius: 16px;
   background-color: var(--surface);
@@ -13,13 +21,20 @@
 }
 
 .filter-tabs__item--active {
-  border-color: var(--accent);
-  background-color: var(--selected);
+  border-color: var(--tint);
+  color: var(--tint);
+}
+
+.filter-tabs__item--active::before {
+  position: absolute;
+  inset: 0;
+  background-color: var(--tint);
+  opacity: 0.16;
+  content: '';
 }
 
 .filter-tabs__count {
-  margin-inline-start: 8px;
-  color: var(--text-soft);
+  color: var(--text-muted);
   font-weight: 400;
 }
 
@@ -30,9 +45,15 @@
 }
 
 .filter-tabs--small .filter-tabs__item {
-  padding: 9px 16px;
+  gap: 8px;
+  padding: 8px 14px;
   border-radius: 12px;
   font-size: 17px;
+}
+
+.filter-tabs--small .btn__icon {
+  margin: 0;
+  color: var(--accent);
 }
 
 /* קבוצת שרירים שיש לה תרגילים בתוכנית, באדום של מפת הגוף */
@@ -41,7 +62,6 @@
 }
 
 .filter-tabs__in-program {
-  margin-inline-start: 10px;
   padding: 2px 10px;
   border-radius: 999px;
   background-color: #dc2626;

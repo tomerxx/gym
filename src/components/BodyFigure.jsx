@@ -7,12 +7,13 @@ import '../styles/body-figure.css';
  * view   - 'front' | 'back'
  * marked - השרירים הצבועים
  * active - השרירים שבפוקוס, מקבלים מסגרת
+ * viewBox - להצגת חלק מהציור בלבד
  * onMuscleClick, onMuscleHover - רק במפה שאפשר לסמן בה
  */
-export default function BodyFigure({ view, marked, active = [], onMuscleClick, onMuscleHover }) {
-  const { viewBox, rest, muscles } = BODY_VIEWS[view];
+export default function BodyFigure({ view, marked, active = [], viewBox, onMuscleClick, onMuscleHover }) {
+  const { viewBox: fullView, rest, muscles } = BODY_VIEWS[view];
   return (
-    <svg className="body-figure" viewBox={viewBox} aria-hidden="true">
+    <svg className="body-figure" viewBox={viewBox ?? fullView} aria-hidden="true">
       <path className="body-figure__rest" d={rest} />
       {Object.entries(muscles).map(([muscle, d]) => (
         <path

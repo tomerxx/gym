@@ -7,14 +7,13 @@
 .coach__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 16px;
 }
 
 .coach__title {
   margin: 0;
-  color: var(--accent);
   font-size: 24px;
 }
 

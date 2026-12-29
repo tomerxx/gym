@@ -1,6 +1,10 @@
 import React from 'react';
+import { ListChecks } from 'lucide-react';
 import ExerciseImage from './ExerciseImage.jsx';
+import { MuscleLabel } from './Muscle.jsx';
+import SectionTitle from './SectionTitle.jsx';
 import { findExercise } from '../data/exercises.js';
+import { SECTIONS } from '../data/theme.js';
 import '../styles/program-details.css';
 
 /** פרטי תוכנית. לחיצה על תרגיל פותחת אותו על כל המסך, וכפתור "דלג" מדלג עליו באימון הקרוב. */
@@ -19,8 +23,16 @@ export default function ProgramDetails({
 
   return (
     <section className="panel program-details" data-column aria-label={`פרטי ${program.name}`}>
-      <h2 className="program-details__title">{program.name}</h2>
-      <p className="program-details__count">{exercises.length} תרגילים בתוכנית</p>
+      <div className="program-details__header">
+        <SectionTitle
+          Icon={ListChecks}
+          tint={SECTIONS.programs.tint}
+          className="program-details__title"
+        >
+          {program.name}
+        </SectionTitle>
+        <p className="program-details__count">{exercises.length} תרגילים</p>
+      </div>
       {hiddenCount > 0 && (
         <p className="program-details__hidden">
           תרגילים כבויים שלא יופיעו באימון: {hiddenCount}. אפשר להפעיל אותם ב״תרגילים לפי שריר״.
@@ -50,7 +62,7 @@ export default function ProgramDetails({
                     {i + 1}. {ex.title}
                   </div>
                   <div className="program-details__meta">
-                    {ex.muscleLabel} • {ex.equipmentLabel} • {getWeightText(ex.id)}
+                    <MuscleLabel exercise={ex} /> • {ex.equipmentLabel} • {getWeightText(ex.id)}
                   </div>
                 </div>
               </button>

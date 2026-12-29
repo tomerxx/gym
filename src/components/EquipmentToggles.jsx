@@ -1,11 +1,20 @@
 import React from 'react';
+import { SlidersHorizontal } from 'lucide-react';
+import SectionTitle from './SectionTitle.jsx';
 import { EQUIPMENT, EXERCISES } from '../data/exercises.js';
+import { SECTIONS } from '../data/theme.js';
 
 /** כיבוי והפעלה של סוגי ציוד, בכל קבוצות השרירים יחד. */
 export default function EquipmentToggles({ hiddenEquipment, onToggle }) {
   return (
     <section className="panel panel--managing" aria-label="הציוד בחדר הכושר שלי">
-      <h2 className="equipment-toggles__title">הציוד בחדר הכושר שלי</h2>
+      <SectionTitle
+        Icon={SlidersHorizontal}
+        tint={SECTIONS.exercises.tint}
+        className="equipment-toggles__title"
+      >
+        הציוד בחדר הכושר שלי
+      </SectionTitle>
       <p className="manage-notice">
         לחיצה על סוג ציוד או על תרגיל מכבה או מפעילה אותו. מה שכבוי מוסתר בכל האתר, ולא נמחק.
       </p>

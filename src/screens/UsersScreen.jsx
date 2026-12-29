@@ -1,4 +1,7 @@
 import React from 'react';
+import { Play } from 'lucide-react';
+import SectionTitle from '../components/SectionTitle.jsx';
+import { SECTIONS } from '../data/theme.js';
 import '../styles/users.css';
 
 /** לפני אימון: התחלה מיידית, ומתחתיה "מי מתאמן?" לשינוי המתאמנים. הניהול שלהם נמצא במסך "מתאמנים". */
@@ -7,7 +10,9 @@ export default function UsersScreen({ users, activeIds, programName, onToggle, o
 
   return (
     <main className="users panel">
-      <h1 className="users__title">{programName}</h1>
+      <SectionTitle as="h1" {...SECTIONS.programs} className="users__title">
+        {programName}
+      </SectionTitle>
 
       <button
         type="button"
@@ -16,10 +21,19 @@ export default function UsersScreen({ users, activeIds, programName, onToggle, o
         disabled={activeCount === 0}
         onClick={onStart}
       >
-        {activeCount === 0 ? 'צריך לסמן לפחות מתאמן אחד' : 'התחלת אימון'}
+        {activeCount === 0 ? (
+          'צריך לסמן לפחות מתאמן אחד'
+        ) : (
+          <>
+            <Play className="btn__icon" fill="currentColor" aria-hidden="true" />
+            התחלת אימון
+          </>
+        )}
       </button>
 
-      <h2 className="users__question">מי מתאמן?</h2>
+      <SectionTitle {...SECTIONS.trainees} className="users__question">
+        מי מתאמן?
+      </SectionTitle>
 
       <ul className="users__list">
         {users.map((user) => {

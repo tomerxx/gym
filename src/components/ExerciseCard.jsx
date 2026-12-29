@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ExerciseImage from './ExerciseImage.jsx';
+import { MuscleLabel } from './Muscle.jsx';
 
 /**
  * כרטיס תרגיל. לחיצה בכל מקום בכרטיס מפעילה את onClick, חוץ מכפתורים שב-children.
@@ -39,7 +40,7 @@ export default function ExerciseCard({
         <ExerciseImage exercise={exercise} paused={hovered} />
         <div className="exercise-card__body">
           <div className="exercise-card__labels">
-            {exercise.muscleLabel} • {exercise.equipmentLabel}
+            <MuscleLabel exercise={exercise} /> • {exercise.equipmentLabel}
           </div>
           <div className="exercise-card__title">{exercise.title}</div>
           <div className="exercise-card__description">{exercise.description}</div>

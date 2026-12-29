@@ -1,0 +1,91 @@
+.now-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.now-playing--active {
+  color: var(--music);
+}
+
+.now-playing__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.speaker {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.speaker__body {
+  fill: currentColor;
+  transform-origin: 7px 12px;
+}
+
+.speaker__wave {
+  opacity: 0.25;
+  transform-origin: 11px 12px;
+}
+
+/* רק שקיפות וגודל, כדי שהתנועה תהיה חלקה גם בטלוויזיה חלשה */
+.speaker--playing .speaker__body {
+  animation: speaker-beat 0.9s ease-in-out infinite;
+}
+
+.speaker--playing .speaker__wave {
+  animation: speaker-wave 0.9s ease-out infinite;
+}
+
+.speaker--playing .speaker__wave--far {
+  animation-delay: 0.18s;
+}
+
+@keyframes speaker-beat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+
+  25% {
+    transform: scale(1.16);
+  }
+}
+
+@keyframes speaker-wave {
+  0% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  100% {
+    opacity: 0.15;
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speaker--playing .speaker__body,
+  .speaker--playing .speaker__wave {
+    animation: none;
+    opacity: 1;
+  }
+}

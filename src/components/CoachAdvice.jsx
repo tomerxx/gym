@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import SectionTitle from './SectionTitle.jsx';
 import { getAdvice } from '../data/coach.js';
+import { COACH_TINT } from '../data/theme.js';
 import '../styles/coach-advice.css';
 
 /** דעת המאמן על התוכנית שבעריכה, עם הוספה בלחיצה של מה שחסר. */
@@ -57,7 +60,9 @@ export default function CoachAdvice({ exerciseIds, isVisible, onAdd, onRemove })
   return (
     <section className="panel coach" aria-label="דעת המאמן">
       <div className="coach__header">
-        <h2 className="coach__title">דעת המאמן</h2>
+        <SectionTitle Icon={Sparkles} tint={COACH_TINT} className="coach__title">
+          דעת המאמן
+        </SectionTitle>
         <span className="coach__time">
           {exerciseIds.length} תרגילים, בערך {minutes} דקות
         </span>
