@@ -1,3 +1,14 @@
+/* בשתי עמודות הפירוט נשאר מול העיניים גם כשרשימת התוכניות ארוכה ונגללת */
+@media (min-width: 900px) {
+  .program-details {
+    position: sticky;
+    top: 12px;
+    align-self: start;
+    max-height: calc(100vh / var(--tv-zoom, 1) - 24px);
+    overflow-y: auto;
+  }
+}
+
 .program-details__title {
   margin: 0;
   font-size: 26px;

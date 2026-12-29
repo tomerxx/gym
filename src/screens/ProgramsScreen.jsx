@@ -53,7 +53,7 @@ export default function ProgramsScreen({
 
   return (
     <main className="programs">
-      <section className={`panel${managing ? ' panel--managing' : ''}`}>
+      <section className={`panel${managing ? ' panel--managing' : ''}`} data-column>
         <div className="programs__header">
           <h2 className="panel__title">
             {managing ? 'עריכת תוכניות שמורות' : 'תוכניות שמורות'}
@@ -77,7 +77,7 @@ export default function ProgramsScreen({
         )}
         {programs.length === 0 && <p className="programs__empty">אין עדיין תוכניות שמורות.</p>}
 
-        <div className="programs__list">
+        <div className="programs__list" data-list>
           {programs.map((program) => {
             const isSelected = program === selected;
             const visible = program.exerciseIds
@@ -91,9 +91,15 @@ export default function ProgramsScreen({
                 <button
                   type="button"
                   className={`program__select${isSelected ? ' program__select--active' : ''}`}
-                  aria-pressed={isSelected}
+                  aria-current={isSelected || undefined}
+                  aria-label={
+                    managing ? program.name : `${program.name}, ${visibleCount} תרגילים. התחלת אימון`
+                  }
+                  data-list-current={isSelected || undefined}
                   data-autofocus={(isSelected && !managing && !openedExerciseId) || undefined}
-                  onClick={() => onSelect(program.id)}
+                  // מעבר על הכרטיס מציג את הפירוט, ולחיצה מתחילה אימון
+                  onFocus={() => onSelect(program.id)}
+                  onClick={() => (managing ? onSelect(program.id) : onStart(program))}
                 >
                   <div>
                     <div className="program__name">{program.name}</div>
@@ -108,7 +114,7 @@ export default function ProgramsScreen({
                   )}
                 </button>
 
-                {managing ? (
+                {managing && (
                   <>
                     <button
                       type="button"
@@ -128,16 +134,6 @@ export default function ProgramsScreen({
                       {confirming ? 'למחוק?' : 'מחיקה'}
                     </button>
                   </>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn program__start"
-                    aria-label={`התחלת אימון: ${program.name}`}
-                    disabled={visibleCount === 0}
-                    onClick={() => onStart(program)}
-                  >
-                    התחלת אימון
-                  </button>
                 )}
               </div>
             );

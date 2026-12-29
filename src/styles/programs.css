@@ -59,12 +59,6 @@
   border-color: var(--accent);
 }
 
-.program__start {
-  padding: 10px 18px;
-  background-color: var(--success);
-  font-size: 19px;
-}
-
 .programs__create {
   width: 100%;
   margin-top: 18px;
@@ -94,9 +88,4 @@
 
 .program__action--delete {
   color: var(--danger);
-}
-
-.program__start:disabled {
-  opacity: 0.4;
-  cursor: default;
 }

@@ -32,6 +32,9 @@ function findNearest(root, current, direction) {
     if (isFloating(el, current)) continue;
     // לתפריט העליון מגיעים רק בחץ למעלה. בלי זה, חץ לצד שאין בו כלום קופץ אליו
     if (horizontal && el.closest('header') !== current.closest('header')) continue;
+    // למעלה ולמטה נשארים באותה עמודה. בין עמודות עוברים רק לצדדים
+    const column = !horizontal && current.closest('[data-column]') && el.closest('[data-column]');
+    if (column && column !== current.closest('[data-column]')) continue;
     const to = el.getBoundingClientRect();
 
     const distance = {
@@ -59,6 +62,13 @@ function findNearest(root, current, direction) {
   return best;
 }
 
+// חוזרים לרשימה מהצד: לפריט שנבחר בה, ולא לזה שבמקרה באותו גובה
+function listTarget(target, current, direction) {
+  const list = (direction === 'left' || direction === 'right') && target?.closest('[data-list]');
+  if (!list || list.contains(current)) return target;
+  return list.querySelector('[data-list-current]') || target;
+}
+
 function focusElement(el) {
   if (!el) return;
   el.focus({ preventScroll: true });
@@ -71,6 +81,7 @@ const focusDefault = (root) =>
 /**
  * ניווט בשלט TV / מקלדת.
  * view   - בכל שינוי של הערך הפוקוס עובר לאלמנט עם data-autofocus.
+ * "חזרה" מתוך מסך ראשי עוברת קודם ללשונית שלו בתפריט, עם data-active-tab.
  * depth  - כמה צעדי "חזרה" יש עד המסך הראשי; מסונכרן עם היסטוריית הדפדפן.
  */
 export function useTvNavigation({ rootRef, view, depth, onBack }) {
@@ -82,16 +93,25 @@ export function useTvNavigation({ rootRef, view, depth, onBack }) {
   }, [rootRef, view]);
 
   useEffect(() => {
+    // מחזיר false כשאין לאן לחזור, ואז אפליקציית האנדרואיד שואלת אם לצאת
+    const handleBack = () => {
+      const tab = rootRef.current?.querySelector('[data-active-tab]');
+      if (tab && !tab.closest('header').contains(document.activeElement)) {
+        focusElement(tab);
+        return true;
+      }
+      if (latest.current.depth === 0) return false;
+      latest.current.onBack();
+      return true;
+    };
+
     const handleKeyDown = (e) => {
       const root = rootRef.current;
       if (!root || e.altKey || e.ctrlKey || e.metaKey) return;
       const active = document.activeElement;
 
       if (BACK_KEYS.includes(e.key) || BACK_KEY_CODES.includes(e.keyCode)) {
-        if (latest.current.depth > 0) {
-          e.preventDefault();
-          latest.current.onBack();
-        }
+        if (handleBack()) e.preventDefault();
         return;
       }
 
@@ -111,12 +131,17 @@ export function useTvNavigation({ rootRef, view, depth, onBack }) {
       if (!active || !root.contains(active)) {
         focusDefault(root);
       } else {
-        focusElement(findNearest(root, active, direction) || barTarget(root, active, direction));
+        const target = findNearest(root, active, direction) || barTarget(root, active, direction);
+        focusElement(listTarget(target, active, direction));
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.gymTvBack = handleBack; // אפליקציית האנדרואיד קוראת לזה בלחיצה על "חזרה"
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      delete window.gymTvBack;
+    };
   }, [rootRef]);
 
   // כפתור "חזרה" של הדפדפן (למשל Android TV) יחזור מסך אחד במקום לצאת מהאתר

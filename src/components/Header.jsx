@@ -9,27 +9,31 @@ export default function Header({
   onNavigate,
   onBack,
 }) {
-  const tabClass = (name) => `btn header__tab${screen === name ? ' header__tab--active' : ''}`;
+  const tabProps = (name) => ({
+    className: `btn header__tab${screen === name ? ' header__tab--active' : ''}`,
+    // לכאן מגיע הפוקוס בלחיצה על "חזרה" מתוך המסך
+    'data-active-tab': screen === name || undefined,
+  });
 
   return (
     <header className="header">
       <nav className="header__nav">
-        <button type="button" className={tabClass('programs')} onClick={() => onNavigate('programs')}>
+        <button type="button" {...tabProps('programs')} onClick={() => onNavigate('programs')}>
           התוכניות שלי ({programCount})
         </button>
         <button
           type="button"
-          className={tabClass('exercises')}
+          {...tabProps('exercises')}
           onClick={() => onNavigate('exercises')}
         >
           תרגילים לפי שריר
         </button>
-        <button type="button" className={tabClass('body')} onClick={() => onNavigate('body')}>
+        <button type="button" {...tabProps('body')} onClick={() => onNavigate('body')}>
           מפת הגוף
         </button>
         <button
           type="button"
-          className={tabClass('trainees')}
+          {...tabProps('trainees')}
           onClick={() => onNavigate('trainees')}
         >
           מתאמנים

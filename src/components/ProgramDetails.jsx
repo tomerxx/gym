@@ -16,7 +16,7 @@ export default function ProgramDetails({
   const hiddenCount = all.length - exercises.length;
 
   return (
-    <section className="panel" aria-label={`פרטי ${program.name}`}>
+    <section className="panel program-details" data-column aria-label={`פרטי ${program.name}`}>
       <h2 className="program-details__title">{program.name}</h2>
       <p className="program-details__count">{exercises.length} תרגילים בתוכנית</p>
       {hiddenCount > 0 && (
