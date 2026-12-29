@@ -38,7 +38,13 @@
   color: #e2e8f0;
 }
 
+.header__version {
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
 .header__hint {
   color: var(--text-muted);
-  font-size: 18px;
+  font-size: 16px;
 }
