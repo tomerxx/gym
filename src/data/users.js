@@ -29,12 +29,19 @@ export function loadUsers(mainWeights) {
   const savedUsers = Array.isArray(saved.users) ? saved.users.filter(isValidUser) : [];
   const main = savedUsers.find(({ id }) => id === MAIN_USER_ID) ?? { id: MAIN_USER_ID, name: 'אני' };
   const users = [main, ...savedUsers.filter(({ id }) => id !== MAIN_USER_ID)];
-  const activeIds = users
-    .map(({ id }) => id)
-    .filter((id) => Array.isArray(saved.activeIds) && saved.activeIds.includes(id));
+  const allIds = users.map(({ id }) => id);
+  const savedListed = Array.isArray(saved.listedIds)
+    ? allIds.filter((id) => saved.listedIds.includes(id))
+    : [];
+  // בנתונים מגרסה קודמת אין סימון, ולכן כולם מופיעים
+  const listedIds = savedListed.length > 0 ? savedListed : allIds;
+  const activeIds = listedIds.filter(
+    (id) => Array.isArray(saved.activeIds) && saved.activeIds.includes(id)
+  );
   return {
     users,
-    activeIds: activeIds.length > 0 ? activeIds : [MAIN_USER_ID],
+    listedIds,
+    activeIds: activeIds.length > 0 ? activeIds : listedIds,
     weights: Object.fromEntries(
       users.map(({ id }) => [
         id,
@@ -44,10 +51,10 @@ export function loadUsers(mainWeights) {
   };
 }
 
-export function saveUsers({ users, activeIds, weights }) {
+export function saveUsers({ users, listedIds, activeIds, weights }) {
   const { [MAIN_USER_ID]: _main, ...others } = weights;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ users, activeIds, weights: others }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ users, listedIds, activeIds, weights: others }));
   } catch {
     // האחסון חסום או מלא: ממשיכים לעבוד בלי שמירה
   }

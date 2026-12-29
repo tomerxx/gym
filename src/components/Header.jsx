@@ -27,6 +27,13 @@ export default function Header({
         <button type="button" className={tabClass('body')} onClick={() => onNavigate('body')}>
           מפת הגוף
         </button>
+        <button
+          type="button"
+          className={tabClass('trainees')}
+          onClick={() => onNavigate('trainees')}
+        >
+          מתאמנים
+        </button>
         {canResume && (
           <button type="button" className="btn header__resume" onClick={() => onNavigate('workout')}>
             המשך אימון
