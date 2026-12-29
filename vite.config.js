@@ -1,23 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-
-// מספר הגרסה שמוצג באפליקציה הוא מספר הפרסום ב-GitHub Actions, ועולה לבד בכל פרסום.
-// בהרצה מקומית אין מספר כזה
-const publishNumber = process.env.GITHUB_RUN_NUMBER;
-const publishTime = new Intl.DateTimeFormat('he-IL', {
-  timeZone: 'Asia/Jerusalem',
-  day: 'numeric',
-  month: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-}).format(new Date());
+import { version } from './package.json';
 
 export default defineConfig({
-  define: {
-    __APP_VERSION__: JSON.stringify(
-      publishNumber ? `גרסה ${publishNumber} • ${publishTime}` : 'גרסת פיתוח'
-    ),
-  },
+  // מספר הגרסה שמוצג באפליקציה. מעלים אותו ב-package.json בכל פרסום: 1.1.0 מוצג כ-V1.1
+  define: { __APP_VERSION__: JSON.stringify(`V${version.replace(/\.0$/, '')}`) },
   plugins: [react()],
   base: '/gym/',
 });

@@ -37,11 +37,9 @@ export default function Header({
             → חזרה
           </button>
         )}
+        <span className="header__version">{__APP_VERSION__}</span>
       </nav>
-      <div className="header__info">
-        <div className="header__version">{__APP_VERSION__}</div>
-        <div className="header__hint">חצים לניווט • אישור לבחירה • חזרה למסך קודם</div>
-      </div>
+      <div className="header__hint">חצים לניווט • אישור לבחירה • חזרה למסך קודם</div>
     </header>
   );
 }
