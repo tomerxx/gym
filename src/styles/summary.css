@@ -35,6 +35,14 @@
   font-size: 21px;
 }
 
+.summary__item--skipped {
+  color: var(--text-muted);
+}
+
+.summary__skipped-name {
+  text-decoration: line-through;
+}
+
 .summary__weight {
   color: var(--accent);
   font-weight: 700;

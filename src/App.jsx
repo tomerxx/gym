@@ -4,6 +4,7 @@ import MobileHeader from './components/MobileHeader.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
 import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
+import { logWorkout } from './data/workoutLog.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
@@ -71,6 +72,8 @@ export default function App() {
   // אימון שמחכה לבחירת המתאמנים
   const [pendingWorkout, setPendingWorkout] = useState(null);
   const [summary, setSummary] = useState(null);
+  // תרגילים שמדלגים עליהם באימון הקרוב: { [programId]: [exerciseId] }. התוכנית עצמה לא משתנה
+  const [skipped, setSkipped] = useState({});
   const [selectedProgramId, setSelectedProgramId] = useState(null);
   // התרגיל שנפתח מתוך תוכנית, כדי שהפוקוס יחזור אליו
   const [openedExerciseId, setOpenedExerciseId] = useState(null);
@@ -163,14 +166,24 @@ export default function App() {
   };
 
   // בוחרים קודם מי מתאמן. תרגיל בודד מתחיל מיד, עם המתאמנים מהפעם הקודמת
-  const startWorkout = (ids, returnTo, programName = '') => {
-    const exerciseIds = ids.filter((id) => {
+  const startWorkout = (ids, returnTo, programName = '', programId = null) => {
+    const visibleIds = ids.filter((id) => {
       const exercise = findExercise(id);
       return exercise && isVisible(exercise);
     });
+    const skippedIds = visibleIds.filter((id) => skipped[programId]?.includes(id));
+    const exerciseIds = visibleIds.filter((id) => !skippedIds.includes(id));
     if (exerciseIds.length === 0) return;
     setOpenedExerciseId(null);
-    const nextWorkout = { exerciseIds, index: 0, completedIds: [], programName, returnTo };
+    const nextWorkout = {
+      exerciseIds,
+      skippedIds,
+      index: 0,
+      completedIds: [],
+      programId,
+      programName,
+      returnTo,
+    };
     if (programName) {
       setPendingWorkout(nextWorkout);
       setScreen('users');
@@ -193,6 +206,7 @@ export default function App() {
     setWorkout({
       exerciseIds: [id],
       index: 0,
+      skippedIds: [],
       completedIds: [],
       programName: '',
       returnTo: 'programs',
@@ -213,6 +227,23 @@ export default function App() {
     }));
   };
 
+  const toggleSkip = (programId, id) => {
+    setSkipped((prev) => {
+      const ids = prev[programId] ?? [];
+      return {
+        ...prev,
+        [programId]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id],
+      };
+    });
+  };
+
+  // הדילוגים תקפים לאימון אחד. פתיחת תרגיל בודד היא לא אימון
+  const recordWorkout = (completedIds) => {
+    if (!workout.programName) return;
+    if (completedIds.length > 0) logWorkout({ ...workout, completedIds });
+    setSkipped(({ [workout.programId]: _done, ...rest }) => rest);
+  };
+
   const finishExercise = () => {
     const id = workout.exerciseIds[workout.index];
     const completedIds = workout.completedIds.includes(id)
@@ -222,8 +253,10 @@ export default function App() {
     if (workout.index + 1 < workout.exerciseIds.length) {
       setWorkout({ ...workout, completedIds, index: workout.index + 1 });
     } else {
+      recordWorkout(completedIds);
       setSummary({
         completedIds,
+        skippedIds: workout.skippedIds,
         programName: workout.programName,
         returnTo: workout.returnTo,
         userIds: workout.userIds,
@@ -234,6 +267,7 @@ export default function App() {
   };
 
   const endWorkout = () => {
+    recordWorkout(workout.completedIds);
     setWorkout(null);
     setScreen('programs');
   };
@@ -446,11 +480,13 @@ export default function App() {
           }}
           openedExerciseId={openedExerciseId}
           onOpenExercise={openExercise}
+          skipped={skipped}
+          onToggleSkip={toggleSkip}
           managing={managingPrograms}
           onManagingChange={setManagingPrograms}
           onStart={(program) => {
             setSelectedProgramId(program.id);
-            startWorkout(program.exerciseIds, 'programs', program.name);
+            startWorkout(program.exerciseIds, 'programs', program.name, program.id);
           }}
           onCreate={() => openEditor(draft.id ? EMPTY_DRAFT : draft, 'programs')}
           // חזרה לעריכה שלא נשמרה ממשיכה מאותה נקודה

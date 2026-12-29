@@ -33,6 +33,8 @@ export default function ProgramsScreen({
   onSelect,
   openedExerciseId,
   onOpenExercise,
+  skipped,
+  onToggleSkip,
   managing,
   onManagingChange,
   onStart,
@@ -68,6 +70,8 @@ export default function ProgramsScreen({
       isVisible={isVisible}
       openedExerciseId={openedExerciseId}
       onOpenExercise={(id) => onOpenExercise(program.id, id)}
+      skippedIds={skipped[program.id] ?? []}
+      onToggleSkip={(id) => onToggleSkip(program.id, id)}
     />
   );
 
@@ -105,6 +109,9 @@ export default function ProgramsScreen({
               .map(findExercise)
               .filter((ex) => ex && isVisible(ex));
             const visibleCount = visible.length;
+            const skippedCount = visible.filter((ex) =>
+              skipped[program.id]?.includes(ex.id)
+            ).length;
             const muscles = visible.map((ex) => getMuscle(ex.id));
             const confirming = confirmDeleteId === program.id;
             return (
@@ -127,7 +134,9 @@ export default function ProgramsScreen({
                 >
                   <div>
                     <div className="program__name">{program.name}</div>
-                    <div className="program__meta">{visibleCount} תרגילים</div>
+                    <div className="program__meta">
+                      {visibleCount} תרגילים{skippedCount > 0 && ` • דילוג על ${skippedCount}`}
+                    </div>
                   </div>
                   {/* במצב עריכה המקום תפוס על ידי כפתורי העריכה והמחיקה */}
                   {!managing && (
@@ -164,7 +173,7 @@ export default function ProgramsScreen({
                     <button
                       type="button"
                       className="btn program__start"
-                      disabled={visibleCount === 0}
+                      disabled={visibleCount === skippedCount}
                       onClick={() => onStart(program)}
                     >
                       התחלת אימון

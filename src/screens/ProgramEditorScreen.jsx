@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import ActionBar from '../components/ActionBar.jsx';
+import CoachAdvice from '../components/CoachAdvice.jsx';
 import ExerciseBrowser from '../components/ExerciseBrowser.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
 import NameInput from '../components/NameInput.jsx';
+import { insertByArea } from '../data/coach.js';
 import { MUSCLE_GROUPS, findExercise } from '../data/exercises.js';
 import '../styles/program-editor.css';
 
@@ -111,6 +113,13 @@ export default function ProgramEditorScreen({
           </div>
         )}
       </section>
+
+      <CoachAdvice
+        exerciseIds={selected.map(({ id }) => id)}
+        isVisible={isVisible}
+        onAdd={(id) => updateDraft({ exerciseIds: insertByArea(draft.exerciseIds, id) })}
+        onRemove={toggleExercise}
+      />
 
       <ExerciseBrowser
         filter={filter}

@@ -131,9 +131,9 @@ export const BODY_REGIONS = [
   },
 ];
 
-// תרגילים מועדפים לכל שריר. אחריהם באים שאר התרגילים, לפי הסדר בקטלוג
+// תרגילים מועדפים לכל שריר, כך שגם שניים או שלושה ראשונים מכסים חלקים שונים שלו. אחריהם באים שאר התרגילים, לפי הסדר בקטלוג
 const PREFERRED = {
-  chest: ['chest-037', 'chest-022', 'chest-040', 'chest-027', 'chest-018', 'chest-043'],
+  chest: ['chest-037', 'chest-027', 'chest-040', 'chest-022', 'chest-018', 'chest-043'],
   shoulders: [
     'shoulders-029',
     'shoulders-022',
@@ -142,7 +142,7 @@ const PREFERRED = {
     'shoulders-035',
     'shoulders-018',
   ],
-  traps: ['shoulders-030', 'shoulders-046', 'shoulders-004', 'shoulders-044'],
+  traps: ['shoulders-030', 'shoulders-044', 'shoulders-046', 'shoulders-004'],
   biceps: ['arm-24', 'arm-55', 'arm-101', 'arm-57', 'arm-52'],
   triceps: ['arm-36', 'arm-80', 'arm-104', 'arm-62', 'arm-112'],
   forearms: ['arm-20', 'arm-12', 'arm-114'],
@@ -151,8 +151,8 @@ const PREFERRED = {
   quads: ['legs-077', 'legs-070', 'legs-044', 'legs-096', 'legs-040'],
   hamstrings: ['legs-046', 'legs-076', 'legs-071', 'legs-108'],
   adductors: ['legs-075', 'legs-035'],
-  glutes: ['legs-069', 'legs-068', 'legs-041', 'legs-074', 'legs-037', 'legs-057'],
-  calves: ['legs-080', 'legs-052', 'legs-084', 'legs-100', 'legs-024', 'legs-073'],
+  glutes: ['legs-069', 'legs-074', 'legs-041', 'legs-068', 'legs-037', 'legs-057'],
+  calves: ['legs-080', 'legs-084', 'legs-052', 'legs-100', 'legs-024', 'legs-073'],
   shins: ['legs-111', 'legs-104'],
   abs: ['abs-024', 'abs-026', 'abs-019', 'abs-005', 'abs-013'],
   obliques: ['abs-027', 'abs-028', 'abs-017', 'abs-009'],
