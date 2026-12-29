@@ -2,21 +2,32 @@ import React, { useEffect, useRef, useState } from 'react';
 import Header from './components/Header.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
+import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
 import ProgramEditorScreen from './screens/ProgramEditorScreen.jsx';
 import ProgramsScreen from './screens/ProgramsScreen.jsx';
 import SummaryScreen from './screens/SummaryScreen.jsx';
+import UsersScreen from './screens/UsersScreen.jsx';
 import WorkoutScreen from './screens/WorkoutScreen.jsx';
 
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
 // כמה לחיצות "חזרה" יש מהמסך הנוכחי עד רשימת התוכניות, שהיא המסך הראשי
-function getDepth({ screen, workout, summary, editorReturnTo, managing, managingExercises }) {
+function getDepth({
+  screen,
+  workout,
+  pendingWorkout,
+  summary,
+  editorReturnTo,
+  managing,
+  managingExercises,
+}) {
   const depths = { programs: Number(managing), exercises: 1 + Number(managingExercises), body: 1 };
 
   if (screen === 'workout') return depths[workout.returnTo] + 1 + workout.index;
+  if (screen === 'users') return depths[pendingWorkout.returnTo] + 1;
   if (screen === 'summary') return depths[summary.returnTo] + 1;
   if (screen === 'editor') return depths[editorReturnTo] + 1;
   return depths[screen];
@@ -24,11 +35,16 @@ function getDepth({ screen, workout, summary, editorReturnTo, managing, managing
 
 export default function App() {
   const [initial] = useState(loadState);
-  const [weights, setWeights] = useState(initial.weights);
+  const [initialUsers] = useState(() => loadUsers(initial.weights));
+  const [users, setUsers] = useState(initialUsers.users);
+  // המשקלים של כל מתאמן: { [userId]: { [exerciseId]: משקל } }
+  const [weights, setWeights] = useState(initialUsers.weights);
+  // מי מתאמן. הבחירה נשמרת לאימון הבא
+  const [activeIds, setActiveIds] = useState(initialUsers.activeIds);
   const [programs, setPrograms] = useState(initial.programs);
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'body' | 'editor' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'body' | 'editor' | 'users' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
@@ -38,6 +54,8 @@ export default function App() {
   const [bodyRegionIds, setBodyRegionIds] = useState([]);
   // האימון נשמר גם כשעוברים למסך אחר, כדי שאפשר יהיה להמשיך אותו
   const [workout, setWorkout] = useState(null);
+  // אימון שמחכה לבחירת המתאמנים
+  const [pendingWorkout, setPendingWorkout] = useState(null);
   const [summary, setSummary] = useState(null);
   const [selectedProgramId, setSelectedProgramId] = useState(null);
   // התרגיל שנפתח מתוך תוכנית, כדי שהפוקוס יחזור אליו
@@ -54,8 +72,50 @@ export default function App() {
 
   useEffect(() => {
     // הגרסה נשמרת כפי שנטענה, כדי שלשונית ישנה לא תסמן שהתוכניות המוכנות כבר נוספו
-    saveState({ starterVersion: initial.starterVersion, weights, programs, hidden });
+    saveState({
+      starterVersion: initial.starterVersion,
+      weights: weights[MAIN_USER_ID],
+      programs,
+      hidden,
+    });
   }, [initial, weights, programs, hidden]);
+
+  useEffect(() => {
+    saveUsers({ users, activeIds, weights });
+  }, [users, activeIds, weights]);
+
+  const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
+  const activeUsers = getUsers(activeIds);
+  const getWeightText = (exerciseId) => formatWeights(activeUsers, weights, exerciseId);
+
+  const toggleUser = (id) => {
+    setActiveIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const addUser = (name) => {
+    const { user, weights: userWeights } = createUser(name);
+    setUsers((prev) => [...prev, user]);
+    setWeights((prev) => ({ ...prev, [user.id]: userWeights }));
+    setActiveIds((prev) => [...prev, user.id]);
+  };
+
+  const renameUser = (id, name) => {
+    setUsers((prev) => prev.map((user) => (user.id === id ? { ...user, name } : user)));
+  };
+
+  const deleteUser = (id) => {
+    const withoutUser = (ids) => {
+      const rest = ids.filter((item) => item !== id);
+      return rest.length > 0 ? rest : [MAIN_USER_ID];
+    };
+    setUsers((prev) => prev.filter((user) => user.id !== id));
+    setWeights(({ [id]: _deleted, ...rest }) => rest);
+    setActiveIds(withoutUser);
+    // אימון שהתחיל ומחכה להמשך
+    setWorkout((prev) => prev && { ...prev, userIds: withoutUser(prev.userIds) });
+  };
 
   const isVisible = (exercise) =>
     !hidden.equipment.includes(exercise.equipment) && !hidden.exercises.includes(exercise.id);
@@ -70,6 +130,7 @@ export default function App() {
     }));
   };
 
+  // בוחרים קודם מי מתאמן. תרגיל בודד מתחיל מיד, עם המתאמנים מהפעם הקודמת
   const startWorkout = (ids, returnTo, programName = '') => {
     const exerciseIds = ids.filter((id) => {
       const exercise = findExercise(id);
@@ -77,7 +138,18 @@ export default function App() {
     });
     if (exerciseIds.length === 0) return;
     setOpenedExerciseId(null);
-    setWorkout({ exerciseIds, index: 0, completedIds: [], programName, returnTo });
+    const nextWorkout = { exerciseIds, index: 0, completedIds: [], programName, returnTo };
+    if (programName) {
+      setPendingWorkout(nextWorkout);
+      setScreen('users');
+    } else {
+      beginWorkout(nextWorkout);
+    }
+  };
+
+  const beginWorkout = (nextWorkout) => {
+    setWorkout({ ...nextWorkout, userIds: activeUsers.map(({ id }) => id) });
+    if (nextWorkout.programName && nextWorkout.returnTo === 'exercises') setQuickIds([]);
     setScreen('workout');
   };
 
@@ -93,13 +165,20 @@ export default function App() {
       programName: '',
       returnTo: 'programs',
       single: true,
+      userIds: activeUsers.map(({ id }) => id),
       suspended,
     });
     setScreen('workout');
   };
 
-  const adjustWeight = (id, delta) => {
-    setWeights((prev) => ({ ...prev, [id]: Math.max(0, prev[id] + delta) }));
+  const adjustWeight = (userId, exerciseId, delta) => {
+    setWeights((prev) => ({
+      ...prev,
+      [userId]: {
+        ...prev[userId],
+        [exerciseId]: Math.max(0, prev[userId][exerciseId] + delta),
+      },
+    }));
   };
 
   const finishExercise = () => {
@@ -115,6 +194,7 @@ export default function App() {
         completedIds,
         programName: workout.programName,
         returnTo: workout.returnTo,
+        userIds: workout.userIds,
       });
       setWorkout(workout.suspended ?? null);
       setScreen('summary');
@@ -143,6 +223,8 @@ export default function App() {
       setScreen(workout.returnTo);
     } else if (screen === 'editor') {
       setScreen(editorReturnTo);
+    } else if (screen === 'users') {
+      setScreen(pendingWorkout.returnTo);
     } else if (screen === 'exercises' && managingExercises) {
       setManagingExercises(false);
     } else if (screen === 'summary') {
@@ -189,6 +271,7 @@ export default function App() {
   const depth = getDepth({
     screen,
     workout,
+    pendingWorkout,
     summary,
     editorReturnTo,
     managing: managingPrograms,
@@ -212,7 +295,7 @@ export default function App() {
 
       {screen === 'exercises' && (
         <ExercisesScreen
-          weights={weights}
+          getWeightText={getWeightText}
           filter={filter}
           onFilterChange={setFilter}
           lastExerciseId={lastExerciseId}
@@ -225,7 +308,6 @@ export default function App() {
           onClearSelected={() => setQuickIds([])}
           onStartSelected={() => {
             startWorkout(visibleQuickIds, 'exercises', 'אימון מהיר');
-            setQuickIds([]);
           }}
           onCreateProgram={() =>
             openEditor({ ...EMPTY_DRAFT, exerciseIds: visibleQuickIds }, 'exercises')
@@ -260,7 +342,7 @@ export default function App() {
         <ProgramEditorScreen
           draft={draft}
           savedName={programs.find((program) => program.id === draft.id)?.name}
-          weights={weights}
+          getWeightText={getWeightText}
           isVisible={isVisible}
           onChange={setDraft}
           onSave={saveProgram}
@@ -269,9 +351,23 @@ export default function App() {
         />
       )}
 
+      {screen === 'users' && (
+        <UsersScreen
+          users={users}
+          activeIds={activeIds}
+          programName={pendingWorkout.programName}
+          onToggle={toggleUser}
+          onAdd={addUser}
+          onRename={renameUser}
+          onDelete={deleteUser}
+          onStart={() => beginWorkout(pendingWorkout)}
+        />
+      )}
+
       {screen === 'workout' && (
         <WorkoutScreen
           workout={workout}
+          users={getUsers(workout.userIds)}
           weights={weights}
           onAdjustWeight={adjustWeight}
           onFinishExercise={finishExercise}
@@ -280,13 +376,17 @@ export default function App() {
       )}
 
       {screen === 'summary' && (
-        <SummaryScreen summary={summary} weights={weights} onClose={goBack} />
+        <SummaryScreen
+          summary={summary}
+          getWeightText={(id) => formatWeights(getUsers(summary.userIds), weights, id)}
+          onClose={goBack}
+        />
       )}
 
       {screen === 'programs' && (
         <ProgramsScreen
           programs={programs}
-          weights={weights}
+          getWeightText={getWeightText}
           isVisible={isVisible}
           selectedId={selectedProgramId}
           onSelect={(id) => {

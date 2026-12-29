@@ -6,7 +6,7 @@ import ExerciseCard from '../components/ExerciseCard.jsx';
 import { EXERCISES } from '../data/exercises.js';
 
 export default function ExercisesScreen({
-  weights,
+  getWeightText,
   filter,
   onFilterChange,
   lastExerciseId,
@@ -35,7 +35,7 @@ export default function ExercisesScreen({
         autofocus={ex.id === lastExerciseId}
         onClick={() => onToggleSelected(ex.id)}
       >
-        <span>משקל שמור: {weights[ex.id]} ק״ג</span>
+        <span>משקל שמור: {getWeightText(ex.id)}</span>
         <button
           type="button"
           className="btn exercise-card__start"
