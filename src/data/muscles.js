@@ -34,7 +34,7 @@ const EXCEPTIONS = {
       105, 107, 109, 111, 112,
     ],
     // רק תרגילי שורש כף יד. כפיפות באחיזה הפוכה נשארות ביד הקדמית
-    forearms: [12, 20, 114],
+    forearms: [12, 20, 114, 116],
     chest: [84],
   },
   back: {
@@ -106,13 +106,13 @@ export const BODY_REGIONS = [
   },
   { id: 'forearms', name: 'אמות', muscles: ['forearms'], pattern: ['forearms'], min: 1 },
   {
-    // השרירים שמפעילים את כף היד נמצאים באמה. במאגר יש רק תרגיל אחד שעובד על האחיזה
+    // השרירים שמפעילים את כף היד נמצאים באמה. לכאן נכנסים רק תרגילים שעובדים על האחיזה
     id: 'hands',
     name: 'כפות ידיים',
     note: 'חיזוק האחיזה',
     muscles: ['hands'],
     pattern: ['forearms'],
-    only: ['arm-114'],
+    only: ['arm-116', 'arm-114'],
     min: 1,
   },
   {
@@ -145,7 +145,7 @@ const PREFERRED = {
   traps: ['shoulders-030', 'shoulders-044', 'shoulders-046', 'shoulders-004'],
   biceps: ['arm-24', 'arm-55', 'arm-101', 'arm-57', 'arm-52'],
   triceps: ['arm-36', 'arm-80', 'arm-104', 'arm-62', 'arm-112'],
-  forearms: ['arm-20', 'arm-12', 'arm-114'],
+  forearms: ['arm-20', 'arm-12', 'arm-116', 'arm-114'],
   upperBack: ['back-011', 'back-043', 'back-024', 'back-016', 'back-034'],
   lowerBack: ['back-031', 'back-027', 'back-047'],
   quads: ['legs-077', 'legs-070', 'legs-044', 'legs-096', 'legs-040'],
