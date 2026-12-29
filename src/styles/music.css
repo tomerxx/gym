@@ -1,0 +1,54 @@
+.music {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.music__title {
+  margin: 0;
+  font-size: 30px;
+}
+
+.music__hint {
+  margin: 4px 0 20px;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.music__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.station {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 20px;
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+  text-align: start;
+}
+
+.station--active {
+  border-color: var(--accent);
+  background-color: var(--selected);
+}
+
+.station__name {
+  font-size: 22px;
+}
+
+.station__info {
+  color: var(--text-soft);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.station__info--error {
+  color: var(--warning);
+}
