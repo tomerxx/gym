@@ -60,6 +60,11 @@
   border-radius: 10px;
 }
 
+.users__hint {
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
 .users__edit,
 .users__add,
 .users__cancel {

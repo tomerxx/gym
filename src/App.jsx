@@ -9,6 +9,7 @@ import ExercisesScreen from './screens/ExercisesScreen.jsx';
 import ProgramEditorScreen from './screens/ProgramEditorScreen.jsx';
 import ProgramsScreen from './screens/ProgramsScreen.jsx';
 import SummaryScreen from './screens/SummaryScreen.jsx';
+import TraineesScreen from './screens/TraineesScreen.jsx';
 import UsersScreen from './screens/UsersScreen.jsx';
 import WorkoutScreen from './screens/WorkoutScreen.jsx';
 
@@ -24,7 +25,12 @@ function getDepth({
   managing,
   managingExercises,
 }) {
-  const depths = { programs: Number(managing), exercises: 1 + Number(managingExercises), body: 1 };
+  const depths = {
+    programs: Number(managing),
+    exercises: 1 + Number(managingExercises),
+    body: 1,
+    trainees: 1,
+  };
 
   if (screen === 'workout') return depths[workout.returnTo] + 1 + workout.index;
   if (screen === 'users') return depths[pendingWorkout.returnTo] + 1;
@@ -39,12 +45,14 @@ export default function App() {
   const [users, setUsers] = useState(initialUsers.users);
   // המשקלים של כל מתאמן: { [userId]: { [exerciseId]: משקל } }
   const [weights, setWeights] = useState(initialUsers.weights);
-  // מי מתאמן. הבחירה נשמרת לאימון הבא
+  // מי מופיע במסך התחלת האימון. מסמנים במסך המתאמנים
+  const [listedIds, setListedIds] = useState(initialUsers.listedIds);
+  // מי מהם מתאמן. הבחירה נשמרת לאימון הבא
   const [activeIds, setActiveIds] = useState(initialUsers.activeIds);
   const [programs, setPrograms] = useState(initial.programs);
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'body' | 'editor' | 'users' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'body' | 'trainees' | 'editor' | 'users' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
@@ -81,8 +89,8 @@ export default function App() {
   }, [initial, weights, programs, hidden]);
 
   useEffect(() => {
-    saveUsers({ users, activeIds, weights });
-  }, [users, activeIds, weights]);
+    saveUsers({ users, listedIds, activeIds, weights });
+  }, [users, listedIds, activeIds, weights]);
 
   const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
   const activeUsers = getUsers(activeIds);
@@ -94,10 +102,24 @@ export default function App() {
     );
   };
 
+  // מי שמסומן מצטרף גם לאימון הבא, ומי שהסימון שלו ירד יוצא ממנו
+  const toggleListed = (id) => {
+    if (listedIds.includes(id)) {
+      const listed = listedIds.filter((item) => item !== id);
+      const active = activeIds.filter((item) => item !== id);
+      setListedIds(listed);
+      setActiveIds(active.length > 0 ? active : listed);
+    } else {
+      setListedIds([...listedIds, id]);
+      setActiveIds([...activeIds, id]);
+    }
+  };
+
   const addUser = (name) => {
     const { user, weights: userWeights } = createUser(name);
     setUsers((prev) => [...prev, user]);
     setWeights((prev) => ({ ...prev, [user.id]: userWeights }));
+    setListedIds((prev) => [...prev, user.id]);
     setActiveIds((prev) => [...prev, user.id]);
   };
 
@@ -112,7 +134,10 @@ export default function App() {
     };
     setUsers((prev) => prev.filter((user) => user.id !== id));
     setWeights(({ [id]: _deleted, ...rest }) => rest);
-    setActiveIds(withoutUser);
+    const listed = withoutUser(listedIds);
+    const active = activeIds.filter((item) => item !== id);
+    setListedIds(listed);
+    setActiveIds(active.length > 0 ? active : listed);
     // אימון שהתחיל ומחכה להמשך
     setWorkout((prev) => prev && { ...prev, userIds: withoutUser(prev.userIds) });
   };
@@ -351,15 +376,23 @@ export default function App() {
         />
       )}
 
-      {screen === 'users' && (
-        <UsersScreen
+      {screen === 'trainees' && (
+        <TraineesScreen
           users={users}
-          activeIds={activeIds}
-          programName={pendingWorkout.programName}
-          onToggle={toggleUser}
+          listedIds={listedIds}
+          onToggle={toggleListed}
           onAdd={addUser}
           onRename={renameUser}
           onDelete={deleteUser}
+        />
+      )}
+
+      {screen === 'users' && (
+        <UsersScreen
+          users={getUsers(listedIds)}
+          activeIds={activeIds}
+          programName={pendingWorkout.programName}
+          onToggle={toggleUser}
           onStart={() => beginWorkout(pendingWorkout)}
         />
       )}
