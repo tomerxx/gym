@@ -38,7 +38,17 @@
   color: #e2e8f0;
 }
 
+.header__info {
+  text-align: end;
+}
+
+.header__version {
+  color: var(--text-soft);
+  font-size: 19px;
+  font-weight: 700;
+}
+
 .header__hint {
   color: var(--text-muted);
-  font-size: 18px;
+  font-size: 16px;
 }
