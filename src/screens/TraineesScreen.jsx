@@ -1,6 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { UserPlus } from 'lucide-react';
 import NameInput from '../components/NameInput.jsx';
+import SectionTitle from '../components/SectionTitle.jsx';
+import { SECTIONS } from '../data/theme.js';
 import { MAIN_USER_ID, MAX_NAME_LENGTH } from '../data/users.js';
 import '../styles/users.css';
 
@@ -72,7 +75,9 @@ export default function TraineesScreen({
 
   return (
     <main className="users panel">
-      <h1 className="users__title">מתאמנים</h1>
+      <SectionTitle as="h1" {...SECTIONS.trainees} className="users__title">
+        מתאמנים
+      </SectionTitle>
       {lastWarning ? (
         <div className="users__error" role="alert">
           צריך להשאיר לפחות מתאמן אחד מסומן
@@ -161,7 +166,8 @@ export default function TraineesScreen({
           className="btn users__add"
           onClick={() => openForm({ id: null, name: '' })}
         >
-          + מתאמן חדש
+          <UserPlus className="btn__icon" aria-hidden="true" />
+          מתאמן חדש
         </button>
       )}
     </main>

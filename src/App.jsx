@@ -366,6 +366,7 @@ export default function App() {
         <ScreenHeader
           screen={screen}
           programCount={programs.length}
+          stationId={radio.stationId}
           musicStatus={radio.status}
           onToggleMusic={radio.toggle}
           canGoBack={depth > 0}

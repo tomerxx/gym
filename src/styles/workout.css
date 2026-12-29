@@ -19,13 +19,16 @@
 }
 
 .workout__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0 0 10px;
   font-size: 34px;
 }
 
 .workout__progress {
-  margin-bottom: 6px;
-  color: var(--accent);
+  margin-bottom: 8px;
+  color: var(--text-soft);
   font-size: 18px;
 }
 

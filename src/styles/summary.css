@@ -43,6 +43,10 @@
   text-decoration: line-through;
 }
 
+.summary__check {
+  color: var(--success-text);
+}
+
 .summary__weight {
   color: var(--accent);
   font-weight: 700;

@@ -1,28 +1,12 @@
 import React, { useState } from 'react';
+import { Pencil, Play, Plus } from 'lucide-react';
 import BodyFigure from '../components/BodyFigure.jsx';
 import ProgramDetails from '../components/ProgramDetails.jsx';
+import SectionTitle from '../components/SectionTitle.jsx';
 import { findExercise } from '../data/exercises.js';
 import { getMuscle } from '../data/muscles.js';
+import { SECTIONS } from '../data/theme.js';
 import '../styles/programs.css';
-
-function PencilIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="26"
-      height="26"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </svg>
-  );
-}
 
 export default function ProgramsScreen({
   mobile,
@@ -79,9 +63,9 @@ export default function ProgramsScreen({
     <main className="programs">
       <section className={`panel${managing ? ' panel--managing' : ''}`} data-column>
         <div className="programs__header">
-          <h2 className="panel__title">
+          <SectionTitle {...SECTIONS.programs} className="panel__title">
             {managing ? 'עריכת תוכניות שמורות' : 'תוכניות שמורות'}
-          </h2>
+          </SectionTitle>
           {programs.length > 0 && (
             <button
               type="button"
@@ -91,7 +75,7 @@ export default function ProgramsScreen({
               data-autofocus={(managing && !openedExerciseId) || undefined}
               onClick={() => onManagingChange(!managing)}
             >
-              {managing ? '✓ סיום' : <PencilIcon />}
+              {managing ? '✓ סיום' : <Pencil size={24} aria-hidden="true" />}
             </button>
           )}
         </div>
@@ -176,6 +160,7 @@ export default function ProgramsScreen({
                       disabled={visibleCount === skippedCount}
                       onClick={() => onStart(program)}
                     >
+                      <Play className="btn__icon" fill="currentColor" aria-hidden="true" />
                       התחלת אימון
                     </button>
                     {renderDetails(program)}
@@ -192,7 +177,8 @@ export default function ProgramsScreen({
           data-autofocus={programs.length === 0 || undefined}
           onClick={onCreate}
         >
-          + יצירת תוכנית חדשה
+          <Plus className="btn__icon" aria-hidden="true" />
+          יצירת תוכנית חדשה
         </button>
       </section>
 

@@ -1,6 +1,8 @@
 import React from 'react';
 import FilterTabs from './FilterTabs.jsx';
+import { MuscleIcon } from './Muscle.jsx';
 import { MUSCLE_GROUPS, filterExercises, getEquipmentOptions } from '../data/exercises.js';
+import { EQUIPMENT_ICONS, MUSCLE_THEME } from '../data/theme.js';
 import '../styles/exercises.css';
 
 /**
@@ -39,6 +41,8 @@ export default function ExerciseBrowser({
           label="קבוצות שרירים"
           options={MUSCLE_GROUPS.map((group) => ({
             ...group,
+            icon: <MuscleIcon muscle={group.id} />,
+            tint: MUSCLE_THEME[group.id].tint,
             inProgram: programExercises.filter((ex) => ex.muscle === group.id).length,
           }))}
           value={filter.muscle}
@@ -49,7 +53,10 @@ export default function ExerciseBrowser({
           <FilterTabs
             small
             label="סוג ציוד"
-            options={equipmentOptions}
+            options={equipmentOptions.map((option) => {
+              const Icon = EQUIPMENT_ICONS[option.id];
+              return { ...option, icon: <Icon className="btn__icon" aria-hidden="true" /> };
+            })}
             value={equipment}
             onChange={(id) => onFilterChange({ ...filter, equipment: id })}
           />

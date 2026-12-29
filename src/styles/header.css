@@ -3,29 +3,61 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 28px;
+  gap: 10px 16px;
+  margin-bottom: 22px;
 }
 
 .header__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .header__tab,
 .header__resume,
 .header__back {
-  padding: 12px 22px;
-  font-size: 20px;
+  padding: 11px 16px;
+  font-size: 19px;
 }
 
 .header__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow: hidden;
   background-color: var(--surface);
+  color: var(--text-soft);
+}
+
+.header__icon {
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  color: var(--tint);
 }
 
 .header__tab--active {
-  background-color: var(--primary);
+  border-color: var(--tint);
+  color: var(--tint);
+}
+
+.header__tab--active::before {
+  position: absolute;
+  inset: 0;
+  background-color: var(--tint);
+  opacity: 0.16;
+  content: '';
+}
+
+.header__music {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header__music .now-playing {
+  max-width: 190px;
 }
 
 .header__resume {
@@ -41,10 +73,12 @@
 .header__music-toggle {
   display: grid;
   place-items: center;
-  padding: 0 14px;
-  border-color: var(--accent);
+  align-self: stretch;
+  min-height: 44px;
+  padding: 0 12px;
+  border-color: var(--music);
   background-color: var(--surface);
-  color: var(--accent);
+  color: var(--music);
 }
 
 .header__version {

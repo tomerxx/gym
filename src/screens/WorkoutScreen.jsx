@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ExerciseImage from '../components/ExerciseImage.jsx';
+import { MuscleIcon, MuscleLabel } from '../components/Muscle.jsx';
 import { findExercise } from '../data/exercises.js';
 import '../styles/workout.css';
 
@@ -51,11 +52,14 @@ export default function WorkoutScreen({
         <div className="workout__details">
           <div>
             <div className="workout__progress">
-              תרגיל {index + 1} מתוך {exerciseIds.length} • {exercise.muscleLabel} •{' '}
-              {exercise.equipmentLabel}
+              תרגיל {index + 1} מתוך {exerciseIds.length} •{' '}
+              <MuscleLabel exercise={exercise} /> • {exercise.equipmentLabel}
               {programName && ` • ${programName}`}
             </div>
-            <h1 className="workout__title">{exercise.title}</h1>
+            <h1 className="workout__title">
+              <MuscleIcon muscle={exercise.muscle} />
+              {exercise.title}
+            </h1>
             <p className="workout__description">{exercise.description}</p>
           </div>
 

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { Target } from 'lucide-react';
 import BodyFigure from '../components/BodyFigure.jsx';
+import SectionTitle from '../components/SectionTitle.jsx';
 import { BODY_VIEWS } from '../data/bodyPaths.js';
 import {
   BODY_REGIONS,
@@ -8,6 +10,7 @@ import {
   getExercisesPerRegion,
   getSelectedRegions,
 } from '../data/muscles.js';
+import { SECTIONS } from '../data/theme.js';
 import '../styles/body-map.css';
 
 /*
@@ -171,7 +174,9 @@ export default function BodyMapScreen({
       </section>
 
       <section className="panel body-map__side" aria-label="השרירים שנבחרו">
-        <h2 className="panel__title">השרירים שבחרתי</h2>
+        <SectionTitle Icon={Target} tint={SECTIONS.body.tint} className="panel__title">
+          השרירים שבחרתי
+        </SectionTitle>
         {regions.length === 0 ? (
           <p className="body-map__empty">
             סמנו שרירים על הגוף, והם יופיעו כאן. לחיצה נוספת מסירה את הסימון.
