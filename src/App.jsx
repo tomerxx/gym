@@ -367,6 +367,7 @@ export default function App() {
 
       {screen === 'body' && (
         <BodyMapScreen
+          mobile={mobile}
           selectedIds={bodyRegionIds}
           onToggle={(id) =>
             setBodyRegionIds((prev) =>
