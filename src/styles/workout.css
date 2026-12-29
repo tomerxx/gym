@@ -26,6 +26,22 @@
   font-size: 34px;
 }
 
+.workout__program {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.workout__program svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
 .workout__progress {
   margin-bottom: 8px;
   color: var(--text-soft);
