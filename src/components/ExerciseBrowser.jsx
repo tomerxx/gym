@@ -8,6 +8,7 @@ import '../styles/exercises.css';
  * משותף לעמוד התרגילים ולעריכת תוכנית.
  *
  * isVisible  - אילו תרגילים להציג; ללא ערך מוצגים כולם
+ * programExercises - תרגילי התוכנית שבעריכה, לסימון קבוצות השרירים שלה
  * action     - כפתור נוסף בשורת הציוד
  * children   - תוכן בין הסינון לרשת
  * renderCard - (exercise) => כרטיס
@@ -18,6 +19,7 @@ export default function ExerciseBrowser({
   isVisible,
   focusExerciseId,
   autofocus,
+  programExercises = [],
   action,
   children,
   renderCard,
@@ -35,7 +37,10 @@ export default function ExerciseBrowser({
       <div className="exercises-filters">
         <FilterTabs
           label="קבוצות שרירים"
-          options={MUSCLE_GROUPS}
+          options={MUSCLE_GROUPS.map((group) => ({
+            ...group,
+            inProgram: programExercises.filter((ex) => ex.muscle === group.id).length,
+          }))}
           value={filter.muscle}
           autofocus={autofocus && !focusOnCard}
           onChange={(muscle) => onFilterChange({ muscle, equipment: 'all' })}
