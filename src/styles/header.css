@@ -1,9 +1,7 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
+  gap: 14px 16px;
   margin-bottom: 22px;
 }
 
@@ -82,12 +80,14 @@
 }
 
 .header__version {
-  align-self: center;
-  color: var(--text-muted);
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .header__hint {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: baseline;
+  justify-content: space-between;
   color: var(--text-muted);
   font-size: 16px;
 }

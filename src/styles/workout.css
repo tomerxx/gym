@@ -26,6 +26,22 @@
   font-size: 34px;
 }
 
+.workout__program {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.workout__program svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
 .workout__progress {
   margin-bottom: 8px;
   color: var(--text-soft);
@@ -86,12 +102,23 @@
 }
 
 .workout__finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   flex: 1 1 360px;
   padding: 16px;
   border-radius: 16px;
   background-color: var(--success);
   font-size: 26px;
   font-weight: 800;
+}
+
+.workout__arrow {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  stroke-width: 3;
 }
 
 .workout__completed {

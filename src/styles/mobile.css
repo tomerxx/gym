@@ -582,6 +582,16 @@
   display: contents;
 }
 
+.app--mobile .workout__program {
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+
+.app--mobile .workout__program svg {
+  width: 22px;
+  height: 22px;
+}
+
 .app--mobile .workout__progress {
   font-size: 15px;
 }
