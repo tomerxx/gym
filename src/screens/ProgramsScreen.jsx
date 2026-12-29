@@ -25,6 +25,7 @@ function PencilIcon() {
 }
 
 export default function ProgramsScreen({
+  mobile,
   programs,
   getWeightText,
   isVisible,
@@ -40,6 +41,8 @@ export default function ProgramsScreen({
   onDelete,
 }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  // בטלפון אין פוקוס של שלט: לחיצה פותחת את הכרטיס, ובתוכו הפירוט וכפתור ההתחלה
+  const [openId, setOpenId] = useState(selectedId);
   const selected = programs.find((program) => program.id === selectedId) || programs[0];
 
   const handleDelete = (id) => {
@@ -50,6 +53,23 @@ export default function ProgramsScreen({
       setConfirmDeleteId(id);
     }
   };
+
+  const handleCardClick = (program) => {
+    if (managing) onSelect(program.id);
+    else if (mobile) setOpenId(openId === program.id ? null : program.id);
+    else onStart(program);
+  };
+
+  const renderDetails = (program) => (
+    <ProgramDetails
+      key={program.id}
+      program={program}
+      getWeightText={getWeightText}
+      isVisible={isVisible}
+      openedExerciseId={openedExerciseId}
+      onOpenExercise={(id) => onOpenExercise(program.id, id)}
+    />
+  );
 
   return (
     <main className="programs">
@@ -80,6 +100,7 @@ export default function ProgramsScreen({
         <div className="programs__list" data-list>
           {programs.map((program) => {
             const isSelected = program === selected;
+            const isOpen = mobile && !managing && program.id === openId;
             const visible = program.exerciseIds
               .map(findExercise)
               .filter((ex) => ex && isVisible(ex));
@@ -87,19 +108,22 @@ export default function ProgramsScreen({
             const muscles = visible.map((ex) => getMuscle(ex.id));
             const confirming = confirmDeleteId === program.id;
             return (
-              <div key={program.id} className="program">
+              <div key={program.id} className={`program${isOpen ? ' program--open' : ''}`}>
                 <button
                   type="button"
                   className={`program__select${isSelected ? ' program__select--active' : ''}`}
                   aria-current={isSelected || undefined}
+                  aria-expanded={mobile && !managing ? isOpen : undefined}
                   aria-label={
-                    managing ? program.name : `${program.name}, ${visibleCount} תרגילים. התחלת אימון`
+                    managing || mobile
+                      ? program.name
+                      : `${program.name}, ${visibleCount} תרגילים. התחלת אימון`
                   }
                   data-list-current={isSelected || undefined}
                   data-autofocus={(isSelected && !managing && !openedExerciseId) || undefined}
                   // מעבר על הכרטיס מציג את הפירוט, ולחיצה מתחילה אימון
                   onFocus={() => onSelect(program.id)}
-                  onClick={() => (managing ? onSelect(program.id) : onStart(program))}
+                  onClick={() => handleCardClick(program)}
                 >
                   <div>
                     <div className="program__name">{program.name}</div>
@@ -135,6 +159,19 @@ export default function ProgramsScreen({
                     </button>
                   </>
                 )}
+                {isOpen && (
+                  <div className="program__open">
+                    <button
+                      type="button"
+                      className="btn program__start"
+                      disabled={visibleCount === 0}
+                      onClick={() => onStart(program)}
+                    >
+                      התחלת אימון
+                    </button>
+                    {renderDetails(program)}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -150,16 +187,7 @@ export default function ProgramsScreen({
         </button>
       </section>
 
-      {selected && (
-        <ProgramDetails
-          key={selected.id}
-          program={selected}
-          getWeightText={getWeightText}
-          isVisible={isVisible}
-          openedExerciseId={openedExerciseId}
-          onOpenExercise={(id) => onOpenExercise(selected.id, id)}
-        />
-      )}
+      {selected && !mobile && renderDetails(selected)}
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [tabindex="0"]';
 const DIRECTIONS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -82,15 +82,35 @@ const focusDefault = (root) =>
  * ניווט בשלט TV / מקלדת.
  * view   - בכל שינוי של הערך הפוקוס עובר לאלמנט עם data-autofocus.
  * "חזרה" מתוך מסך ראשי עוברת קודם ללשונית שלו בתפריט, עם data-active-tab.
+ * mobile - בטלפון אין פוקוס של שלט. במקומו כל מסך חוזר למקום שבו גללו בו.
  * depth  - כמה צעדי "חזרה" יש עד המסך הראשי; מסונכרן עם היסטוריית הדפדפן.
  */
-export function useTvNavigation({ rootRef, view, depth, onBack }) {
+export function useTvNavigation({ rootRef, view, depth, onBack, mobile }) {
   const latest = useRef({ depth, onBack });
   latest.current = { depth, onBack };
 
   useEffect(() => {
-    if (rootRef.current) focusDefault(rootRef.current);
-  }, [rootRef, view]);
+    if (rootRef.current && !mobile) focusDefault(rootRef.current);
+  }, [rootRef, view, mobile]);
+
+  const scrollPositions = useRef({});
+  const shown = useRef({ view, depth });
+
+  useLayoutEffect(() => {
+    if (!mobile) return undefined;
+    window.history.scrollRestoration = 'manual'; // אנחנו מחזירים את הגלילה, לא הדפדפן
+    // חזרה אחורה מחזירה למקום הקודם, ומסך חדש נפתח מלמעלה
+    const goingBack = depth < shown.current.depth;
+    if (view !== shown.current.view) {
+      window.scrollTo(0, goingBack ? (scrollPositions.current[view] ?? 0) : 0);
+    }
+    shown.current = { view, depth };
+    const savePosition = () => {
+      scrollPositions.current[view] = window.scrollY;
+    };
+    window.addEventListener('scroll', savePosition, { passive: true });
+    return () => window.removeEventListener('scroll', savePosition);
+  }, [view, depth, mobile]);
 
   useEffect(() => {
     // מחזיר false כשאין לאן לחזור, ואז אפליקציית האנדרואיד שואלת אם לצאת

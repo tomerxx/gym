@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Header from './components/Header.jsx';
+import MobileHeader from './components/MobileHeader.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
 import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
+import { useIsMobile } from './hooks/useIsMobile.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
@@ -12,6 +14,10 @@ import SummaryScreen from './screens/SummaryScreen.jsx';
 import TraineesScreen from './screens/TraineesScreen.jsx';
 import UsersScreen from './screens/UsersScreen.jsx';
 import WorkoutScreen from './screens/WorkoutScreen.jsx';
+import './styles/mobile.css';
+
+// המסכים של התפריט הראשי
+const TABS = ['programs', 'exercises', 'body', 'trainees'];
 
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
@@ -77,6 +83,7 @@ export default function App() {
   const [managingExercises, setManagingExercises] = useState(false);
 
   const rootRef = useRef(null);
+  const mobile = useIsMobile();
 
   useEffect(() => {
     // הגרסה נשמרת כפי שנטענה, כדי שלשונית ישנה לא תסמן שהתוכניות המוכנות כבר נוספו
@@ -302,13 +309,22 @@ export default function App() {
     managing: managingPrograms,
     managingExercises,
   });
-  useTvNavigation({ rootRef, view: screen, depth, onBack: goBack });
+  useTvNavigation({ rootRef, view: screen, depth, onBack: goBack, mobile });
+
+  const ScreenHeader = mobile ? MobileHeader : Header;
+  const appClass = [
+    'app',
+    mobile && 'app--mobile',
+    mobile && TABS.includes(screen) && 'app--with-nav',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div ref={rootRef} className="app">
+    <div ref={rootRef} className={appClass}>
       {/* העורך תופס את כל המסך, עם כותרת משלו */}
       {screen !== 'editor' && (
-        <Header
+        <ScreenHeader
           screen={screen}
           programCount={programs.length}
           canGoBack={depth > 0}
@@ -418,6 +434,7 @@ export default function App() {
 
       {screen === 'programs' && (
         <ProgramsScreen
+          mobile={mobile}
           programs={programs}
           getWeightText={getWeightText}
           isVisible={isVisible}

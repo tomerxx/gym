@@ -1,0 +1,684 @@
+/*
+ * העיצוב לטלפון. כל הכללים תחת app--mobile, ולכן הם לא משפיעים על הטלוויזיה.
+ * מתי הוא מופעל: useIsMobile.js
+ */
+.app--mobile {
+  --nav-height: calc(64px + env(safe-area-inset-bottom));
+
+  min-height: 100dvh;
+  padding: 0 14px calc(16px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app--with-nav {
+  padding-bottom: calc(var(--nav-height) + 16px);
+}
+
+.app--mobile button {
+  touch-action: manipulation;
+}
+
+.app--mobile .panel {
+  padding: 16px;
+  border-width: 1px;
+}
+
+.app--mobile .panel__title {
+  margin-bottom: 14px;
+  font-size: 20px;
+}
+
+/* כותרת ותפריט */
+.mobile-top {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  margin: 0 -14px 12px;
+  padding: calc(6px + env(safe-area-inset-top)) 14px 6px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.mobile-top__title {
+  flex: 1;
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-top__back {
+  width: 44px;
+  height: 44px;
+  background-color: var(--surface);
+  font-size: 22px;
+}
+
+.mobile-top__resume {
+  height: 40px;
+  padding: 0 14px;
+  background-color: var(--success);
+  font-size: 16px;
+}
+
+.mobile-top__version {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.mobile-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: var(--nav-height);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background-color: var(--surface);
+}
+
+.mobile-nav__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mobile-nav__tab svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.mobile-nav__tab--active {
+  color: var(--accent);
+}
+
+/* סרגל הפעולות, מעל התפריט */
+.app--mobile .action-bar {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: 12px;
+}
+
+.app--with-nav .action-bar {
+  bottom: calc(var(--nav-height) + 8px);
+}
+
+.app--mobile .action-bar__title {
+  font-size: 17px;
+}
+
+.app--mobile .action-bar__hint {
+  display: none;
+}
+
+.app--mobile .action-bar__buttons {
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.app--mobile .action-bar__buttons .btn {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 8px 12px;
+  font-size: 16px;
+}
+
+/* תוכניות */
+.app--mobile .programs {
+  display: block;
+}
+
+.app--mobile .programs > .panel {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.app--mobile .programs__list {
+  gap: 12px;
+}
+
+.app--mobile .program {
+  flex-wrap: wrap;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background-color: var(--surface);
+}
+
+.app--mobile .program--open {
+  border-color: var(--accent);
+}
+
+.app--mobile .program__select {
+  flex: 1 1 100%;
+  min-height: 84px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.app--mobile .program__name {
+  font-size: 18px;
+}
+
+.app--mobile .program__meta {
+  font-size: 15px;
+}
+
+.app--mobile .program__muscles {
+  height: 64px;
+}
+
+.app--mobile .program__action {
+  flex: 1;
+  min-height: 46px;
+  margin: 0 12px 12px;
+}
+
+.app--mobile .program__action + .program__action {
+  margin-inline-start: 0;
+}
+
+.program__open {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 0 12px 12px;
+}
+
+.program__start {
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 10px;
+  background-color: var(--success);
+  font-size: 19px;
+}
+
+.program__start:disabled {
+  opacity: 0.4;
+}
+
+.app--mobile .program-details {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.app--mobile .program-details__title,
+.app--mobile .program-details__count {
+  display: none;
+}
+
+.app--mobile .program-details__list {
+  gap: 8px;
+}
+
+.app--mobile .program-details__item {
+  gap: 12px;
+  padding: 6px;
+}
+
+.app--mobile .program-details__media {
+  flex-basis: 76px;
+}
+
+.app--mobile .program-details__media .exercise-image {
+  height: 64px;
+}
+
+.app--mobile .program-details__name {
+  font-size: 16px;
+}
+
+.app--mobile .program-details__meta {
+  font-size: 14px;
+}
+
+/* תרגילים */
+.app--mobile .exercises-filters {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.app--mobile .filter-tabs,
+.app--mobile .filter-tabs--small {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 2px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.app--mobile .filter-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.app--mobile .filter-tabs__item {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 17px;
+}
+
+.app--mobile .filter-tabs--small .filter-tabs__item {
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+.app--mobile .exercises-filters__row {
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.app--mobile .exercises-filters {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app--mobile .exercises-filters__row .manage-button {
+  align-self: flex-start;
+  font-size: 15px;
+}
+
+.app--mobile .exercises-hint {
+  font-size: 15px;
+}
+
+.app--mobile .exercises {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
+
+.app--mobile .exercise-card {
+  border-width: 1px;
+}
+
+.app--mobile .exercise-card__main {
+  flex-direction: row;
+  align-items: center;
+}
+
+.app--mobile .exercise-card .exercise-image {
+  flex: 0 0 112px;
+  align-self: center;
+  height: 108px;
+}
+
+.app--mobile .exercise-card .exercise-image__frame {
+  padding: 6px;
+}
+
+.app--mobile .exercise-card__body {
+  align-self: center;
+  min-width: 0;
+  padding: 10px 4px 10px 14px;
+}
+
+.app--mobile .exercise-card__labels,
+.app--mobile .exercise-card__description {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.app--mobile .exercise-card__title {
+  margin-bottom: 3px;
+  font-size: 18px;
+}
+
+.app--mobile .exercise-card__footer {
+  gap: 10px;
+  min-height: 54px;
+  margin: 0 14px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+
+.app--mobile .exercise-card__start {
+  flex-shrink: 0;
+  min-height: 42px;
+  font-size: 16px;
+}
+
+.app--mobile .exercise-card__order {
+  top: 6px;
+  inset-inline-start: 6px;
+  padding: 2px 8px;
+  font-size: 15px;
+}
+
+/* מפת הגוף */
+.app--mobile .body-map {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.app--mobile .body-map__body {
+  padding: 12px 8px;
+}
+
+.app--mobile .body-map__status {
+  font-size: 17px;
+}
+
+.app--mobile .body-map__views {
+  gap: 0;
+}
+
+.app--mobile .body-map__view {
+  padding: 4px;
+}
+
+.app--mobile .body-map__figure {
+  height: min(84vw, 400px);
+}
+
+/* אצבע גדולה מהשריר, ולכן כל האזור לחיץ */
+.app--mobile .body-map__stop {
+  pointer-events: auto;
+}
+
+.app--mobile .body-map__list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.app--mobile .body-map__item,
+.app--mobile .body-map__empty {
+  font-size: 17px;
+}
+
+/* עריכת תוכנית */
+.app--mobile .program-editor__header,
+.app--mobile .users__form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app--mobile .program-editor__input,
+.app--mobile .users__input {
+  width: 100%;
+}
+
+.app--mobile .program-editor__header {
+  margin-top: calc(12px + env(safe-area-inset-top));
+}
+
+.app--mobile .program-editor__title {
+  font-size: 20px;
+}
+
+.app--mobile .program-editor__back {
+  padding: 8px 14px;
+  font-size: 16px;
+}
+
+.app--mobile .program-editor__label {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.app--mobile .program-editor__chip {
+  padding: 8px 10px;
+  font-size: 15px;
+  text-align: start;
+}
+
+.app--mobile .manage-notice {
+  font-size: 16px;
+}
+
+/* מתאמנים והתחלת אימון */
+.app--mobile .users {
+  padding: 18px 16px;
+}
+
+.app--mobile .users__title {
+  font-size: 24px;
+}
+
+.app--mobile .users__hint,
+.app--mobile .users__error {
+  font-size: 16px;
+}
+
+.app--mobile .users__program {
+  font-size: 18px;
+}
+
+.app--mobile .users__toggle {
+  font-size: 19px;
+}
+
+.app--mobile .users__edit,
+.app--mobile .users__add,
+.app--mobile .users__save,
+.app--mobile .users__cancel,
+.app--mobile .users__delete {
+  padding: 12px 16px;
+  font-size: 17px;
+}
+
+.app--mobile .users__label {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.app--mobile .users__start {
+  font-size: 21px;
+}
+
+/* אימון: המשקל והסיום תמיד מול העיניים */
+.app--mobile .workout {
+  padding-bottom: 150px;
+}
+
+.app--mobile .workout__current {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.app--mobile .workout__details {
+  display: contents;
+}
+
+.app--mobile .workout__progress {
+  font-size: 15px;
+}
+
+.app--mobile .workout__title {
+  margin-bottom: 4px;
+  font-size: 24px;
+}
+
+.app--mobile .workout__description {
+  font-size: 16px;
+}
+
+.app--mobile .workout__media {
+  order: 1;
+}
+
+.app--mobile .weights {
+  order: 2;
+}
+
+.app--mobile .workout__completed {
+  display: none;
+}
+
+.app--mobile .exercise-image--large {
+  height: 34dvh;
+  min-height: 190px;
+  background-color: var(--surface);
+}
+
+.app--mobile .weight {
+  padding: 12px;
+  background-color: var(--surface);
+}
+
+.app--mobile .weights--compact .weight {
+  padding: 8px 12px;
+}
+
+.app--mobile .weights--compact .weight__current {
+  display: block;
+}
+
+.app--mobile .weights--compact .weight__label {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+
+.app--mobile .weights--compact .weight__value {
+  font-size: 26px;
+}
+
+.app--mobile .weight__button {
+  flex-shrink: 0;
+  background-color: var(--bg);
+}
+
+.app--mobile .weight__label {
+  font-size: 15px;
+}
+
+.app--mobile .weight__value {
+  font-size: 36px;
+  white-space: nowrap;
+}
+
+.app--mobile .workout__next {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  gap: 10px;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  border-width: 1px 0 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.app--mobile .next-exercise {
+  flex: 1 1 0;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app--mobile .next-exercise > div:last-child {
+  min-width: 0;
+}
+
+.app--mobile .next-exercise__media {
+  flex-basis: 48px;
+}
+
+.app--mobile .next-exercise__media .exercise-image {
+  height: 48px;
+}
+
+.app--mobile .next-exercise__media .exercise-image__frame {
+  padding: 0;
+}
+
+.app--mobile .next-exercise__label {
+  margin: 0;
+  font-size: 13px;
+}
+
+.app--mobile .next-exercise__title {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app--mobile .workout__end {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-width: 1px;
+  font-size: 15px;
+}
+
+.app--mobile .workout__finish {
+  flex: 1 1 100%;
+  order: 1;
+  min-height: 56px;
+  padding: 10px;
+  font-size: 20px;
+}
+
+/* סיכום */
+.app--mobile .summary {
+  gap: 14px;
+  padding: 20px 16px;
+}
+
+.app--mobile .summary__title {
+  font-size: 25px;
+}
+
+.app--mobile .summary__item {
+  padding: 11px 0;
+  font-size: 17px;
+}
+
+/* טלפון לרוחב: התמונה ליד המשקל */
+@media (orientation: landscape) {
+  .app--mobile .workout__current {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .app--mobile .workout__media {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .app--mobile .exercise-image--large {
+    height: 46dvh;
+    min-height: 150px;
+  }
+
+  .app--mobile .workout__finish {
+    flex: 1 1 200px;
+  }
+
+  .app--mobile .workout {
+    padding-bottom: 90px;
+  }
+}
