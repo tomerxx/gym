@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import ActionBar from '../components/ActionBar.jsx';
 import ExerciseBrowser from '../components/ExerciseBrowser.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
@@ -20,7 +21,8 @@ export default function ProgramEditorScreen({
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const nameRef = useRef(null);
   const saveRef = useRef(null);
-  const nameEdited = useRef(false);
+  // שדה השם נעול עד שלוחצים עליו, כדי שהמקלדת לא תיפתח בכל פעם שעוברים דרכו בחצים
+  const [typing, setTyping] = useState(false);
   // תוכנית שנבנתה במפת הגוף מגיעה עם שם ותרגילים, ונשאר רק לשמור
   const [readyToSave] = useState(!draft.id && draft.name !== '' && draft.exerciseIds.length > 0);
   // תרגילים כבויים נשארים בטיוטה, ורק לא מוצגים
@@ -39,13 +41,30 @@ export default function ProgramEditorScreen({
     });
   };
 
-  // אישור במקלדת מסיים את ההקלדה: המקלדת נסגרת והפוקוס עובר לשלב הבא
+  const startTyping = () => {
+    if (typing) return;
+    const input = nameRef.current;
+    // אנדרואיד פותח את המקלדת רק כשהפוקוס נכנס לשדה שכבר פתוח להקלדה
+    input.blur();
+    flushSync(() => setTyping(true));
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  };
+
+  // אישור בשלט פותח את המקלדת. אישור במקלדת סוגר אותה ועובר לשלב הבא
   const handleNameKeyDown = (e) => {
-    if (e.key !== 'Enter') return;
-    // באנדרואיד, OK בשלט על השדה פותח את המקלדת. מקש של השלט מגיע עם code, ושל המקלדת בלי
-    const opensKeyboard = /Android/.test(navigator.userAgent) && e.code && !nameEdited.current;
-    if (opensKeyboard) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key !== 'Enter') {
+      // במקלדת של מחשב אפשר פשוט להתחיל להקליד
+      if (e.key.length === 1) startTyping();
+      return;
+    }
     e.preventDefault();
+    if (e.repeat) return;
+    if (!typing) {
+      startTyping();
+      return;
+    }
     const next =
       draft.exerciseIds.length > 0
         ? saveRef.current
@@ -84,13 +103,10 @@ export default function ProgramEditorScreen({
             type="text"
             className="program-editor__input"
             value={draft.name}
-            onChange={(e) => {
-              nameEdited.current = true;
-              updateDraft({ name: e.target.value });
-            }}
-            onFocus={() => {
-              nameEdited.current = false;
-            }}
+            readOnly={!typing}
+            onChange={(e) => updateDraft({ name: e.target.value })}
+            onClick={startTyping}
+            onBlur={() => setTyping(false)}
             onKeyDown={handleNameKeyDown}
             enterKeyHint="done"
             data-autofocus={!readyToSave || undefined}
