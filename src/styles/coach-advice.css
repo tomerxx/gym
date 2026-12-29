@@ -1,0 +1,94 @@
+.coach {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.coach__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.coach__title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 24px;
+}
+
+.coach__time,
+.coach__note {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.coach__tip,
+.coach__focus,
+.coach__note {
+  margin: 0;
+}
+
+.coach__tip {
+  color: var(--warning);
+  font-size: 18px;
+}
+
+.coach__areas {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach__area {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: var(--bg);
+}
+
+.coach__focus {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.coach__dose {
+  color: var(--text-muted);
+}
+
+.coach__parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.coach__part {
+  color: #4ade80;
+  font-size: 17px;
+}
+
+.coach__part--missing {
+  color: var(--warning);
+}
+
+.coach__add {
+  padding: 8px 14px;
+  border-color: var(--warning);
+  background-color: var(--surface);
+  font-size: 17px;
+  text-align: start;
+}
+
+.coach__add--done {
+  border-color: var(--success);
+}
+
+@media (min-width: 900px) {
+  .coach__areas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
