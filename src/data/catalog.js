@@ -4167,7 +4167,7 @@ export const CATALOG = [
   {
     id: 'arm-116',
     muscle: 'arms',
-    equipment: 'bodyweight_gear',
+    equipment: 'machine',
     title: 'לחיצת כף יד עם גריפר',
     description: 'חיזוק שרירי כף היד והאחיזה',
     images: [handGripperOpen, handGripperClosed],
