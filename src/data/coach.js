@@ -184,7 +184,7 @@ const AREAS = [
     parts: [
       { name: 'פנים האמה', ids: ['arm-20'] },
       { name: 'גב האמה', ids: ['arm-12'] },
-      { name: 'אחיזה', ids: ['arm-114'] },
+      { name: 'אחיזה', ids: ['arm-116', 'arm-114'] },
     ],
   },
   {

@@ -1,4 +1,7 @@
-// 410 תרגילים מתוך קובצי ה-PDF שב-src/external-data.
+import handGripperOpen from '../assets/exercises/hand-gripper-0.webp';
+import handGripperClosed from '../assets/exercises/hand-gripper-1.webp';
+
+// 410 תרגילים מתוך קובצי ה-PDF שב-src/external-data, ותרגיל הגריפר (arm-116) עם תמונות משלנו.
 // לכל תרגיל שתי תמונות (שלב 1 ושלב 2); לתרגילי החזקה סטטיים תמונה אחת.
 const IMAGE_BASE = 'https://liftlog.plus/assets/exercises/';
 
@@ -4160,6 +4163,14 @@ export const CATALOG = [
       `${IMAGE_BASE}245_0-8be2b9e02a9b.svg`,
       `${IMAGE_BASE}245_1-17cb72f7a5fc.svg`,
     ],
+  },
+  {
+    id: 'arm-116',
+    muscle: 'arms',
+    equipment: 'bodyweight_gear',
+    title: 'לחיצת כף יד עם גריפר',
+    description: 'חיזוק שרירי כף היד והאחיזה',
+    images: [handGripperOpen, handGripperClosed],
   },
   {
     id: 'abs-001',
