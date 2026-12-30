@@ -1,93 +1,103 @@
 /*
- * ספירת חזרות לפי התאוצה: חזרה היא תנועה לכיוון אחד ואחריה תנועה בחזרה.
- * תנועה לצדדים נספרת כפרפר (fly), ותנועה למעלה ולמטה כמשיכה (pull).
- * המהירות מחושבת מהתאוצה ודועכת לבד, כי בלי זה היא נסחפת.
+ * ספירת חזרות לפי דפוס התאוצה, בלי לחשב מהירות או מקום, כי הם נסחפים.
+ *
+ * כל תנועה מתחילה בדחיפה ונגמרת בבלימה. חזרה שלמה היא דחיפה הלוך, בלימה, משיכה חזור ובלימה.
+ * הבלימה בקצה והמשיכה חזור הן באותו כיוון, ולכן בכל חזרה התאוצה עוברת צד פעמיים בלבד:
+ * קדימה, אחורה, קדימה. תנועה לכיוון אחד בלי חזור לא נספרת, וגם לא עצירה בקצה.
  */
-const BIAS_SECONDS = 4; // סטייה קבועה של החיישן מתקזזת בקצב הזה
-const SPEED_SECONDS = 1.2;
-const MIN_SPEED = 0.12; // מטר לשנייה
-const RETURN_SHARE = 0.4; // תנועה חזרה חלשה מזה היא רק הדעיכה של המהירות
-const MIN_DISTANCE = 0.08; // מטר. רעידות קצרות יותר
-const MIN_REP_SECONDS = 0.7;
-const FORGET_SECONDS = 4; // אחרי מנוחה כזאת אפשר להתחיל בכיוון אחר
+const SMOOTH_SECONDS = 0.13; // רעד של היד
+const BIAS_SECONDS = 5; // סטייה קבועה של החיישן מתקזזת בקצב הזה
+const MIN_ACCELERATION = 0.4; // m/s²
+const USUAL_SHARE = 0.4; // תנועה חלשה מזה לעומת החזרות הקודמות היא קפיצה מיותרת
+const MIN_PUSH = 0.12; // מטר לשנייה. דחיפה קצרה יותר היא רעד
+const MIN_REP_SECONDS = 0.8;
+const FORGET_SECONDS = 6; // אחרי מנוחה כזאת מתחילים מחדש, אולי בכיוון אחר
+const TURN_SECONDS = 3; // קצב ההתאמה לכיוון המדויק של התנועה
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = (vector) => {
+  const length = Math.hypot(...vector) || 1;
+  return vector.map((value) => value / length);
+};
 
-export function createRepCounter() {
+/** איזה חלק מהתנועה שייך לתרגיל. כל השאר לא נספר */
+const AXES = {
+  horizontal: ([x, , z]) => [x, 0, z],
+  vertical: ([, y]) => [0, y, 0],
+};
+
+/** axis - 'horizontal' | 'vertical'. onRep נקראת בסוף כל חזרה */
+export function createRepCounter(axis, onRep) {
+  const project = AXES[axis];
+  const first = [0, 0, 0];
+  const smooth = [0, 0, 0];
   const bias = [0, 0, 0];
-  const speed = [0, 0, 0];
-  const counts = { fly: 0, pull: 0 };
   let time = 0;
-  let quietSince = 0;
-  let direction = null; // הכיוון של תחילת החזרה, נשמר גם לחזרות הבאות
-  let phase = 'rest'; // 'rest' | 'out' | 'back'
-  let startedAt = 0;
+  let movedAt = 0;
+  let direction = null; // הכיוון של הדחיפה הראשונה
+  let side = 0; // הצד האחרון שבו הייתה דחיפה אמיתית: 1, ‎-1, או 0 לפני שהתחילו
+  let push = 0; // כמה מהירות נצברה בדחיפה הנוכחית
+  let pushSide = 0;
   let peak = 0;
-  let distance = 0;
-  let outPeak = 0;
-  let energy = [0, 0]; // [לצדדים, למעלה ולמטה]
+  let countedAt = 0;
+  let usual = 0; // העוצמה הרגילה בחזרות האחרונות
 
-  const begin = (nextPhase) => {
-    phase = nextPhase;
-    peak = 0;
-    distance = 0;
+  const forget = () => {
+    direction = null;
+    side = 0;
+    push = 0;
+    pushSide = 0;
+    usual = 0;
   };
 
   return {
-    counts,
+    forget,
     /** acceleration - m/s² בכיוונים של המשתמש, ו-y הוא למעלה */
     add(acceleration, seconds) {
       time += seconds;
+      const input = project(acceleration);
+      const amount = 1 - Math.exp(-seconds / SMOOTH_SECONDS);
       for (let i = 0; i < 3; i += 1) {
-        bias[i] += (acceleration[i] - bias[i]) * Math.min(seconds / BIAS_SECONDS, 1);
-        speed[i] =
-          (speed[i] + (acceleration[i] - bias[i]) * seconds) * Math.exp(-seconds / SPEED_SECONDS);
+        first[i] += (input[i] - first[i]) * amount;
+        smooth[i] += (first[i] - smooth[i]) * amount;
+        bias[i] += (smooth[i] - bias[i]) * Math.min(seconds / BIAS_SECONDS, 1);
       }
-      const size = Math.hypot(...speed);
-      if (size > MIN_SPEED) quietSince = time;
-      else if (time - quietSince > FORGET_SECONDS) {
-        direction = null;
-        phase = 'rest';
+      const value = smooth.map((item, i) => item - bias[i]);
+      const threshold = Math.max(MIN_ACCELERATION, usual * USUAL_SHARE);
+      const size = Math.hypot(...value);
+
+      if (size > threshold) movedAt = time;
+      else if (time - movedAt > FORGET_SECONDS) forget();
+      if (!direction) {
+        if (size < threshold) return;
+        direction = unit(value);
+        countedAt = time;
       }
 
-      if (phase === 'rest') {
-        if (size < MIN_SPEED || (direction && dot(speed, direction) < MIN_SPEED)) return;
-        direction ??= speed.map((value) => value / size);
-        startedAt = time;
-        energy = [0, 0];
-        begin('out');
-      }
+      const along = dot(value, direction);
+      if (Math.abs(along) < threshold) return;
+      const nowSide = Math.sign(along);
+      const turn = (nowSide * seconds) / TURN_SECONDS;
+      direction = unit(direction.map((item, i) => item + (value[i] / size) * turn));
 
-      energy[0] += (speed[0] ** 2 + speed[2] ** 2) * seconds;
-      energy[1] += speed[1] ** 2 * seconds;
+      if (nowSide !== pushSide) {
+        pushSide = nowSide;
+        push = 0;
+        peak = 0;
+      }
+      push += Math.abs(along) * seconds;
+      peak = Math.max(peak, Math.abs(along));
+      if (nowSide === side || push < MIN_PUSH) return;
 
-      const along = dot(speed, direction) * (phase === 'out' ? 1 : -1);
-      if (along > peak) {
-        peak = along;
-        // בתחילת התנועה הכיוון עוד לא מדויק
-        if (phase === 'out' && size > 0) direction = speed.map((value) => value / size);
+      // עברנו צד
+      const completes = side === -1 && nowSide === 1;
+      if (completes && time - countedAt < MIN_REP_SECONDS) return;
+      side = nowSide;
+      usual = usual ? usual * 0.75 + peak * 0.25 : peak;
+      if (completes) {
+        countedAt = time;
+        onRep();
       }
-      if (along > 0) distance += along * seconds;
-
-      if (phase === 'out') {
-        if (-along < Math.max(MIN_SPEED, peak * RETURN_SHARE)) return;
-        outPeak = peak;
-        if (distance < MIN_DISTANCE) phase = 'rest';
-        else begin('back');
-        return;
-      }
-      // חזרה נגמרת כשהתנועה בחזרה נחלשת
-      if (peak < Math.max(MIN_SPEED, outPeak * RETURN_SHARE) || along > peak * 0.5) return;
-      if (distance >= MIN_DISTANCE && time - startedAt >= MIN_REP_SECONDS) {
-        counts[energy[1] > energy[0] ? 'pull' : 'fly'] += 1;
-      }
-      phase = 'rest';
-    },
-    reset() {
-      counts.fly = 0;
-      counts.pull = 0;
-      direction = null;
-      phase = 'rest';
     },
   };
 }
