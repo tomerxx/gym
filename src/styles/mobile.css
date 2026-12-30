@@ -34,8 +34,9 @@
   top: 0;
   z-index: 6;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   min-height: 56px;
   margin: 0 -14px 12px;
   padding: calc(6px + env(safe-area-inset-top)) 14px 6px;
@@ -104,7 +105,7 @@
   background-color: var(--surface);
 }
 
-.mobile-top__send {
+.mobile-top__broadcast {
   width: 44px;
   height: 44px;
 }

@@ -89,15 +89,20 @@ const focusDefault = (root) =>
  * view   - בכל שינוי של הערך הפוקוס עובר לאלמנט עם data-autofocus.
  * "חזרה" מתוך מסך ראשי עוברת קודם ללשונית שלו בתפריט, עם data-active-tab.
  * mobile - בטלפון אין פוקוס של שלט. במקומו כל מסך חוזר למקום שבו גללו בו.
+ * remoteCount - כמה פעמים הטלפון שינה את המסך. אחרי כל שינוי הפוקוס עובר למה שנבחר בו.
  * depth  - כמה צעדי "חזרה" יש עד המסך הראשי; מסונכרן עם היסטוריית הדפדפן.
  */
-export function useTvNavigation({ rootRef, view, depth, onBack, mobile }) {
+export function useTvNavigation({ rootRef, view, depth, onBack, mobile, remoteCount }) {
   const latest = useRef({ depth, onBack });
   latest.current = { depth, onBack };
 
   useEffect(() => {
     if (rootRef.current && !mobile) focusDefault(rootRef.current);
   }, [rootRef, view, mobile]);
+
+  useEffect(() => {
+    if (remoteCount > 0) focusElement(rootRef.current?.querySelector('[data-autofocus]'));
+  }, [rootRef, remoteCount]);
 
   const scrollPositions = useRef({});
   const shown = useRef({ view, depth });

@@ -1,0 +1,89 @@
+.broadcast-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  background-color: var(--surface);
+  color: var(--text-soft);
+}
+
+.broadcast-button--active {
+  background-color: var(--broadcast);
+  color: #fff;
+}
+
+.broadcast-bar {
+  --broadcast-dark: #9f1239;
+
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background-color: var(--broadcast);
+  color: #fff;
+}
+
+.broadcast-bar__text {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.broadcast-bar__stop {
+  min-height: 40px;
+  padding: 0 16px;
+  background-color: var(--broadcast-dark);
+  font-size: 16px;
+}
+
+.broadcast-bar__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #fff;
+  animation: broadcast-pulse 1.4s ease-in-out infinite;
+}
+
+.broadcast-bar__dot--connecting {
+  opacity: 0.5;
+  animation: none;
+}
+
+@keyframes broadcast-pulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .broadcast-bar__dot {
+    animation: none;
+  }
+}
+
+.broadcast-notice {
+  flex: 1 0 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--warning);
+  border-radius: 12px;
+  background-color: var(--surface);
+  font-size: 16px;
+}
+
+.broadcast-notice:empty {
+  display: none;
+}
+
+/* בעורך אין כותרת, והפס נשאר לבד בראש המסך */
+.broadcast-alone {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  margin: 0 -14px 12px;
+  padding: calc(6px + env(safe-area-inset-top)) 14px 6px;
+  background-color: var(--bg);
+}

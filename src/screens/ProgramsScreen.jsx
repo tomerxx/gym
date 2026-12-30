@@ -56,8 +56,10 @@ export default function ProgramsScreen({
 
   const handleCardClick = (program) => {
     if (managing) onSelect(program.id);
-    else if (mobile) setOpenId(openId === program.id ? null : program.id);
-    else onStart(program);
+    else if (mobile) {
+      onSelect(program.id);
+      setOpenId(openId === program.id ? null : program.id);
+    } else onStart(program);
   };
 
   const renderFavorite = (program) => (
