@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useCloudSync } from './cloud/useCloudSync.js';
 import Header from './components/Header.jsx';
 import MobileHeader from './components/MobileHeader.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
@@ -8,6 +9,7 @@ import { logWorkout } from './data/workoutLog.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
 import { useRadio } from './hooks/useRadio.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
+import AccountScreen from './screens/AccountScreen.jsx';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
 import MusicScreen from './screens/MusicScreen.jsx';
@@ -20,7 +22,7 @@ import WorkoutScreen from './screens/WorkoutScreen.jsx';
 import './styles/mobile.css';
 
 // המסכים של התפריט הראשי
-const TABS = ['programs', 'exercises', 'body', 'trainees', 'music'];
+const TABS = ['programs', 'exercises', 'body', 'trainees', 'music', 'account'];
 
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
@@ -40,6 +42,7 @@ function getDepth({
     body: 1,
     trainees: 1,
     music: 1,
+    account: 1,
   };
 
   if (screen === 'workout') return depths[workout.returnTo] + 1 + workout.index;
@@ -65,7 +68,7 @@ export default function App() {
   const [categoryId, setCategoryId] = useState('all');
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'editor' | 'users' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'account' | 'editor' | 'users' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
@@ -108,6 +111,29 @@ export default function App() {
   useEffect(() => {
     saveUsers({ users, listedIds, activeIds, weights });
   }, [users, listedIds, activeIds, weights]);
+
+  // נתונים שהגיעו מהחשבון. מתאמן שנמחק במכשיר אחר יוצא גם מהאימון שבאמצע
+  const applyCloudData = (data) => {
+    const keepUsers = (ids, fallback) => {
+      const rest = ids.filter((id) => data.users.some((user) => user.id === id));
+      return rest.length > 0 ? rest : fallback;
+    };
+    const active = activeIds.filter((id) => data.listedIds.includes(id));
+    setPrograms(data.programs);
+    setFavoriteIds(data.favoriteIds);
+    setHidden(data.hidden);
+    setUsers(data.users);
+    setWeights(data.weights);
+    setListedIds(data.listedIds);
+    setActiveIds(active.length > 0 ? active : data.listedIds);
+    setWorkout((prev) => prev && { ...prev, userIds: keepUsers(prev.userIds, [MAIN_USER_ID]) });
+    setSummary((prev) => prev && { ...prev, userIds: keepUsers(prev.userIds, [MAIN_USER_ID]) });
+  };
+
+  const cloud = useCloudSync({
+    data: { programs, favoriteIds, hidden, users, listedIds, weights },
+    onApply: applyCloudData,
+  });
 
   const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
   const activeUsers = getUsers(activeIds);
@@ -322,7 +348,8 @@ export default function App() {
   const saveProgram = (saved) => {
     const program = { ...saved, id: saved.id ?? `prog-${Date.now()}` };
     setPrograms((prev) =>
-      saved.id
+      // תוכנית שנמחקה במכשיר אחר בזמן העריכה נשמרת מחדש
+      prev.some((item) => item.id === program.id)
         ? prev.map((item) => (item.id === program.id ? program : item))
         : [program, ...prev]
     );
@@ -382,6 +409,7 @@ export default function App() {
           stationId={radio.stationId}
           musicStatus={radio.status}
           onToggleMusic={radio.toggle}
+          syncStatus={cloud.status}
           canGoBack={depth > 0}
           canResume={Boolean(workout) && screen !== 'workout'}
           onNavigate={navigate}
@@ -462,6 +490,8 @@ export default function App() {
       {screen === 'music' && (
         <MusicScreen stationId={radio.stationId} status={radio.status} onPlay={radio.play} />
       )}
+
+      {screen === 'account' && <AccountScreen cloud={cloud} />}
 
       {screen === 'users' && (
         <UsersScreen

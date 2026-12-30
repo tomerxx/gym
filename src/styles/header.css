@@ -50,6 +50,7 @@
 }
 
 /* ריבוע בגובה של כפתורי הקטגוריות */
+.header__account,
 .header__phone {
   display: grid;
   flex-shrink: 0;

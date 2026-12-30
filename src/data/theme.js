@@ -1,5 +1,6 @@
 import {
   Cable,
+  CircleUser,
   Clock,
   ClipboardList,
   Cog,
@@ -38,6 +39,7 @@ export const SECTIONS = {
   body: { Icon: PersonStanding, tint: ROSE },
   trainees: { Icon: Users, tint: VIOLET },
   music: { Icon: Music, tint: MINT },
+  account: { Icon: CircleUser, tint: SAND },
 };
 
 export const COACH_TINT = SAND;
