@@ -11,11 +11,12 @@ const TABS = [
   { id: 'body', name: 'מפת הגוף', title: 'מפת הגוף' },
   { id: 'trainees', name: 'מתאמנים', title: 'מתאמנים' },
   { id: 'music', name: 'מוזיקה', title: 'מוזיקה' },
+  { id: 'sensors', name: 'חיישנים', title: 'חיישנים' },
 ];
 
 const OTHER_TITLES = { account: 'חשבון', users: 'התחלת אימון', workout: 'אימון', summary: 'סיכום' };
 
-/** הכותרת והתפריט בטלפון: שורה דקה למעלה, וחמש הקטגוריות בתחתית המסך. */
+/** הכותרת והתפריט בטלפון: שורה דקה למעלה, והקטגוריות בתחתית המסך. */
 export default function MobileHeader({
   screen,
   stationId,
