@@ -18,12 +18,14 @@ import {
 const STORAGE_KEY = 'home_gym_cloud_v1';
 const WRITE_DELAY_MS = 800;
 
+const FAST_WRITE_DELAY_MS = 150; // בזמן שידור לטלוויזיה
+
 /*
- * שליחה מהטלפון לטלוויזיה: { id, at, session } בשדה live, והטלוויזיה מאשרת שקיבלה ב-liveAck.
- * שני השדות באותו מסמך של הנתונים. fromDocument מתעלם מהם.
+ * שידור מהטלפון לטלוויזיה: { id, at, broadcastId, view } בשדה remote, והטלוויזיה מאשרת שקיבלה
+ * ב-remoteAck. שני השדות באותו מסמך של הנתונים, ו-fromDocument מתעלם מהם.
  */
 const SEND_TIMEOUT_MS = 8000;
-const SESSION_MAX_AGE_MS = 5 * 60 * 1000; // טלוויזיה שנפתחת אחר כך לא תפעיל שליחה ישנה
+const REMOTE_MAX_AGE_MS = 5 * 60 * 1000; // טלוויזיה שנפתחת אחר כך לא תפעיל שידור ישן
 
 function readRecord() {
   try {
@@ -47,15 +49,16 @@ const loadFirebase = () => import('./firebase.js');
  * חשבון וסנכרון בין מכשירים.
  * data    - הנתונים הנוכחיים, במבנה של flatten
  * onApply - קבלת נתונים מהחשבון
- * onSession - קבלת מה שנשלח מהטלפון. בלי הפונקציה הזאת המכשיר לא מקבל שליחות
+ * onRemote - קבלת מה שמשודר מהטלפון. בלי הפונקציה הזאת המכשיר לא מקבל שידורים
+ * fast    - שינויים בנתונים עולים כמעט מיד
  * status  - 'signedOut' | 'loading' | 'syncing' | 'synced' | 'offline' | 'error'
  */
-export function useCloudSync({ data, onApply, onSession }) {
+export function useCloudSync({ data, onApply, onRemote, fast }) {
   const [enabled, setEnabled] = useState(() => Boolean(readRecord().signedIn));
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState(enabled ? 'loading' : 'signedOut');
   const latest = useRef({});
-  latest.current = { data, onApply, onSession };
+  latest.current = { data, onApply, onRemote, fast };
   // פעיל רק אחרי שהתקבלו הנתונים הראשונים מהחשבון
   const pushRef = useRef(null);
   // השליחה שמחכה לאישור: { id, resolve }
@@ -130,14 +133,14 @@ export function useCloudSync({ data, onApply, onSession }) {
         push();
       };
 
-      const receiveSession = ({ live, liveAck } = {}) => {
-        if (liveAck && liveAck.id === sentRef.current?.id) sentRef.current.resolve();
-        const { onSession: handle } = latest.current;
-        if (!handle || !live || live.id === readRecord().sessionId) return;
-        updateRecord({ sessionId: live.id });
-        if (Date.now() - live.at > SESSION_MAX_AGE_MS) return;
-        handle(live.session);
-        firebase.writeField(uid, 'liveAck', { id: live.id }).catch(() => {});
+      const receiveRemote = ({ remote, remoteAck } = {}) => {
+        if (remoteAck && remoteAck.id === sentRef.current?.id) sentRef.current.resolve();
+        const { onRemote: handle } = latest.current;
+        if (!handle || !remote || remote.id === readRecord().remoteId) return;
+        updateRecord({ remoteId: remote.id });
+        if (Date.now() - remote.at > REMOTE_MAX_AGE_MS) return;
+        handle(remote.broadcastId, JSON.parse(remote.view));
+        firebase.writeField(uid, 'remoteAck', { id: remote.id }).catch(() => {});
       };
 
       stop = firebase.watchData(
@@ -148,7 +151,7 @@ export function useCloudSync({ data, onApply, onSession }) {
           else {
             setStatus('synced');
             receive(remoteData);
-            receiveSession(remoteData);
+            receiveRemote(remoteData);
           }
         },
         () => setStatus('error')
@@ -157,7 +160,7 @@ export function useCloudSync({ data, onApply, onSession }) {
         clearTimeout(timer);
         if (!base) return;
         if (now) push();
-        else timer = setTimeout(push, WRITE_DELAY_MS);
+        else timer = setTimeout(push, latest.current.fast ? FAST_WRITE_DELAY_MS : WRITE_DELAY_MS);
       };
     });
 
@@ -181,7 +184,7 @@ export function useCloudSync({ data, onApply, onSession }) {
   };
 
   /** שולח לטלוויזיה, ומסתיים כשהיא מאשרת שקיבלה. נכשל כשאין תשובה */
-  const sendSession = async (session) => {
+  const sendRemote = async ({ broadcastId, view }) => {
     if (!uid || !['synced', 'syncing'].includes(status)) throw new Error('offline');
     const firebase = await loadFirebase();
     pushRef.current?.(true); // קודם תוכניות, מתאמנים ומשקלים שעוד לא עלו
@@ -189,13 +192,13 @@ export function useCloudSync({ data, onApply, onSession }) {
     await new Promise((resolve, reject) => {
       sentRef.current = { id, resolve };
       setTimeout(() => reject(new Error('timeout')), SEND_TIMEOUT_MS);
-      firebase.writeField(uid, 'live', { id, at: Date.now(), session }).catch(reject);
+      firebase.writeField(uid, 'remote', { id, at: Date.now(), broadcastId, view }).catch(reject);
     });
   };
 
   return {
     status,
-    sendSession,
+    sendRemote,
     email: user?.email ?? null,
     logIn: run('logIn'),
     register: run('register'),

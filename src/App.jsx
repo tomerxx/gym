@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useCloudSync } from './cloud/useCloudSync.js';
+import { BroadcastBar } from './components/Broadcast.jsx';
 import Header from './components/Header.jsx';
 import MobileHeader from './components/MobileHeader.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
 import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
 import { logWorkout } from './data/workoutLog.js';
+import { useBroadcast } from './hooks/useBroadcast.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
 import { useRadio } from './hooks/useRadio.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
@@ -132,34 +134,82 @@ export default function App() {
 
   const radio = useRadio({ pauseWhenHidden: !mobile });
 
-  // מה שנשלח מהטלפון. אימון נפתח באותו תרגיל שבו הטלפון נמצא
-  const applySession = ({ radio: remoteRadio, workout: remoteWorkout }) => {
-    if (remoteRadio) radio.applyRemote(remoteRadio);
-    if (!remoteWorkout?.exerciseIds.every(findExercise)) return;
-    const userIds = remoteWorkout.userIds.filter((id) => users.some((user) => user.id === id));
-    setWorkout({ ...remoteWorkout, userIds: userIds.length > 0 ? userIds : [MAIN_USER_ID] });
-    navigate('workout');
+  // מה שמשודר מהטלפון: הטלוויזיה עוברת למסך שלו, עם אותן בחירות
+  const [remoteCount, setRemoteCount] = useState(0);
+  const lastRemote = useRef({});
+
+  const applyRemote = (broadcastId, view) => {
+    const last = lastRemote.current.broadcastId === broadcastId ? lastRemote.current : {};
+    lastRemote.current = { broadcastId, ...view };
+    // רק כשהרדיו השתנה בטלפון, כדי שלחיצה אחרת לא תחזיר מוזיקה שנעצרה בטלוויזיה
+    if (view.radio && JSON.stringify(view.radio) !== JSON.stringify(last.radio)) {
+      radio.applyRemote(view.radio);
+    }
+    if (!view.screen) return;
+    const known = (item) => {
+      if (!item) return null;
+      const userIds = item.userIds?.filter((id) => users.some((user) => user.id === id));
+      return { ...item, ...(userIds && { userIds: userIds.length ? userIds : [MAIN_USER_ID] }) };
+    };
+    // אימון שהתחיל בטלוויזיה נשאר בה, כל עוד לא נפתח אימון בטלפון
+    if (view.workout || last.workout) setWorkout(known(view.workout));
+    setPendingWorkout(view.pendingWorkout);
+    setSummary(known(view.summary));
+    setFilter(view.filter);
+    setLastExerciseId(view.lastExerciseId);
+    setQuickIds(view.quickIds);
+    setBodyRegionIds(view.bodyRegionIds);
+    setSkipped(view.skipped);
+    setCategoryId(view.categoryId);
+    setSelectedProgramId(view.selectedProgramId);
+    setOpenedExerciseId(view.openedExerciseId);
+    setDraft(view.draft);
+    setEditorReturnTo(view.editorReturnTo);
+    setManagingPrograms(view.managingPrograms);
+    setManagingExercises(view.managingExercises);
+    const active = view.activeIds.filter((id) => listedIds.includes(id));
+    if (active.length > 0 || view.activeIds.length === 0) setActiveIds(active);
+    setScreen(view.screen);
+    setRemoteCount((count) => count + 1);
   };
+
+  const [broadcasting, setBroadcasting] = useState(false);
 
   const cloud = useCloudSync({
     data: { programs, favoriteIds, hidden, users, listedIds, weights },
     onApply: applyCloudData,
-    onSession: mobile ? undefined : applySession,
+    onRemote: mobile ? undefined : applyRemote,
+    fast: broadcasting,
   });
 
-  // אימון נשלח רק כשהוא פתוח על המסך, כדי ששליחת מוזיקה לא תחזיר אחורה אימון שהתקדם בטלוויזיה
-  const getSession = () => {
-    const session = { radio: null, workout: null };
-    if (radio.stationId) {
-      const playing = radio.status === 'playing' || radio.status === 'loading';
-      session.radio = { stationId: radio.stationId, playing };
-    }
-    if (screen === 'workout') {
-      const { suspended: _suspended, single = false, programId = null, ...rest } = workout;
-      session.workout = { ...rest, single, programId };
-    }
-    return session.radio || session.workout ? session : null;
-  };
+  // מסך החשבון לא משודר: הטלוויזיה נשארת במסך שהייתה בו
+  const view =
+    mobile &&
+    JSON.stringify({
+      screen: screen === 'account' ? null : screen,
+      radio: radio.stationId && {
+        stationId: radio.stationId,
+        playing: radio.status !== 'paused',
+      },
+      workout,
+      pendingWorkout,
+      summary,
+      filter,
+      lastExerciseId,
+      quickIds,
+      bodyRegionIds,
+      skipped,
+      categoryId,
+      selectedProgramId,
+      openedExerciseId,
+      draft,
+      editorReturnTo,
+      managingPrograms,
+      managingExercises,
+      activeIds,
+    });
+  const broadcast = useBroadcast({ view: view || null, onSend: cloud.sendRemote });
+  useEffect(() => setBroadcasting(broadcast.status !== 'off'), [broadcast.status]);
 
   const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
   const activeUsers = getUsers(activeIds);
@@ -412,7 +462,7 @@ export default function App() {
     managing: managingPrograms,
     managingExercises,
   });
-  useTvNavigation({ rootRef, view: screen, depth, onBack: goBack, mobile });
+  useTvNavigation({ rootRef, view: screen, depth, onBack: goBack, mobile, remoteCount });
 
   const ScreenHeader = mobile ? MobileHeader : Header;
   const appClass = [
@@ -434,13 +484,18 @@ export default function App() {
           musicStatus={radio.status}
           onToggleMusic={radio.toggle}
           syncStatus={cloud.status}
-          getSession={getSession}
-          onSendSession={cloud.sendSession}
+          broadcast={broadcast}
           canGoBack={depth > 0}
           canResume={Boolean(workout) && screen !== 'workout'}
           onNavigate={navigate}
           onBack={goBack}
         />
+      )}
+
+      {screen === 'editor' && broadcast.status !== 'off' && (
+        <div className="broadcast-alone">
+          <BroadcastBar broadcast={broadcast} />
+        </div>
       )}
 
       {screen === 'exercises' && (
