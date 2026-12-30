@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Crosshair, Move3d } from 'lucide-react';
+import { Crosshair, Move3d, RotateCcw } from 'lucide-react';
 import SectionTitle from '../components/SectionTitle.jsx';
 import { SECTIONS } from '../data/theme.js';
 import { answerPhone } from '../motion/connection.js';
@@ -10,6 +10,12 @@ const SILENCE_MS = 1500;
 const FULL_BAR = 12; // m/s²
 
 const AXES = ['ימינה / שמאלה', 'למעלה / למטה', 'קדימה / אחורה'];
+
+const EXERCISES = [
+  { id: 'fly', name: 'פרפר', hint: 'תנועה לצדדים' },
+  { id: 'pull', name: 'משיכה מלמעלה', hint: 'תנועה למעלה ולמטה' },
+];
+const NO_REPS = { fly: 0, pull: 0 };
 
 const ERRORS = {
   sensors: 'לא הצלחתי לקרוא את החיישנים בטלפון הזה.',
@@ -24,6 +30,7 @@ function SensorsView({ link }) {
   const barsRef = useRef(null);
   const [live, setLive] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [reps, setReps] = useState(NO_REPS);
 
   useEffect(() => {
     let active = true;
@@ -48,6 +55,10 @@ function SensorsView({ link }) {
       setLive(true);
       scene?.setPose(pose);
       showAcceleration(pose.a);
+      if (pose.reps) {
+        const { fly, pull } = pose.reps;
+        setReps((prev) => (prev.fly === fly && prev.pull === pull ? prev : { fly, pull }));
+      }
       clearTimeout(silence);
       silence = setTimeout(() => {
         setLive(false);
@@ -70,6 +81,21 @@ function SensorsView({ link }) {
         {failed && 'הטלוויזיה הזאת לא מצליחה להציג תלת ממד'}
         {!failed && (live ? 'מחובר לטלפון' : 'בטלפון: נכנסים ל"חיישנים" ולוחצים "התחלה"')}
       </div>
+      <div className="sensors__reps">
+        {EXERCISES.map(({ id, name, hint }) => (
+          <div key={id} className="sensors__exercise">
+            <span className="sensors__name">{name}</span>
+            {/* key חדש בכל חזרה מפעיל מחדש את ההבהוב */}
+            <span
+              key={reps[id]}
+              className={`sensors__count${reps[id] > 0 ? ' sensors__count--new' : ''}`}
+            >
+              {reps[id]}
+            </span>
+            <span className="sensors__name-hint">{hint}</span>
+          </div>
+        ))}
+      </div>
       <div className="sensors__meter">
         <div className="sensors__meter-title">תאוצה (מטר לשנייה²)</div>
         <div ref={barsRef}>
@@ -90,7 +116,7 @@ function SensorsView({ link }) {
 
 /** הטלפון: מפעיל את החיישנים ושולח אותם. */
 function SensorsRemote({ link, signedIn }) {
-  const { status, error, start, stop, center } = useMotionSender(link);
+  const { status, error, start, stop, center, resetReps } = useMotionSender(link);
   return (
     <main className="panel sensors-remote">
       <SectionTitle as="h1" {...SECTIONS.sensors}>
@@ -98,7 +124,7 @@ function SensorsRemote({ link, signedIn }) {
       </SectionTitle>
       <p className="sensors-remote__hint">
         {status === 'on'
-          ? 'מחובר. מטים, מסובבים ומזיזים את הטלפון, והאובייקט בטלוויזיה זז איתו.'
+          ? 'מחובר. מטים, מסובבים ומזיזים את הטלפון, והאובייקט בטלוויזיה זז איתו. חזרה נספרת כשהיד חוזרת להתחלה.'
           : 'מחזיקים את הטלפון מול הטלוויזיה ולוחצים "התחלה". הטלוויזיה תעבור למסך הזה לבד.'}
       </p>
       {!signedIn && <p className="sensors-remote__error">צריך להתחבר לחשבון, גם כאן וגם בטלוויזיה.</p>}
@@ -109,11 +135,15 @@ function SensorsRemote({ link, signedIn }) {
       )}
       {status === 'on' ? (
         <>
-          <button type="button" className="btn sensors-remote__main" onClick={center}>
+          <button type="button" className="btn sensors-remote__main" onClick={resetReps}>
+            <RotateCcw aria-hidden="true" />
+            איפוס הספירה
+          </button>
+          <button type="button" className="btn sensors-remote__secondary" onClick={center}>
             <Crosshair aria-hidden="true" />
             איפוס למרכז
           </button>
-          <button type="button" className="btn sensors-remote__stop" onClick={stop}>
+          <button type="button" className="btn sensors-remote__secondary" onClick={stop}>
             עצירה
           </button>
         </>

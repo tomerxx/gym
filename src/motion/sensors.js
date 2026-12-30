@@ -1,3 +1,5 @@
+import { createRepCounter } from './repCounter.js';
+
 /*
  * קריאת החיישנים של הטלפון, והמרה למה שרואה מי שמחזיק אותו מול הטלוויזיה:
  * x ימינה, y למעלה, z אל המשתמש.
@@ -82,7 +84,7 @@ export async function askPermission() {
 
 /**
  * מתחיל לקרוא. ready מסתיים בקריאה הראשונה, ונכשל כשאין חיישנים.
- * read() מחזיר { m, p, a }: סיבוב (שורה אחרי שורה), הזזה במטרים ותאוצה
+ * read() מחזיר { m, p, a, reps }: סיבוב (שורה אחרי שורה), הזזה במטרים, תאוצה וספירת החזרות
  */
 export function startSensors() {
   let matrix = null;
@@ -90,6 +92,7 @@ export function startSensors() {
   let lastMotion = 0;
   let acceleration = [0, 0, 0];
   const shift = createShift();
+  const counter = createRepCounter();
   let resolveReady;
   let rejectReady;
   const ready = new Promise((resolve, reject) => {
@@ -112,6 +115,7 @@ export function startSensors() {
     lastMotion = now;
     acceleration = toView(apply(matrix, linearAcceleration(event, matrix)), heading);
     shift.add(acceleration, seconds);
+    counter.add(acceleration, seconds);
   };
   window.addEventListener('deviceorientation', handleOrientation);
   window.addEventListener('devicemotion', handleMotion);
@@ -123,13 +127,19 @@ export function startSensors() {
       const columns = [0, 1, 2].map((i) => toView(matrix.map((row) => row[i]), heading));
       const m = [0, 1, 2].flatMap((row) => columns.map((column) => column[row]));
       const round = (value) => Math.round(value * 1e4) / 1e4;
-      return { m: m.map(round), p: shift.position.map(round), a: acceleration.map(round) };
+      return {
+        m: m.map(round),
+        p: shift.position.map(round),
+        a: acceleration.map(round),
+        reps: counter.counts,
+      };
     },
     /** הכיוון הנוכחי של הטלפון הופך לכיוון של הטלוויזיה */
     center() {
       if (matrix) heading = getHeading(matrix);
       shift.reset();
     },
+    resetReps: counter.reset,
     stop() {
       clearTimeout(timer);
       window.removeEventListener('deviceorientation', handleOrientation);
