@@ -18,6 +18,13 @@ import {
 const STORAGE_KEY = 'home_gym_cloud_v1';
 const WRITE_DELAY_MS = 800;
 
+/*
+ * שליחה מהטלפון לטלוויזיה: { id, at, session } בשדה live, והטלוויזיה מאשרת שקיבלה ב-liveAck.
+ * שני השדות באותו מסמך של הנתונים. fromDocument מתעלם מהם.
+ */
+const SEND_TIMEOUT_MS = 8000;
+const SESSION_MAX_AGE_MS = 5 * 60 * 1000; // טלוויזיה שנפתחת אחר כך לא תפעיל שליחה ישנה
+
 function readRecord() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
@@ -40,16 +47,19 @@ const loadFirebase = () => import('./firebase.js');
  * חשבון וסנכרון בין מכשירים.
  * data    - הנתונים הנוכחיים, במבנה של flatten
  * onApply - קבלת נתונים מהחשבון
+ * onSession - קבלת מה שנשלח מהטלפון. בלי הפונקציה הזאת המכשיר לא מקבל שליחות
  * status  - 'signedOut' | 'loading' | 'syncing' | 'synced' | 'offline' | 'error'
  */
-export function useCloudSync({ data, onApply }) {
+export function useCloudSync({ data, onApply, onSession }) {
   const [enabled, setEnabled] = useState(() => Boolean(readRecord().signedIn));
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState(enabled ? 'loading' : 'signedOut');
   const latest = useRef({});
-  latest.current = { data, onApply };
+  latest.current = { data, onApply, onSession };
   // פעיל רק אחרי שהתקבלו הנתונים הראשונים מהחשבון
   const pushRef = useRef(null);
+  // השליחה שמחכה לאישור: { id, resolve }
+  const sentRef = useRef(null);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -120,6 +130,16 @@ export function useCloudSync({ data, onApply }) {
         push();
       };
 
+      const receiveSession = ({ live, liveAck } = {}) => {
+        if (liveAck && liveAck.id === sentRef.current?.id) sentRef.current.resolve();
+        const { onSession: handle } = latest.current;
+        if (!handle || !live || live.id === readRecord().sessionId) return;
+        updateRecord({ sessionId: live.id });
+        if (Date.now() - live.at > SESSION_MAX_AGE_MS) return;
+        handle(live.session);
+        firebase.writeField(uid, 'liveAck', { id: live.id }).catch(() => {});
+      };
+
       stop = firebase.watchData(
         uid,
         ({ data: remoteData, fromCache, pending }) => {
@@ -128,13 +148,16 @@ export function useCloudSync({ data, onApply }) {
           else {
             setStatus('synced');
             receive(remoteData);
+            receiveSession(remoteData);
           }
         },
         () => setStatus('error')
       );
-      pushRef.current = () => {
+      pushRef.current = (now) => {
         clearTimeout(timer);
-        if (base) timer = setTimeout(push, WRITE_DELAY_MS);
+        if (!base) return;
+        if (now) push();
+        else timer = setTimeout(push, WRITE_DELAY_MS);
       };
     });
 
@@ -157,8 +180,22 @@ export function useCloudSync({ data, onApply }) {
     setEnabled(true);
   };
 
+  /** שולח לטלוויזיה, ומסתיים כשהיא מאשרת שקיבלה. נכשל כשאין תשובה */
+  const sendSession = async (session) => {
+    if (!uid || !['synced', 'syncing'].includes(status)) throw new Error('offline');
+    const firebase = await loadFirebase();
+    pushRef.current?.(true); // קודם תוכניות, מתאמנים ומשקלים שעוד לא עלו
+    const id = Math.random().toString(36).slice(2);
+    await new Promise((resolve, reject) => {
+      sentRef.current = { id, resolve };
+      setTimeout(() => reject(new Error('timeout')), SEND_TIMEOUT_MS);
+      firebase.writeField(uid, 'live', { id, at: Date.now(), session }).catch(reject);
+    });
+  };
+
   return {
     status,
+    sendSession,
     email: user?.email ?? null,
     logIn: run('logIn'),
     register: run('register'),

@@ -56,3 +56,7 @@ export const watchData = (uid, onChange, onError) =>
 
 /** מעדכן רק את השדות שנשלחו */
 export const writeData = (uid, data) => setDoc(userDoc(uid), data, { merge: true });
+
+/** מחליף שדה אחד בשלמותו */
+export const writeField = (uid, field, value) =>
+  setDoc(userDoc(uid), { [field]: value }, { mergeFields: [field] });

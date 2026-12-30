@@ -2,6 +2,7 @@ import React from 'react';
 import AccountButton from './AccountButton.jsx';
 import MusicToggle from './MusicToggle.jsx';
 import NowPlaying from './NowPlaying.jsx';
+import SendToTvButton from './SendToTvButton.jsx';
 import { SECTIONS } from '../data/theme.js';
 
 const TABS = [
@@ -21,6 +22,8 @@ export default function MobileHeader({
   musicStatus,
   onToggleMusic,
   syncStatus,
+  getSession,
+  onSendSession,
   canResume,
   canGoBack,
   onNavigate,
@@ -49,9 +52,10 @@ export default function MobileHeader({
           <button
             type="button"
             className="btn mobile-top__resume"
+            aria-label="המשך אימון"
             onClick={() => onNavigate('workout')}
           >
-            המשך אימון
+            המשך
           </button>
         )}
         <MusicToggle
@@ -59,6 +63,13 @@ export default function MobileHeader({
           onToggle={onToggleMusic}
           className="mobile-top__music-toggle"
         />
+        {syncStatus !== 'signedOut' && (
+          <SendToTvButton
+            getSession={getSession}
+            onSend={onSendSession}
+            className="mobile-top__send"
+          />
+        )}
         {isMain && (
           <AccountButton
             active={screen === 'account'}
@@ -67,7 +78,8 @@ export default function MobileHeader({
             onClick={() => onNavigate('account')}
           />
         )}
-        <span className="mobile-top__version">{__APP_VERSION__}</span>
+        {/* כשיש אימון להמשך, המקום שלו */}
+        {!canResume && <span className="mobile-top__version">{__APP_VERSION__}</span>}
       </header>
 
       {isMain && (
