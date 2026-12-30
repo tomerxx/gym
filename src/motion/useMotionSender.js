@@ -37,7 +37,7 @@ export function useMotionSender(link) {
       await askPermission();
       if (abort.signal.aborted) return;
       const sensors = startSensors();
-      current.center = sensors.center;
+      current.sensors = sensors;
       cleanups.push(sensors.stop);
       await sensors.ready;
       if (abort.signal.aborted) return;
@@ -64,5 +64,12 @@ export function useMotionSender(link) {
 
   useEffect(() => () => session.current?.end(), []);
 
-  return { status, error, start, stop: () => stop(), center: () => session.current?.center() };
+  return {
+    status,
+    error,
+    start,
+    stop: () => stop(),
+    center: () => session.current?.sensors.center(),
+    resetReps: () => session.current?.sensors.resetReps(),
+  };
 }
