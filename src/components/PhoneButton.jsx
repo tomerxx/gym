@@ -41,9 +41,10 @@ export default function PhoneButton() {
       type="button"
       className={`btn header__phone header__phone--${status}`}
       aria-label="טלפון"
+      data-header-only
       onClick={send}
     >
-      <Smartphone width="24" height="24" aria-hidden="true" />
+      <Smartphone width="13" height="13" aria-hidden="true" />
     </button>
   );
 }

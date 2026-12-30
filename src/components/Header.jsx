@@ -55,7 +55,6 @@ export default function Header({
           className="header__account"
           onClick={() => onNavigate('account')}
         />
-        <PhoneButton />
         {stationId && (
           <div className="header__music">
             <MusicToggle
@@ -80,7 +79,10 @@ export default function Header({
       </nav>
       <div className="header__hint">
         <span>חצים לניווט • אישור לבחירה • חזרה למסך קודם</span>
-        <span className="header__version">{__APP_VERSION__}</span>
+        <span className="header__version">
+          <PhoneButton />
+          {__APP_VERSION__}
+        </span>
       </div>
     </header>
   );
