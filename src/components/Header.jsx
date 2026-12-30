@@ -1,4 +1,5 @@
 import React from 'react';
+import AccountButton from './AccountButton.jsx';
 import Clock from './Clock.jsx';
 import MusicToggle from './MusicToggle.jsx';
 import NowPlaying from './NowPlaying.jsx';
@@ -20,6 +21,7 @@ export default function Header({
   stationId,
   musicStatus,
   onToggleMusic,
+  syncStatus,
   canResume,
   canGoBack,
   onNavigate,
@@ -47,6 +49,12 @@ export default function Header({
             </button>
           );
         })}
+        <AccountButton
+          active={screen === 'account'}
+          status={syncStatus}
+          className="header__account"
+          onClick={() => onNavigate('account')}
+        />
         <PhoneButton />
         {stationId && (
           <div className="header__music">

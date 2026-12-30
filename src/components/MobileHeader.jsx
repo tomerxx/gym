@@ -1,4 +1,5 @@
 import React from 'react';
+import AccountButton from './AccountButton.jsx';
 import MusicToggle from './MusicToggle.jsx';
 import NowPlaying from './NowPlaying.jsx';
 import { SECTIONS } from '../data/theme.js';
@@ -11,7 +12,7 @@ const TABS = [
   { id: 'music', name: 'מוזיקה', title: 'מוזיקה' },
 ];
 
-const OTHER_TITLES = { users: 'התחלת אימון', workout: 'אימון', summary: 'סיכום' };
+const OTHER_TITLES = { account: 'חשבון', users: 'התחלת אימון', workout: 'אימון', summary: 'סיכום' };
 
 /** הכותרת והתפריט בטלפון: שורה דקה למעלה, וחמש הקטגוריות בתחתית המסך. */
 export default function MobileHeader({
@@ -19,13 +20,16 @@ export default function MobileHeader({
   stationId,
   musicStatus,
   onToggleMusic,
+  syncStatus,
   canResume,
   canGoBack,
   onNavigate,
   onBack,
 }) {
   const tab = TABS.find(({ id }) => id === screen);
-  const { tint } = SECTIONS[tab?.id ?? 'programs'];
+  const { tint } = SECTIONS[screen] ?? SECTIONS.programs;
+  // באימון ובהתחלת אימון המקום בתחתית שמור לכפתורים של המסך, והמקום למעלה לכותרת
+  const isMain = Boolean(tab) || screen === 'account';
 
   return (
     <>
@@ -55,11 +59,18 @@ export default function MobileHeader({
           onToggle={onToggleMusic}
           className="mobile-top__music-toggle"
         />
+        {isMain && (
+          <AccountButton
+            active={screen === 'account'}
+            status={syncStatus}
+            className="mobile-top__account"
+            onClick={() => onNavigate('account')}
+          />
+        )}
         <span className="mobile-top__version">{__APP_VERSION__}</span>
       </header>
 
-      {/* באימון ובהתחלת אימון המקום בתחתית שמור לכפתורים של המסך */}
-      {tab && (
+      {isMain && (
         <nav className="mobile-nav" aria-label="תפריט ראשי">
           {TABS.map(({ id, name }) => {
             const { Icon, tint: tabTint } = SECTIONS[id];
