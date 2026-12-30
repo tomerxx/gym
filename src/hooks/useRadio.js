@@ -18,6 +18,7 @@ export function useRadio({ pauseWhenHidden }) {
   const hlsRef = useRef(null);
   const attempt = useRef(0); // מזהה ניסיון החיבור האחרון, כדי להתעלם מטעינה שהתחלפה באמצע
   const onBroken = useRef(() => {});
+  const blocked = useRef(false); // הדפדפן חסם ניגון שהתחיל בלי לחיצה
 
   const disconnect = useCallback(() => {
     clearTimeout(retry.current.timer);
@@ -36,13 +37,17 @@ export function useRadio({ pauseWhenHidden }) {
     const id = current.current;
     const { url } = findStation(id);
     disconnect();
+    blocked.current = false;
     const thisAttempt = attempt.current;
     setStatus('loading');
     const audio = audioRef.current;
     const start = () =>
       audio.play().catch((error) => {
         // תקלות רשת מטופלות באירוע error. כאן רק דפדפן שחוסם ניגון
-        if (error.name === 'NotAllowedError' && attempt.current === thisAttempt) setStatus('error');
+        if (error.name === 'NotAllowedError' && attempt.current === thisAttempt) {
+          blocked.current = true;
+          setStatus('error');
+        }
       });
 
     if (!isHls(url)) {
@@ -73,7 +78,26 @@ export function useRadio({ pauseWhenHidden }) {
     current.current = id;
     retry.current.count = 0;
     setStationId(id);
-    connect();
+    // הגיע מהטלפון כשהאפליקציה ברקע: יתחיל כשחוזרים אליה
+    if (pauseWhenHidden && document.hidden) setStatus('loading');
+    else connect();
+  };
+
+  const pause = () => {
+    current.current = null;
+    disconnect();
+    setStatus('paused');
+  };
+
+  /** מצב שהגיע ממכשיר אחר */
+  const applyRemote = ({ stationId: id, playing }) => {
+    if (!findStation(id)) return;
+    if (!playing) {
+      setStationId(id);
+      pause();
+    } else if (id !== stationId || !['playing', 'loading'].includes(status)) {
+      play(id);
+    }
   };
 
   // שידור חי לא נשמר בצד: השהיה מתנתקת, והמשך מתחבר מחדש לשידור
@@ -82,9 +106,7 @@ export function useRadio({ pauseWhenHidden }) {
     if (status === 'paused' || status === 'error') {
       play(stationId);
     } else {
-      current.current = null;
-      disconnect();
-      setStatus('paused');
+      pause();
     }
   };
 
@@ -122,6 +144,28 @@ export function useRadio({ pauseWhenHidden }) {
     };
   }, [connect, disconnect]);
 
+  // דפדפן מרשה לנגן רק אחרי לחיצה במכשיר עצמו. load בזמן לחיצה פותח את הנגן,
+  // וכך אפשר להפעיל אותו אחר כך מהטלפון. ניגון שכבר נחסם מתחיל בלחיצה הזאת
+  useEffect(() => {
+    let unlocked = false;
+    const unlock = () => {
+      if (blocked.current && current.current) {
+        blocked.current = false;
+        audioRef.current.load();
+        connect();
+      } else if (!unlocked && !audioRef.current.hasAttribute('src') && !hlsRef.current) {
+        unlocked = true;
+        audioRef.current.load();
+      }
+    };
+    window.addEventListener('keydown', unlock);
+    window.addEventListener('click', unlock);
+    return () => {
+      window.removeEventListener('keydown', unlock);
+      window.removeEventListener('click', unlock);
+    };
+  }, [connect]);
+
   // בטלוויזיה המוזיקה נעצרת כשיוצאים מהאפליקציה וחוזרת איתה. בטלפון היא ממשיכה גם במסך כבוי
   useEffect(() => {
     if (!pauseWhenHidden) return undefined;
@@ -134,5 +178,5 @@ export function useRadio({ pauseWhenHidden }) {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [pauseWhenHidden, connect, disconnect]);
 
-  return { stationId, status, play, toggle };
+  return { stationId, status, play, toggle, applyRemote };
 }

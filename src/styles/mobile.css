@@ -75,8 +75,9 @@
 }
 
 .mobile-top__resume {
+  flex-shrink: 0;
   height: 40px;
-  padding: 0 14px;
+  padding: 0 12px;
   background-color: var(--success);
   font-size: 16px;
 }
@@ -101,6 +102,11 @@
   height: 44px;
   padding: 0;
   background-color: var(--surface);
+}
+
+.mobile-top__send {
+  width: 44px;
+  height: 44px;
 }
 
 .mobile-top__version {

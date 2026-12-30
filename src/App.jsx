@@ -130,10 +130,36 @@ export default function App() {
     setSummary((prev) => prev && { ...prev, userIds: keepUsers(prev.userIds, [MAIN_USER_ID]) });
   };
 
+  const radio = useRadio({ pauseWhenHidden: !mobile });
+
+  // מה שנשלח מהטלפון. אימון נפתח באותו תרגיל שבו הטלפון נמצא
+  const applySession = ({ radio: remoteRadio, workout: remoteWorkout }) => {
+    if (remoteRadio) radio.applyRemote(remoteRadio);
+    if (!remoteWorkout?.exerciseIds.every(findExercise)) return;
+    const userIds = remoteWorkout.userIds.filter((id) => users.some((user) => user.id === id));
+    setWorkout({ ...remoteWorkout, userIds: userIds.length > 0 ? userIds : [MAIN_USER_ID] });
+    navigate('workout');
+  };
+
   const cloud = useCloudSync({
     data: { programs, favoriteIds, hidden, users, listedIds, weights },
     onApply: applyCloudData,
+    onSession: mobile ? undefined : applySession,
   });
+
+  // אימון נשלח רק כשהוא פתוח על המסך, כדי ששליחת מוזיקה לא תחזיר אחורה אימון שהתקדם בטלוויזיה
+  const getSession = () => {
+    const session = { radio: null, workout: null };
+    if (radio.stationId) {
+      const playing = radio.status === 'playing' || radio.status === 'loading';
+      session.radio = { stationId: radio.stationId, playing };
+    }
+    if (screen === 'workout') {
+      const { suspended: _suspended, single = false, programId = null, ...rest } = workout;
+      session.workout = { ...rest, single, programId };
+    }
+    return session.radio || session.workout ? session : null;
+  };
 
   const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
   const activeUsers = getUsers(activeIds);
@@ -388,8 +414,6 @@ export default function App() {
   });
   useTvNavigation({ rootRef, view: screen, depth, onBack: goBack, mobile });
 
-  const radio = useRadio({ pauseWhenHidden: !mobile });
-
   const ScreenHeader = mobile ? MobileHeader : Header;
   const appClass = [
     'app',
@@ -410,6 +434,8 @@ export default function App() {
           musicStatus={radio.status}
           onToggleMusic={radio.toggle}
           syncStatus={cloud.status}
+          getSession={getSession}
+          onSendSession={cloud.sendSession}
           canGoBack={depth > 0}
           canResume={Boolean(workout) && screen !== 'workout'}
           onNavigate={navigate}
