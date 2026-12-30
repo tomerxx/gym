@@ -78,7 +78,11 @@ function focusElement(el) {
 }
 
 const focusDefault = (root) =>
-  focusElement(root.querySelector('[data-autofocus]') || root.querySelector(FOCUSABLE));
+  focusElement(
+    root.querySelector('[data-autofocus]') ||
+      root.querySelector('[data-active-tab]') ||
+      root.querySelector(FOCUSABLE)
+  );
 
 /**
  * ניווט בשלט TV / מקלדת.

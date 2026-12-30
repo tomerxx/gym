@@ -9,13 +9,13 @@
   display: flex;
   flex: 1 0 100%;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .header__tab,
 .header__resume,
 .header__back {
-  padding: 11px 13px;
+  padding: 11px 10px;
   font-size: 19px;
 }
 
@@ -23,7 +23,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   overflow: hidden;
   background-color: var(--surface);
   color: var(--text-soft);
@@ -88,11 +88,14 @@
 .header__music {
   display: flex;
   align-items: center;
-  gap: 10px;
+  border-radius: 14px;
+  background-color: var(--surface);
 }
 
 .header__music .now-playing {
-  max-width: 138px;
+  max-width: 144px;
+  padding-inline: 8px 12px;
+  font-size: 17px;
 }
 
 .header__resume {
@@ -107,12 +110,14 @@
 
 .header__music-toggle {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  align-self: stretch;
-  min-height: 44px;
-  padding: 0 12px;
-  border-color: var(--music);
-  background-color: var(--surface);
+  width: 38px;
+  height: 38px;
+  margin-inline-start: 6px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--bg);
   color: var(--music);
 }
 
