@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import ExerciseImage from '../components/ExerciseImage.jsx';
 import { MuscleIcon, MuscleLabel } from '../components/Muscle.jsx';
+import { RepDisplay, RepRemote } from '../components/RepCounter.jsx';
 import { findExercise } from '../data/exercises.js';
 import { SECTIONS } from '../data/theme.js';
+import { getRepAxis } from '../motion/repExercises.js';
 import '../styles/workout.css';
 
 const WEIGHT_STEP = 5;
@@ -43,6 +45,10 @@ export default function WorkoutScreen({
   onAdjustWeight,
   onFinishExercise,
   onEndWorkout,
+  // ספירת חזרות: subscribe בטלוויזיה, ו-motion בטלפון שמחובר לחשבון
+  subscribe,
+  motion,
+  onStartReps,
 }) {
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const { exerciseIds, index, completedIds, programName } = workout;
@@ -70,6 +76,13 @@ export default function WorkoutScreen({
             </h1>
             <p className="workout__description">{exercise.description}</p>
           </div>
+
+          {getRepAxis(exercise.id) &&
+            (motion ? (
+              <RepRemote motion={motion} onStart={onStartReps} />
+            ) : (
+              subscribe && <RepDisplay subscribe={subscribe} exerciseId={exercise.id} />
+            ))}
 
           <div className={`weights${users.length > 1 ? ' weights--compact' : ''}`}>
             {users.map((user) => (

@@ -23,6 +23,8 @@ import TraineesScreen from './screens/TraineesScreen.jsx';
 import UsersScreen from './screens/UsersScreen.jsx';
 import WorkoutScreen from './screens/WorkoutScreen.jsx';
 import { OFFER_MAX_AGE_MS } from './motion/connection.js';
+import { useMotionReceiver } from './motion/useMotionReceiver.js';
+import { useMotionSender } from './motion/useMotionSender.js';
 import './styles/mobile.css';
 
 // המסכים של התפריט הראשי
@@ -211,7 +213,22 @@ export default function App() {
       managingExercises,
       activeIds,
     });
-  const broadcast = useBroadcast({ view: view || null, onSend: cloud.sendRemote });
+  const signedIn = cloud.status !== 'signedOut';
+  const motion = useMotionSender(
+    cloud.link,
+    screen === 'workout' ? workout.exerciseIds[workout.index] : null
+  );
+  const subscribeMotion = useMotionReceiver(cloud.link, !mobile);
+  const usesMotion = screen === 'workout' || screen === 'sensors';
+  useEffect(() => {
+    if (!usesMotion) motion.stop();
+  }, [usesMotion]);
+
+  const broadcast = useBroadcast({
+    view: view || null,
+    onSend: cloud.sendRemote,
+    busy: motion.status === 'on',
+  });
   useEffect(() => setBroadcasting(broadcast.status !== 'off'), [broadcast.status]);
 
   // טלפון שהפעיל את החיישנים פותח בטלוויזיה את המסך שלהם
@@ -221,7 +238,7 @@ export default function App() {
     return cloud.link.watch('motionOffer', (offer) => {
       if (!offer?.id || offer.id === lastOfferId.current) return;
       lastOfferId.current = offer.id;
-      if (Date.now() - offer.at < OFFER_MAX_AGE_MS) setScreen('sensors');
+      if (!offer.workout && Date.now() - offer.at < OFFER_MAX_AGE_MS) setScreen('sensors');
     });
   }, [mobile]);
 
@@ -589,8 +606,9 @@ export default function App() {
       {screen === 'sensors' && (
         <SensorsScreen
           mobile={mobile}
-          link={cloud.link}
-          signedIn={cloud.status !== 'signedOut'}
+          subscribe={subscribeMotion}
+          motion={motion}
+          signedIn={signedIn}
         />
       )}
 
@@ -614,6 +632,13 @@ export default function App() {
           onAdjustWeight={adjustWeight}
           onFinishExercise={finishExercise}
           onEndWorkout={endWorkout}
+          subscribe={mobile ? null : subscribeMotion}
+          motion={mobile && signedIn ? motion : null}
+          onStartReps={() => {
+            // הטלוויזיה צריכה להיות באותו אימון
+            if (broadcast.status === 'off') broadcast.toggle();
+            motion.start();
+          }}
         />
       )}
 

@@ -24,7 +24,7 @@ async function describe(peer, description) {
 }
 
 /** צד הטלפון. מחזיר { send, close }, או נכשל עם 'tv' כשאין תשובה ו-'network' כשאין חיבור */
-export async function callTv(link, { onClose, signal }) {
+export async function callTv(link, { onClose, signal, workout }) {
   const peer = new RTCPeerConnection(CONFIG);
   // עדכון שאבד לא נשלח שוב: עד שיגיע כבר יהיה חדש ממנו
   const channel = peer.createDataChannel('motion', { ordered: false, maxRetransmits: 0 });
@@ -54,7 +54,7 @@ export async function callTv(link, { onClose, signal }) {
     });
     const sdp = await describe(peer, await peer.createOffer());
     if (signal.aborted) throw new Error('aborted');
-    link.send('motionOffer', { id, at: Date.now(), sdp }).catch(() => {});
+    link.send('motionOffer', { id, at: Date.now(), sdp, workout }).catch(() => {});
     const answer = await orFail(answered, ANSWER_MS, 'tv');
     await peer.setRemoteDescription({ type: 'answer', sdp: answer });
     await orFail(opened, CONNECT_MS, 'network');

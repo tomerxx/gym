@@ -2,6 +2,7 @@ import {
   AmbientLight,
   CanvasTexture,
   CircleGeometry,
+  CylinderGeometry,
   DirectionalLight,
   ExtrudeGeometry,
   GridHelper,
@@ -109,11 +110,32 @@ function createPhone() {
   return phone;
 }
 
+// הידית לאורך הטלפון, כמו משקולת שמחזיקים באגרוף
+function createDumbbell() {
+  const dumbbell = new Group();
+  const steel = new MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.3, metalness: 0.4 });
+  const rubber = new MeshStandardMaterial({ color: '#0284c7', roughness: 0.5 });
+  const add = (radius, height, y, material) => {
+    const part = new Mesh(new CylinderGeometry(radius, radius, height, 36), material);
+    part.position.y = y;
+    dumbbell.add(part);
+  };
+  add(0.16, 3.7, 0, steel);
+  for (const end of [-1, 1]) {
+    add(0.95, 0.4, end * 1.05, rubber);
+    add(0.7, 0.34, end * 1.45, rubber);
+    add(0.26, 0.14, end * 1.7, steel);
+  }
+  return dumbbell;
+}
+
+const OBJECTS = { phone: createPhone, dumbbell: createDumbbell };
+
 /**
- * הטלפון בתלת ממד. setPose({ m, p }) מזיז אותו, ו-setPose(null) מחזיר אותו להסתובב לבד.
+ * האובייקט בתלת ממד: 'phone' או 'dumbbell'. setPose({ m, p }) מזיז אותו, ו-setPose(null) מחזיר אותו להסתובב לבד.
  * נכשל כשאין WebGL.
  */
-export function createMotionScene(container) {
+export function createMotionScene(container, object) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   container.append(renderer.domElement);
@@ -135,12 +157,20 @@ export function createMotionScene(container) {
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = FLOOR_Y + 0.01;
-  const phone = createPhone();
-  scene.add(new AmbientLight('#ffffff', 1.3), key, back, grid, shadow, phone);
+  const model = OBJECTS[object]();
+  scene.add(new AmbientLight('#ffffff', 1.3), key, back, grid, shadow, model);
+
+  if (object === 'dumbbell') {
+    // מוצגת בקטן: בלי רצפה, ומקרוב
+    grid.visible = false;
+    shadow.visible = false;
+    camera.position.set(0, 0.5, 6.4);
+    camera.lookAt(0, 0, 0);
+  }
 
   const target = { rotation: new Quaternion(), position: new Vector3() };
   const matrix = new Matrix4();
-  const idleAxis = new Vector3(0, 1, 0);
+  const idleAxis = object === 'phone' ? new Vector3(0, 1, 0) : new Vector3(0.5, 0.2, 0.85).normalize();
   let idle = true;
 
   const resize = () => {
@@ -160,11 +190,11 @@ export function createMotionScene(container) {
     last = now;
     if (idle) target.rotation.setFromAxisAngle(idleAxis, now / 1400);
     const amount = 1 - Math.exp(-(idle ? 4 : FOLLOW) * seconds);
-    phone.quaternion.slerp(target.rotation, amount);
-    phone.position.lerp(target.position, amount);
-    const height = Math.max(phone.position.y - FLOOR_Y, 0.5);
-    shadow.position.x = phone.position.x;
-    shadow.position.z = phone.position.z;
+    model.quaternion.slerp(target.rotation, amount);
+    model.position.lerp(target.position, amount);
+    const height = Math.max(model.position.y - FLOOR_Y, 0.5);
+    shadow.position.x = model.position.x;
+    shadow.position.z = model.position.z;
     shadow.scale.setScalar(0.55 + height * 0.12);
     renderer.render(scene, camera);
   });

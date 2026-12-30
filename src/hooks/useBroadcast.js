@@ -12,14 +12,15 @@ const NOTICES = {
 /**
  * שידור מהטלפון לטלוויזיה: כל עוד הוא דלוק, כל שינוי במסך של הטלפון נשלח אליה.
  * view   - מה שמוצג עכשיו בטלפון, כטקסט. null כשאין מה לשלוח
+ * busy   - הטלפון סופר חזרות. לא נוגעים בו, אבל הוא בשימוש
  * onSend - שולח לטלוויזיה, ונכשל כשהיא לא ענתה
  * status - 'off' | 'connecting' | 'on'
  */
-export function useBroadcast({ view, onSend }) {
+export function useBroadcast({ view, onSend, busy }) {
   const [status, setStatus] = useState('off');
   const [notice, setNotice] = useState(null);
   const latest = useRef({});
-  latest.current = { view, onSend };
+  latest.current = { view, onSend, busy };
   // השידור הנוכחי: { id, sent, sending }. null כשהוא כבוי
   const current = useRef(null);
   const noticeTimer = useRef();
@@ -70,6 +71,7 @@ export function useBroadcast({ view, onSend }) {
     if (!active) return undefined;
     let lastTouch = Date.now();
     const checkIdle = () => {
+      if (latest.current.busy) lastTouch = Date.now();
       if (Date.now() - lastTouch < IDLE_LIMIT_MS) return false;
       stop('idle');
       return true;

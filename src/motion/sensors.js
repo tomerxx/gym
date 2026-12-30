@@ -15,6 +15,8 @@ const POSITION_DECAY = 2;
 const NOISE = 0.2; // m/s²
 const MAX_SHIFT = 0.5; // מטר
 
+const ENERGY_SECONDS = 1.5;
+
 /** מטריצת הסיבוב מהטלפון לעולם (מזרח, צפון, למעלה), לפי התקן של DeviceOrientation */
 export function rotationMatrix({ alpha, beta, gamma }) {
   const [a, b, g] = [alpha, beta, gamma].map((angle) => (angle || 0) * RAD);
@@ -83,16 +85,28 @@ export async function askPermission() {
 }
 
 /**
- * מתחיל לקרוא. ready מסתיים בקריאה הראשונה, ונכשל כשאין חיישנים.
- * read() מחזיר { m, p, a, reps }: סיבוב (שורה אחרי שורה), הזזה במטרים, תאוצה וספירת החזרות
+ * מתחיל לקרוא. onRep(count) נקראת בכל שינוי בספירה של setExercise.
+ * ready מסתיים בקריאה הראשונה, ונכשל כשאין חיישנים.
+ * read() מחזיר { m, p, a, reps }: סיבוב (שורה אחרי שורה), הזזה במטרים, תאוצה, ספירה של שני
+ * סוגי התנועות (reps), והתרגיל של האימון עם הספירה שלו (set)
  */
-export function startSensors() {
+export function startSensors(onRep) {
   let matrix = null;
   let heading = null;
   let lastMotion = 0;
   let acceleration = [0, 0, 0];
   const shift = createShift();
-  const counter = createRepCounter();
+  // התאוצה האחרונה לצדדים ולמעלה. תנועה נספרת רק בסוג שבו היא חזקה יותר
+  const energy = { fly: 0, pull: 0 };
+  const reps = { fly: 0, pull: 0 };
+  const other = { fly: 'pull', pull: 'fly' };
+  const createFree = (axis, id) =>
+    createRepCounter(axis, () => {
+      if (energy[id] > energy[other[id]]) reps[id] += 1;
+    });
+  const free = [createFree('horizontal', 'fly'), createFree('vertical', 'pull')];
+  let set = null;
+  let setCounter = null;
   let resolveReady;
   let rejectReady;
   const ready = new Promise((resolve, reject) => {
@@ -115,7 +129,12 @@ export function startSensors() {
     lastMotion = now;
     acceleration = toView(apply(matrix, linearAcceleration(event, matrix)), heading);
     shift.add(acceleration, seconds);
-    counter.add(acceleration, seconds);
+    const [x, y, z] = acceleration;
+    const keep = Math.exp(-seconds / ENERGY_SECONDS);
+    energy.fly = energy.fly * keep + (x * x + z * z) * seconds;
+    energy.pull = energy.pull * keep + y * y * seconds;
+    free.forEach((counter) => counter.add(acceleration, seconds));
+    setCounter?.add(acceleration, seconds);
   };
   window.addEventListener('deviceorientation', handleOrientation);
   window.addEventListener('devicemotion', handleMotion);
@@ -131,7 +150,8 @@ export function startSensors() {
         m: m.map(round),
         p: shift.position.map(round),
         a: acceleration.map(round),
-        reps: counter.counts,
+        reps,
+        set,
       };
     },
     /** הכיוון הנוכחי של הטלפון הופך לכיוון של הטלוויזיה */
@@ -139,7 +159,25 @@ export function startSensors() {
       if (matrix) heading = getHeading(matrix);
       shift.reset();
     },
-    resetReps: counter.reset,
+    /** התרגיל שסופרים בו. axis הוא null כשאין מה לספור */
+    setExercise(id, axis) {
+      set = axis && { id, count: 0 };
+      setCounter =
+        axis &&
+        createRepCounter(axis, () => {
+          set.count += 1;
+          onRep(set.count);
+        });
+      onRep(0);
+    },
+    resetReps() {
+      reps.fly = 0;
+      reps.pull = 0;
+      free.forEach((counter) => counter.forget());
+      setCounter?.forget();
+      if (set) set.count = 0;
+      onRep(0);
+    },
     stop() {
       clearTimeout(timer);
       window.removeEventListener('deviceorientation', handleOrientation);
