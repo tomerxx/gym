@@ -4,6 +4,7 @@ import SectionTitle from '../components/SectionTitle.jsx';
 import { SECTIONS } from '../data/theme.js';
 import MotionStage from '../motion/MotionStage.jsx';
 import { MOTION_ERRORS } from '../motion/useMotionSender.js';
+import MotionRecorder from '../recording/MotionRecorder.jsx';
 import '../styles/sensors.css';
 
 const FULL_BAR = 12; // m/s²
@@ -129,5 +130,11 @@ function SensorsRemote({ motion, signedIn }) {
 
 /** "חיישנים": ניסוי של הזזת אובייקט בטלוויזיה עם הטלפון. */
 export default function SensorsScreen({ mobile, ...props }) {
-  return mobile ? <SensorsRemote {...props} /> : <SensorsView {...props} />;
+  if (!mobile) return <SensorsView {...props} />;
+  return (
+    <>
+      <SensorsRemote {...props} />
+      <MotionRecorder />
+    </>
+  );
 }
