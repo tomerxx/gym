@@ -7,6 +7,9 @@ import '../styles/account.css';
 
 const MIN_PASSWORD_LENGTH = 6; // הדרישה של Firebase
 
+// ממולא מראש בשדה האימייל, ואפשר לשנות אותו. נוח לבדיקות בזמן הפיתוח
+const DEFAULT_EMAIL = 'tomerzt1@gmail.com';
+
 const STATUS_TEXT = {
   loading: 'מתחבר…',
   syncing: 'מסנכרן…',
@@ -56,7 +59,7 @@ function SignedIn({ cloud }) {
 
 function SignInForm({ cloud }) {
   const [registering, setRegistering] = useState(false);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(DEFAULT_EMAIL);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
