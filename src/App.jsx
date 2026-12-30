@@ -17,14 +17,16 @@ import ExercisesScreen from './screens/ExercisesScreen.jsx';
 import MusicScreen from './screens/MusicScreen.jsx';
 import ProgramEditorScreen from './screens/ProgramEditorScreen.jsx';
 import ProgramsScreen from './screens/ProgramsScreen.jsx';
+import SensorsScreen from './screens/SensorsScreen.jsx';
 import SummaryScreen from './screens/SummaryScreen.jsx';
 import TraineesScreen from './screens/TraineesScreen.jsx';
 import UsersScreen from './screens/UsersScreen.jsx';
 import WorkoutScreen from './screens/WorkoutScreen.jsx';
+import { OFFER_MAX_AGE_MS } from './motion/connection.js';
 import './styles/mobile.css';
 
 // המסכים של התפריט הראשי
-const TABS = ['programs', 'exercises', 'body', 'trainees', 'music', 'account'];
+const TABS = ['programs', 'exercises', 'body', 'trainees', 'music', 'sensors', 'account'];
 
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
@@ -44,6 +46,7 @@ function getDepth({
     body: 1,
     trainees: 1,
     music: 1,
+    sensors: 1,
     account: 1,
   };
 
@@ -70,7 +73,7 @@ export default function App() {
   const [categoryId, setCategoryId] = useState('all');
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'account' | 'editor' | 'users' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'sensors' | 'account' | 'editor' | 'users' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
@@ -210,6 +213,17 @@ export default function App() {
     });
   const broadcast = useBroadcast({ view: view || null, onSend: cloud.sendRemote });
   useEffect(() => setBroadcasting(broadcast.status !== 'off'), [broadcast.status]);
+
+  // טלפון שהפעיל את החיישנים פותח בטלוויזיה את המסך שלהם
+  const lastOfferId = useRef(null);
+  useEffect(() => {
+    if (mobile) return undefined;
+    return cloud.link.watch('motionOffer', (offer) => {
+      if (!offer?.id || offer.id === lastOfferId.current) return;
+      lastOfferId.current = offer.id;
+      if (Date.now() - offer.at < OFFER_MAX_AGE_MS) setScreen('sensors');
+    });
+  }, [mobile]);
 
   const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
   const activeUsers = getUsers(activeIds);
@@ -570,6 +584,14 @@ export default function App() {
 
       {screen === 'music' && (
         <MusicScreen stationId={radio.stationId} status={radio.status} onPlay={radio.play} />
+      )}
+
+      {screen === 'sensors' && (
+        <SensorsScreen
+          mobile={mobile}
+          link={cloud.link}
+          signedIn={cloud.status !== 'signedOut'}
+        />
       )}
 
       {screen === 'account' && <AccountScreen cloud={cloud} />}

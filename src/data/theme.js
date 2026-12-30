@@ -15,6 +15,7 @@ import {
   Lasso,
   LayoutGrid,
   MicVocal,
+  Move3d,
   Music,
   PersonStanding,
   Radio,
@@ -39,6 +40,7 @@ export const SECTIONS = {
   body: { Icon: PersonStanding, tint: ROSE },
   trainees: { Icon: Users, tint: VIOLET },
   music: { Icon: Music, tint: MINT },
+  sensors: { Icon: Move3d, tint: SKY },
   account: { Icon: CircleUser, tint: SAND },
 };
 

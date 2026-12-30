@@ -8,10 +8,11 @@ import { SECTIONS } from '../data/theme.js';
 import '../styles/header.css';
 
 const TABS = [
-  { id: 'programs', name: 'התוכניות שלי' },
-  { id: 'exercises', name: 'תרגילים לפי שריר' },
+  { id: 'programs', name: 'תוכניות' },
+  { id: 'exercises', name: 'תרגילים' },
   { id: 'body', name: 'מפת הגוף' },
   { id: 'trainees', name: 'מתאמנים' },
+  { id: 'sensors', name: 'חיישנים', iconOnly: true },
 ];
 const MUSIC_TAB = { id: 'music', name: 'מוזיקה' };
 
@@ -27,7 +28,7 @@ export default function Header({
   onNavigate,
   onBack,
 }) {
-  const renderTab = ({ id, name }) => {
+  const renderTab = ({ id, name, iconOnly }) => {
     const { Icon, tint } = SECTIONS[id];
     const active = screen === id;
     return (
@@ -36,12 +37,13 @@ export default function Header({
         type="button"
         className={`btn header__tab${active ? ' header__tab--active' : ''}`}
         style={{ '--tint': tint }}
+        aria-label={iconOnly ? name : undefined}
         // לכאן מגיע הפוקוס בלחיצה על "חזרה" מתוך המסך
         data-active-tab={active || undefined}
         onClick={() => onNavigate(id)}
       >
         <Icon className="header__icon" aria-hidden="true" />
-        {name}
+        {!iconOnly && name}
         {id === 'programs' && ` (${programCount})`}
       </button>
     );
@@ -72,8 +74,8 @@ export default function Header({
           )}
         </div>
         {canResume && (
-          <button type="button" className="btn header__resume" onClick={() => onNavigate('workout')}>
-            המשך אימון
+          <button type="button" className="btn header__resume" aria-label="המשך אימון" onClick={() => onNavigate('workout')}>
+            המשך
           </button>
         )}
         {canGoBack && (

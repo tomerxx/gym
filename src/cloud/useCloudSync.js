@@ -63,6 +63,9 @@ export function useCloudSync({ data, onApply, onRemote, fast }) {
   const pushRef = useRef(null);
   // השליחה שמחכה לאישור: { id, resolve }
   const sentRef = useRef(null);
+  // המסמך האחרון מהחשבון, ומי שמחכה לשדות נוספים בו: { field, onChange }
+  const documentRef = useRef({});
+  const watchersRef = useRef(new Set());
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -85,6 +88,8 @@ export function useCloudSync({ data, onApply, onRemote, fast }) {
   }, [enabled]);
 
   const uid = user?.uid;
+  const uidRef = useRef(null);
+  uidRef.current = uid;
 
   useEffect(() => {
     if (!uid) return undefined;
@@ -152,6 +157,8 @@ export function useCloudSync({ data, onApply, onRemote, fast }) {
             setStatus('synced');
             receive(remoteData);
             receiveRemote(remoteData);
+            documentRef.current = remoteData ?? {};
+            watchersRef.current.forEach(({ field, onChange }) => onChange(documentRef.current[field]));
           }
         },
         () => setStatus('error')
@@ -169,6 +176,7 @@ export function useCloudSync({ data, onApply, onRemote, fast }) {
       clearTimeout(timer);
       stop();
       pushRef.current = null;
+      documentRef.current = {};
     };
   }, [uid]);
 
@@ -196,9 +204,21 @@ export function useCloudSync({ data, onApply, onRemote, fast }) {
     });
   };
 
+  /** שדות להיכרות בין המכשירים, מחוץ לנתונים. fromDocument מתעלם מהם */
+  const link = {
+    send: async (field, value) => (await loadFirebase()).writeField(uidRef.current, field, value),
+    watch: (field, onChange) => {
+      const watcher = { field, onChange };
+      watchersRef.current.add(watcher);
+      onChange(documentRef.current[field]);
+      return () => watchersRef.current.delete(watcher);
+    },
+  };
+
   return {
     status,
     sendRemote,
+    link,
     email: user?.email ?? null,
     logIn: run('logIn'),
     register: run('register'),
