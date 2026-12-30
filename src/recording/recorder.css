@@ -1,0 +1,195 @@
+.recorder {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.recorder__title,
+.recorder__subtitle,
+.recorder__hint,
+.recorder__message {
+  margin: 0;
+}
+
+.recorder__title {
+  font-size: 22px;
+}
+
+.recorder__subtitle {
+  font-size: 17px;
+}
+
+.recorder__hint,
+.recorder__message {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.recorder__hint {
+  color: var(--text-soft);
+}
+
+.recorder__message {
+  color: var(--warning);
+}
+
+.recorder__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 16px;
+}
+
+.recorder__field select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 12px;
+  border: 2px solid var(--border-strong);
+  border-radius: 12px;
+  background-color: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+}
+
+.recorder__positions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.recorder__position {
+  min-height: 48px;
+  background-color: var(--bg);
+  color: var(--text-soft);
+  font-size: 17px;
+}
+
+.recorder__position--active {
+  border-color: var(--accent);
+  background-color: var(--selected);
+  color: #fff;
+}
+
+.recorder__start,
+.recorder__stop,
+.recorder__share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60px;
+  font-size: 20px;
+}
+
+.recorder__start,
+.recorder__stop {
+  background-color: var(--broadcast);
+  color: #fff;
+}
+
+.recorder__share {
+  background-color: var(--primary);
+  color: #fff;
+}
+
+/* מסך מלא, כדי שלא ילחצו בטעות על התפריט כשהטלפון על היד */
+.recorder--active {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 4px solid var(--broadcast);
+  border-radius: 0;
+  text-align: center;
+}
+
+.recorder__exercise {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.recorder__time {
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.recorder__state {
+  color: var(--text-soft);
+  font-size: 18px;
+}
+
+/* קל ללחוץ עליו גם כשהטלפון על היד */
+.recorder__stop {
+  align-self: stretch;
+  min-height: 170px;
+  margin-top: 20px;
+  font-size: 26px;
+}
+
+.recorder__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recorder__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: var(--bg);
+}
+
+.recorder__name {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.recorder__name span {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.recorder__reps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.recorder__reps .btn {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  background-color: var(--border);
+  color: var(--text);
+  font-size: 22px;
+}
+
+.recorder__reps strong {
+  font-size: 22px;
+}
+
+.recorder__reps .recorder__delete {
+  margin-inline-start: auto;
+  color: var(--danger);
+  font-size: 16px;
+}
