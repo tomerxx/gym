@@ -103,6 +103,8 @@
 }
 
 .sensors-remote__stop {
+  background-color: var(--border);
+  color: var(--text);
   min-height: 56px;
   font-size: 18px;
 }
