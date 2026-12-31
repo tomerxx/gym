@@ -9,6 +9,7 @@ import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from '.
 import { logWorkout } from './data/workoutLog.js';
 import { useBroadcast } from './hooks/useBroadcast.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
+import { useBackgroundMusic } from './hooks/useBackgroundMusic.js';
 import { useRadio } from './hooks/useRadio.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import AccountScreen from './screens/AccountScreen.jsx';
@@ -140,6 +141,7 @@ export default function App() {
   // בזמן שידור המוזיקה מתנגנת רק בטלוויזיה
   const [musicOnTv, setMusicOnTv] = useState(false);
   const radio = useRadio({ pauseWhenHidden: !mobile, muted: musicOnTv });
+  useBackgroundMusic(radio, mobile && !musicOnTv);
 
   // מה שמשודר מהטלפון: הטלוויזיה עוברת למסך שלו, עם אותן בחירות
   const [remoteCount, setRemoteCount] = useState(0);
