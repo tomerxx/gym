@@ -99,6 +99,7 @@ export function createDanceScene(container, onLesson) {
   let greeting = 0;
   let strength = 0;
   let step = 'down';
+  let demo = false; // רוקד לבד, ולכן לא מתעייף
   let side = 1; // הצד במסך של היד עם הטלפון
   const target = ARM_DOWN.clone();
   const lead = ARM_DOWN.clone(); // ביחס לחדר
@@ -207,7 +208,7 @@ export function createDanceScene(container, onLesson) {
     boy.root.rotation.y = spin;
     local.copy(lead).applyAxisAngle(UP, -spin);
 
-    const tired = fatigue.update(seconds, energy);
+    const tired = fatigue.update(seconds, demo ? 0 : energy);
     resting = dancing && tired.stage !== 'fresh';
     if (wanted && dancing && !lesson && greeting > GREET_SECONDS) lesson = createLesson(onLesson);
     const guide =
@@ -278,6 +279,7 @@ export function createDanceScene(container, onLesson) {
       if (!pose?.dance) return;
       const { forearm: [x, y, z] } = pose.dance;
       step = pose.dance.step;
+      demo = Boolean(pose.dance.demo);
       side = pose.dance.side === 'left' ? -1 : 1;
       spinTarget = (-(pose.dance.spin ?? 0) * Math.PI) / 180; // במראה הסיבוב הפוך
       wanted = Boolean(pose.dance.lesson) && step === 'on';

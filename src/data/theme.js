@@ -12,6 +12,7 @@ import {
   Guitar,
   Headphones,
   Heart,
+  HeartPulse,
   Lasso,
   LayoutGrid,
   MicVocal,
@@ -37,6 +38,7 @@ const SAND = '#fcd980';
 export const SECTIONS = {
   programs: { Icon: ClipboardList, tint: SKY },
   exercises: { Icon: Dumbbell, tint: PEACH },
+  aerobic: { Icon: HeartPulse, tint: SAND },
   body: { Icon: PersonStanding, tint: ROSE },
   trainees: { Icon: Users, tint: VIOLET },
   music: { Icon: Music, tint: MINT },

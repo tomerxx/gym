@@ -14,7 +14,7 @@ const TABS = [
   { id: 'sensors', name: 'חיישנים', title: 'חיישנים' },
 ];
 
-const OTHER_TITLES = { account: 'חשבון', users: 'התחלת אימון', workout: 'אימון', summary: 'סיכום' };
+const OTHER_TITLES = { account: 'חשבון', aerobic: 'אירובי', users: 'התחלת אימון', workout: 'אימון', summary: 'סיכום' };
 
 /** הכותרת והתפריט בטלפון: שורה דקה למעלה, והקטגוריות בתחתית המסך. */
 export default function MobileHeader({

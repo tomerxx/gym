@@ -12,7 +12,10 @@ import { useIsMobile } from './hooks/useIsMobile.js';
 import { useBackgroundMusic } from './hooks/useBackgroundMusic.js';
 import { useRadio } from './hooks/useRadio.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
+import DanceInvite from './dance/DanceInvite.jsx';
+import { clearDanceRequest, useDanceRequest } from './dance/danceRequest.js';
 import AccountScreen from './screens/AccountScreen.jsx';
+import AerobicScreen from './screens/AerobicScreen.jsx';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
 import MusicScreen from './screens/MusicScreen.jsx';
@@ -29,7 +32,7 @@ import { useMotionSender } from './motion/useMotionSender.js';
 import './styles/mobile.css';
 
 // המסכים של התפריט הראשי
-const TABS = ['programs', 'exercises', 'body', 'trainees', 'music', 'sensors', 'account'];
+const TABS = ['programs', 'exercises', 'aerobic', 'body', 'trainees', 'music', 'sensors', 'account'];
 
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
@@ -46,6 +49,7 @@ function getDepth({
   const depths = {
     programs: Number(managing),
     exercises: 1 + Number(managingExercises),
+    aerobic: 1,
     body: 1,
     trainees: 1,
     music: 1,
@@ -76,7 +80,7 @@ export default function App() {
   const [categoryId, setCategoryId] = useState('all');
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'sensors' | 'account' | 'editor' | 'users' | 'workout' | 'summary'
+  // 'programs' | 'exercises' | 'aerobic' | 'body' | 'trainees' | 'music' | 'sensors' | 'account' | 'editor' | 'users' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
@@ -245,9 +249,19 @@ export default function App() {
     return cloud.link.watch('motionOffer', (offer) => {
       if (!offer?.id || offer.id === lastOfferId.current) return;
       lastOfferId.current = offer.id;
-      if (!offer.workout && Date.now() - offer.at < OFFER_MAX_AGE_MS) setScreen('sensors');
+      if (offer.workout || Date.now() - offer.at >= OFFER_MAX_AGE_MS) return;
+      setScreen((prev) => (prev === 'aerobic' ? prev : 'sensors'));
     });
   }, [mobile]);
+
+  // בטלוויזיה נכנסו ל"אירובי", ומחכים ללחיצה בטלפון
+  const [danceRequest, closeDanceRequest] = useDanceRequest(cloud.link, mobile && signedIn);
+  const acceptDance = (side) => {
+    closeDanceRequest();
+    clearDanceRequest(cloud.link); // נעלם גם בטלפונים האחרים
+    setScreen('sensors');
+    motion.start('dance', side);
+  };
 
   const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
   const activeUsers = getUsers(activeIds);
@@ -611,13 +625,27 @@ export default function App() {
         <MusicScreen stationId={radio.stationId} status={radio.status} onPlay={radio.play} />
       )}
 
-      {screen === 'sensors' && (
+      {screen === 'aerobic' && !mobile && (
+        <AerobicScreen
+          subscribe={subscribeMotion}
+          link={cloud.link}
+          syncStatus={cloud.status}
+          onLogIn={() => navigate('account')}
+          onOtherMode={() => setScreen('sensors')}
+        />
+      )}
+
+      {(screen === 'sensors' || (screen === 'aerobic' && mobile)) && (
         <SensorsScreen
           mobile={mobile}
           subscribe={subscribeMotion}
           motion={motion}
           signedIn={signedIn}
         />
+      )}
+
+      {danceRequest && motion.status === 'off' && (
+        <DanceInvite onStart={acceptDance} onClose={closeDanceRequest} />
       )}
 
       {screen === 'account' && <AccountScreen cloud={cloud} />}
