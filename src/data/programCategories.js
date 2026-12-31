@@ -1,6 +1,6 @@
 import { STARTER_PROGRAMS } from './starterPrograms.js';
 
-// עד כמה תרגילים תוכנית נחשבת זריזה (בערך 25 דקות)
+// עד כמה תרגילים תוכנית נחשבת קצרה (בערך 25 דקות)
 const QUICK_MAX_EXERCISES = 4;
 
 const isStarter = ({ id }) => STARTER_PROGRAMS.some((starter) => starter.id === id);
@@ -42,7 +42,7 @@ export const PROGRAM_CATEGORIES = [
   },
   {
     id: 'quick',
-    name: 'זריזות',
+    name: 'קצרות',
     empty: `כאן יופיעו תוכניות של עד ${QUICK_MAX_EXERCISES} תרגילים.`,
     filter: (programs) => programs.filter(isQuick),
   },
