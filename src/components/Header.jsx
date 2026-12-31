@@ -10,9 +10,9 @@ import '../styles/header.css';
 const TABS = [
   { id: 'programs', name: 'תוכניות' },
   { id: 'exercises', name: 'תרגילים' },
-  { id: 'aerobic', name: 'אירובי' },
   { id: 'body', name: 'מפת הגוף' },
   { id: 'trainees', name: 'מתאמנים' },
+  { id: 'aerobic', name: 'אירובי' },
   { id: 'sensors', name: 'חיישנים', iconOnly: true },
 ];
 const MUSIC_TAB = { id: 'music', name: 'מוזיקה' };
