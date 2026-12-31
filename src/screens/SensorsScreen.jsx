@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Crosshair, Move3d, RotateCcw, ScanSearch } from 'lucide-react';
 import ExerciseImage from '../components/ExerciseImage.jsx';
 import SectionTitle from '../components/SectionTitle.jsx';
+import DanceRemote, { DanceStart } from '../dance/DanceRemote.jsx';
+import DanceView from '../dance/DanceView.jsx';
 import { findExercise } from '../data/exercises.js';
 import { SECTIONS } from '../data/theme.js';
 import { GUESS_IDS } from '../motion/recognizer.js';
@@ -76,14 +78,16 @@ function SensorsView({ subscribe }) {
   const [live, setLive] = useState(false);
   const [reps, setReps] = useState(NO_REPS);
   const [guess, setGuess] = useState(null); // { id, count }, או null כשהזיהוי כבוי
+  const [danceStep, setDanceStep] = useState(null); // null כשהדמות לא רוקדת
 
   // עשרות עדכונים בשנייה, ולכן המד נכתב ישר למסך בלי לעבור דרך React
   useEffect(
     () =>
       subscribe((pose) => {
         setLive(Boolean(pose));
-        // בהפסקה קצרה בחיבור נשארים במסך הזיהוי
+        // בהפסקה קצרה בחיבור נשארים באותו מסך
         if (pose) {
+          setDanceStep(pose.dance?.step ?? null);
           const next = pose.guess ?? null;
           setGuess((prev) =>
             prev?.id === next?.id && prev?.count === next?.count && !prev === !next ? prev : next
@@ -102,6 +106,7 @@ function SensorsView({ subscribe }) {
     [subscribe]
   );
 
+  if (danceStep) return <DanceView subscribe={subscribe} step={danceStep} live={live} />;
   if (guess) return <GuessView guess={guess} live={live} />;
 
   return (
@@ -145,7 +150,9 @@ function SensorsView({ subscribe }) {
 
 /** הטלפון: מפעיל את החיישנים ושולח אותם. */
 function SensorsRemote({ motion, signedIn }) {
-  const { status, error, guessing, start, setGuessing, stop, center, resetReps } = motion;
+  const { status, error, mode, start, setMode, stop, center, resetReps } = motion;
+  const guessing = mode === 'guess';
+  if (status === 'on' && mode === 'dance') return <DanceRemote motion={motion} />;
   return (
     <main className="panel sensors-remote">
       <SectionTitle as="h1" {...SECTIONS.sensors}>
@@ -174,7 +181,7 @@ function SensorsRemote({ motion, signedIn }) {
           <button
             type="button"
             className="btn sensors-remote__secondary"
-            onClick={() => setGuessing(!guessing)}
+            onClick={() => setMode(guessing ? 'phone' : 'guess')}
           >
             {guessing ? <Move3d aria-hidden="true" /> : <ScanSearch aria-hidden="true" />}
             {guessing ? 'מעבר לטלפון בתלת ממד' : 'מעבר לזיהוי תרגיל'}
@@ -195,7 +202,7 @@ function SensorsRemote({ motion, signedIn }) {
             type="button"
             className="btn sensors-remote__main"
             disabled={!signedIn || status === 'connecting'}
-            onClick={() => start(false)}
+            onClick={() => start('phone')}
           >
             <Move3d aria-hidden="true" />
             {status === 'connecting' ? 'מתחבר…' : 'התחלה'}
@@ -204,11 +211,15 @@ function SensorsRemote({ motion, signedIn }) {
             type="button"
             className="btn sensors-remote__secondary"
             disabled={!signedIn || status === 'connecting'}
-            onClick={() => start(true)}
+            onClick={() => start('guess')}
           >
             <ScanSearch aria-hidden="true" />
             זיהוי תרגיל
           </button>
+          <DanceStart
+            disabled={!signedIn || status === 'connecting'}
+            onStart={(side) => start('dance', side)}
+          />
         </>
       )}
     </main>

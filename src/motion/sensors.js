@@ -1,3 +1,4 @@
+import { createArmTracker } from '../dance/armTracker.js';
 import { createRecognizer } from './recognizer.js';
 import { createRepCounter } from './repCounter.js';
 
@@ -98,7 +99,7 @@ export async function askPermission() {
  * ready מסתיים בקריאה הראשונה, ונכשל כשאין חיישנים.
  * read() מחזיר { m, p, a, reps }: סיבוב (שורה אחרי שורה), הזזה במטרים, תאוצה, ספירה של שני
  * סוגי התנועות (reps), התרגיל של האימון עם הספירה שלו (set),
- * והתרגיל שזוהה (guess), רק כשהזיהוי פועל
+ * התרגיל שזוהה (guess), רק כשהזיהוי פועל, ומצב האמה (dance), רק כשהדמות רוקדת
  */
 export function startSensors(onRep) {
   let matrix = null;
@@ -119,6 +120,7 @@ export function startSensors(onRep) {
   let setCounter = null;
   const recognizer = createRecognizer();
   let guessing = false;
+  let arm = null;
   let lastMatrix = null;
   let resolveReady;
   let rejectReady;
@@ -151,6 +153,7 @@ export function startSensors(onRep) {
     setCounter?.add(acceleration, seconds, turn);
     if (guessing) recognizer.add(acceleration, turn, seconds);
     lastMatrix = matrix;
+    arm?.add(matrix, Math.hypot(...acceleration), seconds);
   };
   window.addEventListener('deviceorientation', handleOrientation);
   window.addEventListener('devicemotion', handleMotion);
@@ -169,6 +172,7 @@ export function startSensors(onRep) {
         reps,
         set,
         guess: guessing ? recognizer.getGuess() : null,
+        dance: arm?.read() ?? null,
       };
     },
     /** הכיוון הנוכחי של הטלפון הופך לכיוון של הטלוויזיה */
@@ -191,6 +195,10 @@ export function startSensors(onRep) {
     setGuessing(next) {
       guessing = next;
       recognizer.reset();
+    },
+    /** הדמות הרוקדת. side - היד שעליה הטלפון, או null לכיבוי. onStep(step) נקראת בכל שלב בכיול */
+    setDance(side, onStep) {
+      arm = side && createArmTracker(side, onStep);
     },
     resetReps() {
       recognizer.reset();

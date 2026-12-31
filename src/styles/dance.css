@@ -1,0 +1,74 @@
+.dance {
+  position: relative;
+  height: calc(100vh / var(--tv-zoom, 1) - 170px);
+  min-height: 340px;
+}
+
+.dance__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.dance__stage canvas {
+  display: block;
+}
+
+.dance__text {
+  position: absolute;
+  /* בצד, כדי לא להסתיר את הדמות */
+  inset: 0 3% 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  width: 29%;
+  text-align: center;
+  text-shadow: 0 2px 10px #000;
+}
+
+.dance__title {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.dance__hint {
+  color: var(--text-soft);
+  font-size: 24px;
+}
+
+.dance-remote__title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 30px;
+}
+
+.dance-start {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dance-start__sides {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 16px;
+}
+
+.dance-start__side {
+  flex: 1;
+  min-height: 48px;
+  background-color: var(--bg);
+  color: var(--text-soft);
+  font-size: 17px;
+}
+
+.dance-start__side--active {
+  border-color: var(--accent);
+  background-color: var(--selected);
+  color: #fff;
+}
