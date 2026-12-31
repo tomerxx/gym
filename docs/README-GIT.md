@@ -73,8 +73,8 @@ pull request הוא בקשה להכניס את השינויים ל־main. עוש
 ## 6. עושים merge, והאתר מתעדכן
 
 1. באותו עמוד לוחצים על **Merge pull request** ואז על **Confirm merge**.
-2. נכנסים אל https://github.com/tomerxx/gym/actions ומחכים לסימן ירוק.
-3. פותחים את https://tomerxx.github.io/gym/ ומרעננים עם Ctrl+F5.
+2. מחכים דקה או שתיים, עד ש־Cloudflare מסיים לפרסם. ליד ה־commit ב־GitHub מופיע סימן ירוק.
+3. פותחים את https://gym.tomerxx.workers.dev/ ומרעננים עם Ctrl+F5.
 
 ## 7. מעדכנים את המחשב
 

@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # GitHub Pages לא זמין למאגר פרטי בחשבון חינמי. האתר מתפרסם ב-Cloudflare
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
