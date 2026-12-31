@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { findStation } from '../data/stations.js';
+import { findStation, neighborStation } from '../data/stations.js';
 
 const RETRY_MS = 3000;
 const MAX_RETRIES = 4;
@@ -110,6 +110,9 @@ export function useRadio({ pauseWhenHidden }) {
     }
   };
 
+  /** step: ‏1 לתחנה הבאה, ‎-1 לקודמת. מנגן גם אם המוזיקה הייתה מושהית */
+  const changeStation = (step) => stationId && play(neighborStation(stationId, step).id);
+
   useEffect(() => {
     const audio = new Audio();
     audioRef.current = audio;
@@ -178,5 +181,5 @@ export function useRadio({ pauseWhenHidden }) {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [pauseWhenHidden, connect, disconnect]);
 
-  return { stationId, status, play, toggle, applyRemote };
+  return { stationId, status, play, toggle, changeStation, applyRemote };
 }

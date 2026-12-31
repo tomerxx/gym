@@ -514,6 +514,7 @@ export default function App() {
           stationId={radio.stationId}
           musicStatus={radio.status}
           onToggleMusic={radio.toggle}
+          onChangeStation={radio.changeStation}
           syncStatus={cloud.status}
           broadcast={broadcast}
           canGoBack={depth > 0}

@@ -445,3 +445,9 @@ export const STATION_GROUPS = [
 const STATIONS = [...ISRAELI, ...WORLD];
 
 export const findStation = (id) => STATIONS.find((station) => station.id === id);
+
+/** התחנה הבאה (step 1) או הקודמת (step -1), לפי הסדר במסך. אחרי האחרונה חוזרים לראשונה */
+export function neighborStation(id, step) {
+  const index = STATIONS.findIndex((station) => station.id === id);
+  return STATIONS[(index + step + STATIONS.length) % STATIONS.length];
+}

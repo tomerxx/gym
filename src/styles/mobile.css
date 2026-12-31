@@ -49,17 +49,6 @@
   min-width: 0;
 }
 
-.mobile-top__heading .now-playing {
-  gap: 6px;
-  max-width: 100%;
-  font-size: 14px;
-}
-
-.mobile-top__heading .speaker {
-  width: 18px;
-  height: 18px;
-}
-
 .mobile-top__title {
   overflow: hidden;
   font-size: 21px;
@@ -83,16 +72,19 @@
   font-size: 16px;
 }
 
-.mobile-top__music-toggle {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
+/* שורה משלה, רק אחרי שבחרו תחנה */
+.mobile-top__music {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobile-top__music .music-controls__arrow,
+.mobile-top__music .music-controls__toggle {
   width: 44px;
   height: 44px;
-  padding: 0;
-  border-color: var(--music);
-  background-color: var(--surface);
-  color: var(--music);
 }
 
 .mobile-top__account {

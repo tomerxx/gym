@@ -1,7 +1,7 @@
 import React from 'react';
 import AccountButton from './AccountButton.jsx';
 import { BroadcastBar, BroadcastButton } from './Broadcast.jsx';
-import MusicToggle from './MusicToggle.jsx';
+import MusicControls from './MusicControls.jsx';
 import NowPlaying from './NowPlaying.jsx';
 import { SECTIONS } from '../data/theme.js';
 
@@ -22,6 +22,7 @@ export default function MobileHeader({
   stationId,
   musicStatus,
   onToggleMusic,
+  onChangeStation,
   syncStatus,
   broadcast,
   canResume,
@@ -46,7 +47,6 @@ export default function MobileHeader({
           <div className="mobile-top__title" style={{ color: tint }}>
             {tab?.title ?? OTHER_TITLES[screen]}
           </div>
-          <NowPlaying stationId={stationId} status={musicStatus} />
         </div>
         {canResume && (
           <button
@@ -58,11 +58,6 @@ export default function MobileHeader({
             המשך
           </button>
         )}
-        <MusicToggle
-          status={musicStatus}
-          onToggle={onToggleMusic}
-          className="mobile-top__music-toggle"
-        />
         {syncStatus !== 'signedOut' && (
           <BroadcastButton broadcast={broadcast} className="mobile-top__broadcast" />
         )}
@@ -76,6 +71,16 @@ export default function MobileHeader({
         )}
         {/* כשיש אימון להמשך, המקום שלו */}
         {!canResume && <span className="mobile-top__version">{__APP_VERSION__}</span>}
+        {stationId && (
+          <div className="mobile-top__music">
+            <MusicControls
+              status={musicStatus}
+              onToggle={onToggleMusic}
+              onChange={onChangeStation}
+            />
+            <NowPlaying stationId={stationId} status={musicStatus} />
+          </div>
+        )}
         <BroadcastBar broadcast={broadcast} />
       </header>
 
