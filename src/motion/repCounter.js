@@ -26,8 +26,61 @@ const AXES = {
   vertical: ([, y]) => [0, y, 0],
 };
 
-/** axis - 'horizontal' | 'vertical'. onRep נקראת בסוף כל חזרה */
+const TURN_SMOOTH_SECONDS = 0.1;
+const MIN_TURN_SPEED = 20; // מעלות לשנייה
+const MIN_TURN = 25; // מעלות. סיבוב קטן יותר הוא תזוזה מיותרת
+const FORGET_TURN_SECONDS = 4;
+
+/*
+ * ספירה לפי סיבוב האמה סביב הציר האנכי: סיבוב הלוך ואז סיבוב חזור הם חזרה אחת.
+ * בהקלטות אמיתיות של פרפר הסיבוב נקי בהרבה מהתאוצה, שמחליפה צד יותר מפעמיים בכל חזרה.
+ */
+function createTurnCounter(onRep) {
+  let speed = 0;
+  let time = 0;
+  let turnedAt = 0;
+  let side = 0; // הצד שאליו מסתובבים עכשיו, או 0 כשהיד עומדת
+  let angle = 0;
+  let outward = 0; // הצד של הסיבוב הלוך, או 0 כשמחכים לחזרה חדשה
+
+  const forget = () => {
+    side = 0;
+    angle = 0;
+    outward = 0;
+  };
+
+  return {
+    forget,
+    add(acceleration, seconds, turn) {
+      time += seconds;
+      speed += (turn - speed) * (1 - Math.exp(-seconds / TURN_SMOOTH_SECONDS));
+      if (Math.abs(speed) > MIN_TURN_SPEED) {
+        turnedAt = time;
+        if (Math.sign(speed) !== side) {
+          side = Math.sign(speed);
+          angle = 0;
+        }
+      } else if (time - turnedAt > FORGET_TURN_SECONDS) forget();
+      if (!side) return;
+      angle += Math.abs(speed) * seconds;
+      if (angle < MIN_TURN) return;
+      if (!outward) {
+        outward = side;
+      } else if (side === -outward && Math.abs(speed) < MIN_TURN_SPEED) {
+        // הסיבוב חזור נגמר
+        forget();
+        onRep();
+      }
+    },
+  };
+}
+
+/**
+ * axis - 'horizontal' | 'vertical' | 'turn'. onRep נקראת בסוף כל חזרה.
+ * add(acceleration, seconds, turn) - turn היא מהירות הסיבוב סביב הציר האנכי, במעלות לשנייה
+ */
 export function createRepCounter(axis, onRep) {
+  if (axis === 'turn') return createTurnCounter(onRep);
   const project = AXES[axis];
   const first = [0, 0, 0];
   const smooth = [0, 0, 0];

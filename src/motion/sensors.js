@@ -147,10 +147,9 @@ export function startSensors(onRep) {
     energy.fly = energy.fly * keep + (x * x + z * z) * seconds;
     energy.pull = energy.pull * keep + y * y * seconds;
     free.forEach((counter) => counter.add(acceleration, seconds));
-    setCounter?.add(acceleration, seconds);
-    if (guessing) {
-      recognizer.add(acceleration, getTurn(lastMatrix ?? matrix, matrix, seconds), seconds);
-    }
+    const turn = getTurn(lastMatrix ?? matrix, matrix, seconds);
+    setCounter?.add(acceleration, seconds, turn);
+    if (guessing) recognizer.add(acceleration, turn, seconds);
     lastMatrix = matrix;
   };
   window.addEventListener('deviceorientation', handleOrientation);

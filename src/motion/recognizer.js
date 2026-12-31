@@ -43,7 +43,7 @@ export function createRecognizer() {
     recent.push({ axis, at: time });
     if (axis === getRepAxis(guess.id)) guess = { ...guess, count: guess.count + 1 };
   };
-  const counters = ['horizontal', 'vertical'].map((axis) =>
+  const counters = ['horizontal', 'vertical', 'turn'].map((axis) =>
     createRepCounter(axis, () => addRep(axis))
   );
 
@@ -71,7 +71,7 @@ export function createRecognizer() {
       energy.sideways += (x * x + z * z - energy.sideways) * fade;
       energy.vertical += (y * y - energy.vertical) * fade;
       energy.turn += (turnSmooth * turnSmooth - energy.turn) * fade;
-      counters.forEach((counter) => counter.add(acceleration, seconds));
+      counters.forEach((counter) => counter.add(acceleration, seconds, turn));
 
       const features = {
         sideways: Math.sqrt(energy.sideways),
