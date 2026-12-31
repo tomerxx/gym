@@ -12,7 +12,6 @@ import {
   Guitar,
   Headphones,
   Heart,
-  HeartPulse,
   Lasso,
   LayoutGrid,
   MicVocal,
@@ -25,6 +24,7 @@ import {
   Weight,
   Zap,
 } from 'lucide-react';
+import DancerIcon from '../components/DancerIcon.jsx';
 
 // גוונים רכים שנקראים היטב על הרקע הכהה. אין להם משמעות של מצב: ירוק מלא, אדום וצהוב שמורים לפעולות
 const SKY = '#7dd3fc';
@@ -38,7 +38,7 @@ const SAND = '#fcd980';
 export const SECTIONS = {
   programs: { Icon: ClipboardList, tint: SKY },
   exercises: { Icon: Dumbbell, tint: PEACH },
-  aerobic: { Icon: HeartPulse, tint: SAND },
+  aerobic: { Icon: DancerIcon, tint: SAND },
   body: { Icon: PersonStanding, tint: ROSE },
   trainees: { Icon: Users, tint: VIOLET },
   music: { Icon: Music, tint: MINT },
