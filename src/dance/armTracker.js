@@ -6,6 +6,7 @@
  * 2. היד מצביעה לטלוויזיה: מכאן יודעים איפה הטלוויזיה.
  */
 import { toView } from '../motion/sensors.js';
+import { createSpinTracker } from './spinTracker.js';
 
 const STILL_ANGLE = Math.cos((9 * Math.PI) / 180);
 const STILL_ACCELERATION = 1.3; // m/s²
@@ -26,6 +27,7 @@ export function createArmTracker(side, onStep) {
   let axis = null; // הכיוון של האמה, מהמרפק ליד, בצירים של הטלפון
   let heading = null;
   let forearm = [0, -1, 0];
+  const spin = createSpinTracker();
 
   const next = (value) => {
     step = value;
@@ -69,8 +71,17 @@ export function createArmTracker(side, onStep) {
         return;
       }
       forearm = toView(direction, heading);
+      spin.add(matrix, seconds);
     },
-    /** forearm: x ימינה, y למעלה, z אל המשתמש, כשהוא עומד מול הטלוויזיה */
-    read: () => ({ step, side, forearm: forearm.map((value) => Math.round(value * 1e3) / 1e3) }),
+    /**
+     * forearm: x ימינה, y למעלה, z אל המשתמש, כשהוא עומד מול הטלוויזיה.
+     * spin: כמה הגוף הסתובב, במעלות
+     */
+    read: () => ({
+      step,
+      side,
+      forearm: forearm.map((value) => Math.round(value * 1e3) / 1e3),
+      spin: Math.round(spin.read()),
+    }),
   };
 }
