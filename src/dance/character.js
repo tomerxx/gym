@@ -128,7 +128,7 @@ function createHead(materials) {
   skull.scale.set(1, 0.98, 0.94);
   const hair = mesh(new SphereGeometry(0.69, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), materials.hair, 0, 0.63, -0.04);
   hair.rotation.x = -0.25;
-  const band = mesh(new TorusGeometry(0.61, 0.075, 12, 44), materials.band, 0, 0.86, 0);
+  const band = mesh(new TorusGeometry(0.625, 0.09, 12, 44), materials.band, 0, 0.86, -0.03);
   band.rotation.x = Math.PI / 2 - 0.12;
   head.add(skull, hair, band);
   for (const [x, y, z, turn] of [[0, 1.36, 0.06, 0], [-0.16, 1.3, 0.02, 0.5], [0.16, 1.3, 0.02, -0.5]]) {

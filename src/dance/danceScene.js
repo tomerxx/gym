@@ -22,6 +22,8 @@ const TILES = 10;
 const FOLLOW = 20; // כמה היד צמודה לטלפון
 const OTHER_FOLLOW = 7; // היד השנייה מתעכבת קצת, כדי שלא תיראה כמו מראה מושלמת
 const GRAVITY = 13;
+const SPIN_FOLLOW = 12;
+const UP = new Vector3(0, 1, 0);
 const TILE_COLORS = ['#7c3aed', '#db2777', '#0284c7', '#0d9488'].map((color) => new Color(color));
 
 const ARM_DOWN = new Vector3(0.12, -1, 0.1).normalize();
@@ -59,7 +61,7 @@ function createFloor() {
 
 /**
  * הדמות הרוקדת. setPose(pose) מקבל את מה שהטלפון שולח, ו-null כשאין חיבור.
- * היד עם הטלפון זזה לפי החיישנים. כל השאר מומצא, לפי הקצב והעוצמה.
+ * היד עם הטלפון זזה לפי החיישנים, וגם הסיבוב של הגוף. כל השאר מומצא, לפי הקצב והעוצמה.
  */
 export function createDanceScene(container) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -88,7 +90,10 @@ export function createDanceScene(container) {
   let step = 'down';
   let side = 1; // הצד במסך של היד עם הטלפון
   const target = ARM_DOWN.clone();
-  const lead = ARM_DOWN.clone();
+  const lead = ARM_DOWN.clone(); // ביחס לחדר
+  const local = ARM_DOWN.clone(); // אותה יד, ביחס לגוף
+  let spinTarget = 0;
+  let spin = 0;
   const other = ARM_DOWN.clone();
   const wish = new Vector3();
   const look = new Vector3();
@@ -115,8 +120,11 @@ export function createDanceScene(container) {
     const groovy = Math.min(energy * 2.5, 1);
 
     follow(lead, target, FOLLOW, seconds);
+    spin += (spinTarget - spin) * (1 - Math.exp(-SPIN_FOLLOW * seconds));
+    character.root.rotation.y = spin;
+    local.copy(lead).applyAxisAngle(UP, -spin);
     // היד השנייה: תמונת מראה, ועם העוצמה גם תנועה משלה
-    wish.set(-lead.x, lead.y, lead.z);
+    wish.set(-local.x, local.y, local.z);
     if (dancing) {
       wish.y += Math.sin(beat.phase * Math.PI + 1) * 0.55 * groovy;
       wish.x += Math.cos(beat.phase * Math.PI) * 0.35 * groovy;
@@ -124,7 +132,7 @@ export function createDanceScene(container) {
       wish.set(-side * ARM_DOWN.x, ARM_DOWN.y, ARM_DOWN.z);
     }
     follow(other, wish.normalize(), OTHER_FOLLOW, seconds);
-    character.setArm(side, lead);
+    character.setArm(side, local);
     character.setArm(-side, other);
 
     if (dancing && beat.jump && height === 0) speed = 3.4;
@@ -133,7 +141,7 @@ export function createDanceScene(container) {
     if (height === 0) speed = 0;
 
     const { body, head } = character;
-    turn += ((dancing ? lead.x * 0.3 : 0) - turn) * (1 - Math.exp(-5 * seconds));
+    turn += ((dancing ? local.x * 0.3 : 0) - turn) * (1 - Math.exp(-5 * seconds));
     const breath = Math.sin(time * 1.8) * 0.012;
     body.position.set(
       swing * 0.2 * groovy,
@@ -160,7 +168,7 @@ export function createDanceScene(container) {
       character.setFoot(footSide, foot);
     }
 
-    look.set(lead.x * 0.8, dancing ? lead.y * 0.6 : 0, 0);
+    look.set(local.x * 0.8, dancing ? local.y * 0.6 : 0, 0);
     character.setFace(time, dancing ? Math.max(energy, 0) : 0.2, look);
     shadow.position.x = body.position.x;
     shadow.scale.setScalar(1 - Math.min(height * 0.4, 0.5));
@@ -193,6 +201,7 @@ export function createDanceScene(container) {
       const { forearm: [x, y, z] } = pose.dance;
       step = pose.dance.step;
       side = pose.dance.side === 'left' ? -1 : 1;
+      spinTarget = (-(pose.dance.spin ?? 0) * Math.PI) / 180; // במראה הסיבוב הפוך
       // בזמן הכיול הדמות מדגימה את התנוחה
       if (step === 'down') target.set(side * ARM_DOWN.x, ARM_DOWN.y, ARM_DOWN.z);
       else if (step === 'point') target.copy(ARM_POINT);
