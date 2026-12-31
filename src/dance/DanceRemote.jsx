@@ -8,7 +8,7 @@ const SIDES = [
   { id: 'left', name: 'יד שמאל' },
 ];
 
-const loadSide = () => (localStorage.getItem(SIDE_KEY) === 'left' ? 'left' : 'right');
+export const loadSide = () => (localStorage.getItem(SIDE_KEY) === 'left' ? 'left' : 'right');
 
 const STEP_HINTS = {
   down: 'מורידים את היד לצד הגוף ולא זזים, עד הצפצוף.',
@@ -19,13 +19,33 @@ const STEP_HINTS = {
 const LESSON_HINT =
   'מחקים את המדריכה, כמו מול מראה. מקבלים כוכבים לפי היד עם הטלפון ולפי הסיבובים.';
 
+/** על איזו יד הטלפון. הבחירה נשמרת במכשיר. */
+export function SideChoice({ side, onChange }) {
+  const choose = (id) => {
+    onChange(id);
+    localStorage.setItem(SIDE_KEY, id);
+  };
+  return (
+    <div className="dance-start__sides" role="group" aria-label="על איזו אמה הטלפון">
+      <span>הטלפון על:</span>
+      {SIDES.map(({ id, name }) => (
+        <button
+          key={id}
+          type="button"
+          className={`btn dance-start__side${id === side ? ' dance-start__side--active' : ''}`}
+          aria-pressed={id === side}
+          onClick={() => choose(id)}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** הבחירה של היד וההפעלה. */
 export function DanceStart({ disabled, onStart }) {
   const [side, setSide] = useState(loadSide);
-  const choose = (id) => {
-    setSide(id);
-    localStorage.setItem(SIDE_KEY, id);
-  };
   return (
     <div className="dance-start">
       <button
@@ -37,20 +57,7 @@ export function DanceStart({ disabled, onStart }) {
         <PersonStanding aria-hidden="true" />
         דמות רוקדת
       </button>
-      <div className="dance-start__sides" role="group" aria-label="על איזו אמה הטלפון">
-        <span>הטלפון על:</span>
-        {SIDES.map(({ id, name }) => (
-          <button
-            key={id}
-            type="button"
-            className={`btn dance-start__side${id === side ? ' dance-start__side--active' : ''}`}
-            aria-pressed={id === side}
-            onClick={() => choose(id)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <SideChoice side={side} onChange={setSide} />
     </div>
   );
 }

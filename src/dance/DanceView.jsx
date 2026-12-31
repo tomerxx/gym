@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Star } from 'lucide-react';
+import { demoPose } from './demoDance.js';
 import '../styles/dance.css';
 
 const STEPS = {
@@ -40,9 +41,13 @@ function LessonInfo({ move }) {
   );
 }
 
-/** הטלוויזיה: הדמות שרוקדת עם מי שמחזיק את הטלפון. step - 'down' | 'point' | 'on' */
-export default function DanceView({ subscribe, step, live }) {
+/**
+ * הטלוויזיה: הדמות שרוקדת עם מי שמחזיק את הטלפון. step - 'down' | 'point' | 'on'
+ * waiting - מה שכתוב כשהטלפון עוד לא מחובר. בינתיים הדמות רוקדת לבד
+ */
+export default function DanceView({ subscribe, step, live, waiting }) {
   const ref = useRef(null);
+  const sceneRef = useRef(null);
   const [failed, setFailed] = useState(false);
   const [cheer, setCheer] = useState(false);
   const [move, setMove] = useState(null); // התנועה בשיעור
@@ -53,7 +58,7 @@ export default function DanceView({ subscribe, step, live }) {
     let scene = null;
     import('./danceScene.js')
       .then(({ createDanceScene }) => {
-        if (active) scene = createDanceScene(ref.current, setMove);
+        if (active) scene = sceneRef.current = createDanceScene(ref.current, setMove);
       })
       .catch(() => active && setFailed(true));
     const unsubscribe = subscribe((pose) => {
@@ -64,8 +69,20 @@ export default function DanceView({ subscribe, step, live }) {
       active = false;
       unsubscribe();
       scene?.destroy();
+      sceneRef.current = null;
     };
   }, [subscribe]);
+
+  const demo = Boolean(waiting);
+  useEffect(() => {
+    if (!demo) return undefined;
+    const start = performance.now();
+    const timer = setInterval(
+      () => sceneRef.current?.setPose(demoPose((performance.now() - start) / 1000)),
+      33
+    );
+    return () => clearInterval(timer);
+  }, [demo]);
 
   useEffect(() => {
     if (step !== 'on') return undefined;
@@ -81,16 +98,17 @@ export default function DanceView({ subscribe, step, live }) {
         {failed && 'הטלוויזיה הזאת לא מצליחה להציג תלת ממד'}
       </div>
       <div className="dance__text" role="status">
-        {!live && <div className="dance__title">הטלפון לא מחובר</div>}
-        {live && guide && (
+        {waiting}
+        {!waiting && !live && <div className="dance__title">הטלפון לא מחובר</div>}
+        {!waiting && live && guide && (
           <>
             <div className="dance__title">{guide.title}</div>
             <div className="dance__hint">{guide.hint}</div>
           </>
         )}
-        {live && !guide && lesson && !move && <div className="dance__title">המדריכה מגיעה!</div>}
-        {live && !guide && lesson && move && <LessonInfo move={move} />}
-        {live && !guide && !lesson && cheer && <div className="dance__title">רוקדים!</div>}
+        {!waiting && live && !guide && lesson && !move && <div className="dance__title">המדריכה מגיעה!</div>}
+        {!waiting && live && !guide && lesson && move && <LessonInfo move={move} />}
+        {!waiting && live && !guide && !lesson && cheer && <div className="dance__title">רוקדים!</div>}
       </div>
     </main>
   );

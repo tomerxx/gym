@@ -10,6 +10,7 @@ import '../styles/header.css';
 const TABS = [
   { id: 'programs', name: 'תוכניות' },
   { id: 'exercises', name: 'תרגילים' },
+  { id: 'aerobic', name: 'אירובי' },
   { id: 'body', name: 'מפת הגוף' },
   { id: 'trainees', name: 'מתאמנים' },
   { id: 'sensors', name: 'חיישנים', iconOnly: true },
@@ -61,7 +62,7 @@ export default function Header({
         />
         {TABS.map(renderTab)}
         {/* המוזיקה, הפליי והתחנה תחומים יחד ברקע אחד */}
-        <div className="header__music">
+        <div className={`header__music${canResume ? ' header__music--compact' : ''}`}>
           {renderTab(MUSIC_TAB)}
           <MusicControls
             status={musicStatus}
