@@ -121,6 +121,10 @@
   box-shadow: 0 -4px 22px rgb(56 189 248 / 28%);
 }
 
+.mobile-nav--new {
+  grid-template-columns: repeat(5, 1fr);
+}
+
 .mobile-nav__tab {
   display: flex;
   flex-direction: column;

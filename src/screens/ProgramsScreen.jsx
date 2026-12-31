@@ -17,6 +17,7 @@ const CATEGORY_TABS = PROGRAM_CATEGORIES.map(({ id, name }) => {
 });
 
 export default function ProgramsScreen({
+  newInterface,
   mobile,
   programs,
   categoryId,
@@ -238,15 +239,18 @@ export default function ProgramsScreen({
           })}
         </div>
 
-        <button
-          type="button"
-          className="btn programs__create"
-          data-autofocus={programs.length === 0 || undefined}
-          onClick={onCreate}
-        >
-          <Plus className="btn__icon" aria-hidden="true" />
-          יצירת תוכנית חדשה
-        </button>
+        {/* בממשק החדש מספיק הפלוס למעלה, שמופיע כשיש תוכניות */}
+        {(!newInterface || programs.length === 0) && (
+          <button
+            type="button"
+            className="btn programs__create"
+            data-autofocus={programs.length === 0 || undefined}
+            onClick={onCreate}
+          >
+            <Plus className="btn__icon" aria-hidden="true" />
+            יצירת תוכנית חדשה
+          </button>
+        )}
       </section>
 
       {selected && !mobile && renderDetails(selected)}

@@ -29,7 +29,7 @@ export default function SummaryScreen({ summary, getWeightText, onClose }) {
         ))}
       </ul>
       <button type="button" className="btn summary__close" data-autofocus onClick={onClose}>
-        {summary.returnTo === 'exercises' ? 'חזרה לתרגילים' : 'חזרה לתוכניות שלי'}
+        {{ exercises: 'חזרה לתרגילים', home: 'חזרה למסך הראשי' }[summary.returnTo] ?? 'חזרה לתוכניות שלי'}
       </button>
     </main>
   );

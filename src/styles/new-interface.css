@@ -1,0 +1,237 @@
+/* המסכים של הממשק החדש, וההגדרות */
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 20px;
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+  text-align: start;
+}
+
+.setting__text,
+.setting__name,
+.setting__hint,
+.tile__name,
+.tile__hint,
+.home__other-name {
+  display: block;
+}
+
+.setting__name,
+.tile__name {
+  font-size: 22px;
+}
+
+.setting__hint,
+.tile__hint {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.setting__switch {
+  flex-shrink: 0;
+  width: 60px;
+  height: 34px;
+  padding: 4px;
+  border-radius: 17px;
+  background-color: var(--border-strong);
+}
+
+.setting__switch::before {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #fff;
+  content: '';
+}
+
+.setting--on .setting__switch {
+  background-color: var(--success);
+}
+
+.setting--on .setting__switch::before {
+  margin-inline-start: auto;
+}
+
+.setting__commit {
+  color: var(--text);
+  font-family: monospace;
+  user-select: text;
+}
+
+.settings-button {
+  color: var(--text-soft);
+}
+
+.settings-button--active {
+  border-color: var(--tint);
+  color: var(--tint);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-color: var(--border-strong);
+  background-color: var(--surface);
+  text-align: start;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home__title {
+  margin: 0;
+  font-size: 32px;
+}
+
+.home__subtitle {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+  font-size: 22px;
+}
+
+.home__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px;
+  border-color: var(--border-strong);
+  background: linear-gradient(120deg, #1e4a6e, var(--surface) 70%);
+  text-align: start;
+}
+
+.home__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.home__label {
+  color: var(--accent);
+  font-size: 19px;
+}
+
+.home__name {
+  font-size: 34px;
+}
+
+.home__meta {
+  color: var(--text-muted);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.home__start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 26px;
+  border-radius: 14px;
+  background-color: var(--success);
+  color: #fff;
+  font-size: 24px;
+}
+
+.home__figures {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.home__main .body-figure {
+  width: auto;
+  height: 200px;
+}
+
+.home__others {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.home__other {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  border-color: var(--border-strong);
+  background-color: var(--surface);
+  text-align: start;
+}
+
+.home__other .body-figure {
+  width: auto;
+  height: 76px;
+}
+
+.home__other-name {
+  font-size: 19px;
+}
+
+.home__all {
+  align-self: flex-start;
+  padding: 12px 22px;
+  border-color: var(--border-strong);
+  background-color: var(--bg);
+  color: var(--text-soft);
+  font-size: 19px;
+}
+
+.app--mobile .home__title {
+  font-size: 23px;
+}
+
+.app--mobile .home__main {
+  padding: 18px 16px;
+}
+
+.app--mobile .home__name {
+  font-size: 25px;
+}
+
+.app--mobile .home__start {
+  padding: 12px 14px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.app--mobile .home__main .body-figure {
+  height: 112px;
+}
+
+.app--mobile .home__others {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.app--mobile .home__all {
+  align-self: stretch;
+}
+
+.app--mobile .tiles {
+  gap: 10px;
+}
+
+.app--mobile .tile {
+  padding: 14px 16px;
+}

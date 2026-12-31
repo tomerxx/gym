@@ -4,6 +4,8 @@ import Clock from './Clock.jsx';
 import MusicControls from './MusicControls.jsx';
 import NowPlaying from './NowPlaying.jsx';
 import PhoneButton from './PhoneButton.jsx';
+import SettingsButton from './SettingsButton.jsx';
+import { NEW_TABS, activeTab } from '../data/interface.js';
 import { SECTIONS } from '../data/theme.js';
 import '../styles/header.css';
 
@@ -18,6 +20,7 @@ const TABS = [
 const MUSIC_TAB = { id: 'music', name: 'מוזיקה' };
 
 export default function Header({
+  newInterface,
   screen,
   programCount,
   stationId,
@@ -32,7 +35,7 @@ export default function Header({
 }) {
   const renderTab = ({ id, name, iconOnly }) => {
     const { Icon, tint } = SECTIONS[id];
-    const active = screen === id;
+    const active = (newInterface ? activeTab(screen) : screen) === id;
     return (
       <button
         key={id}
@@ -46,7 +49,7 @@ export default function Header({
       >
         <Icon className="header__icon" aria-hidden="true" />
         {!iconOnly && name}
-        {id === 'programs' && ` (${programCount})`}
+        {id === 'programs' && !newInterface && ` (${programCount})`}
       </button>
     );
   };
@@ -55,15 +58,24 @@ export default function Header({
     <header className="header">
       <nav className="header__nav">
         <AccountButton
-          active={screen === 'account'}
+          // בממשק החדש הלשונית המסומנת היא "עוד"
+          active={screen === 'account' && !newInterface}
           status={syncStatus}
           className="header__account"
           onClick={() => onNavigate('account')}
         />
-        {TABS.map(renderTab)}
+        {/* כשיש אימון להמשך, המקום שלו */}
+        {!newInterface && !canResume && (
+          <SettingsButton
+            active={screen === 'settings'}
+            className="header__account"
+            onClick={() => onNavigate('settings')}
+          />
+        )}
+        {(newInterface ? NEW_TABS : TABS).map(renderTab)}
         {/* המוזיקה, הפליי והתחנה תחומים יחד ברקע אחד */}
         <div className={`header__music${canResume ? ' header__music--compact' : ''}`}>
-          {renderTab(MUSIC_TAB)}
+          {!newInterface && renderTab(MUSIC_TAB)}
           <MusicControls
             status={musicStatus}
             onToggle={onToggleMusic}

@@ -3,6 +3,8 @@ import AccountButton from './AccountButton.jsx';
 import { BroadcastBar, BroadcastButton } from './Broadcast.jsx';
 import MusicControls from './MusicControls.jsx';
 import NowPlaying from './NowPlaying.jsx';
+import SettingsButton from './SettingsButton.jsx';
+import { NEW_TABS, activeTab } from '../data/interface.js';
 import { SECTIONS } from '../data/theme.js';
 
 const TABS = [
@@ -14,10 +16,21 @@ const TABS = [
   { id: 'sensors', name: 'חיישנים', title: 'חיישנים' },
 ];
 
-const OTHER_TITLES = { account: 'חשבון', aerobic: 'אירובי', users: 'התחלת אימון', workout: 'אימון', summary: 'סיכום' };
+const OTHER_TITLES = {
+  home: 'אימון',
+  more: 'עוד',
+  create: 'תוכנית חדשה',
+  settings: 'הגדרות',
+  account: 'חשבון',
+  aerobic: 'אירובי',
+  users: 'התחלת אימון',
+  workout: 'אימון',
+  summary: 'סיכום',
+};
 
 /** הכותרת והתפריט בטלפון: שורה דקה למעלה, והקטגוריות בתחתית המסך. */
 export default function MobileHeader({
+  newInterface,
   screen,
   stationId,
   musicStatus,
@@ -33,7 +46,8 @@ export default function MobileHeader({
   const tab = TABS.find(({ id }) => id === screen);
   const { tint } = SECTIONS[screen] ?? SECTIONS.programs;
   // באימון ובהתחלת אימון המקום בתחתית שמור לכפתורים של המסך, והמקום למעלה לכותרת
-  const isMain = Boolean(tab) || screen === 'account';
+  const active = newInterface ? activeTab(screen) : screen;
+  const isMain = newInterface ? Boolean(active) : Boolean(tab) || ['account', 'settings'].includes(screen);
 
   return (
     <>
@@ -69,6 +83,13 @@ export default function MobileHeader({
             onClick={() => onNavigate('account')}
           />
         )}
+        {isMain && !newInterface && !canResume && (
+          <SettingsButton
+            active={screen === 'settings'}
+            className="mobile-top__account"
+            onClick={() => onNavigate('settings')}
+          />
+        )}
         {/* כשיש אימון להמשך, המקום שלו */}
         {!canResume && <span className="mobile-top__version">{__APP_VERSION__}</span>}
         <div className="mobile-top__music">
@@ -87,16 +108,16 @@ export default function MobileHeader({
       </header>
 
       {isMain && (
-        <nav className="mobile-nav" aria-label="תפריט ראשי">
-          {TABS.map(({ id, name }) => {
+        <nav className={`mobile-nav${newInterface ? ' mobile-nav--new' : ''}`} aria-label="תפריט ראשי">
+          {(newInterface ? NEW_TABS : TABS).map(({ id, name }) => {
             const { Icon, tint: tabTint } = SECTIONS[id];
             return (
               <button
                 key={id}
                 type="button"
-                className={`mobile-nav__tab${id === screen ? ' mobile-nav__tab--active' : ''}`}
+                className={`mobile-nav__tab${id === active ? ' mobile-nav__tab--active' : ''}`}
                 style={{ '--tint': tabTint }}
-                aria-current={id === screen ? 'page' : undefined}
+                aria-current={id === active ? 'page' : undefined}
                 onClick={() => onNavigate(id)}
               >
                 <Icon aria-hidden="true" />
