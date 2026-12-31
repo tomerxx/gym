@@ -1,11 +1,12 @@
 import React from 'react';
 import { Play } from 'lucide-react';
+import { PhoneInviteButton } from '../components/RepFollow.jsx';
 import SectionTitle from '../components/SectionTitle.jsx';
 import { SECTIONS } from '../data/theme.js';
 import '../styles/users.css';
 
 /** לפני אימון: התחלה מיידית, ומתחתיה "מי מתאמן?" לשינוי המתאמנים. הניהול שלהם נמצא במסך "מתאמנים". */
-export default function UsersScreen({ users, activeIds, programName, onToggle, onStart }) {
+export default function UsersScreen({ users, activeIds, programName, onToggle, onStart, phoneInvite, phoneLive }) {
   const activeCount = users.filter(({ id }) => activeIds.includes(id)).length;
 
   return (
@@ -30,6 +31,9 @@ export default function UsersScreen({ users, activeIds, programName, onToggle, o
           </>
         )}
       </button>
+
+      {phoneLive && <div className="phone-ready">הטלפון מחובר, אפשר להתחיל</div>}
+      {phoneInvite && !phoneLive && <PhoneInviteButton onSend={phoneInvite} />}
 
       <SectionTitle {...SECTIONS.trainees} className="users__question">
         מי מתאמן?

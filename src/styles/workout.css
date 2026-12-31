@@ -191,3 +191,7 @@
   font-size: 42px;
   font-weight: 800;
 }
+
+.workout__media {
+  position: relative;
+}

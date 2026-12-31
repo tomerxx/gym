@@ -1,6 +1,6 @@
 /*
- * התרגילים שהטלפון יודע לספור בהם חזרות, ולאן היד זזה בהם (ראו createRepCounter).
- * מתאימים רק תרגילים שבהם היד עוברת מרחק גדול, הלוך וחזור.
+ * לאן היד זזה בכל תרגיל (ראו createRepCounter), לספירת החזרות עם הטלפון.
+ * בכל השאר סופרים תנועה הלוך וחזור לכל כיוון, וזה פחות מדויק.
  */
 const REP_AXES = {
   'chest-037': 'horizontal', // לחיצת חזה במכשיר
@@ -9,4 +9,9 @@ const REP_AXES = {
   'back-043': 'horizontal', // חתירה בישיבה בכבל
 };
 
-export const getRepAxis = (exerciseId) => REP_AXES[exerciseId] ?? null;
+export const getRepAxis = (exerciseId) => (exerciseId ? (REP_AXES[exerciseId] ?? 'any') : null);
+
+// בתרגילים האלה הספירה מספיק טובה כדי לעבור לבד לתרגיל הבא
+const AUTO_NEXT_IDS = ['chest-037', 'chest-040', 'back-011'];
+export const TARGET_REPS = 10;
+export const isTested = (exerciseId) => AUTO_NEXT_IDS.includes(exerciseId);

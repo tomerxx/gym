@@ -24,6 +24,7 @@ const unit = (vector) => {
 const AXES = {
   horizontal: ([x, , z]) => [x, 0, z],
   vertical: ([, y]) => [0, y, 0],
+  any: (acceleration) => acceleration,
 };
 
 const TURN_SMOOTH_SECONDS = 0.1;
@@ -76,7 +77,7 @@ function createTurnCounter(onRep) {
 }
 
 /**
- * axis - 'horizontal' | 'vertical' | 'turn'. onRep נקראת בסוף כל חזרה.
+ * axis - 'horizontal' | 'vertical' | 'any' | 'turn'. onRep נקראת בסוף כל חזרה.
  * add(acceleration, seconds, turn) - turn היא מהירות הסיבוב סביב הציר האנכי, במעלות לשנייה
  */
 export function createRepCounter(axis, onRep) {
