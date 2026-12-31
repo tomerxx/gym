@@ -1,3 +1,4 @@
+import { createRecognizer } from './recognizer.js';
 import { createRepCounter } from './repCounter.js';
 
 /*
@@ -56,6 +57,14 @@ export function linearAcceleration({ acceleration, accelerationIncludingGravity:
   return total ? total.map((value, i) => value * sign - G * up[i]) : [0, 0, 0];
 }
 
+/** מהירות הסיבוב סביב הציר האנכי, במעלות לשנייה, לפי שני מצבים עוקבים של הטלפון */
+export function getTurn(before, after, seconds) {
+  if (!seconds) return 0;
+  const cell = (row, column) =>
+    after[row].reduce((sum, value, i) => sum + value * before[column][i], 0);
+  return (cell(1, 0) - cell(0, 1)) / 2 / RAD / seconds;
+}
+
 export function createShift() {
   const speed = [0, 0, 0];
   const position = [0, 0, 0];
@@ -88,7 +97,8 @@ export async function askPermission() {
  * מתחיל לקרוא. onRep(count) נקראת בכל שינוי בספירה של setExercise.
  * ready מסתיים בקריאה הראשונה, ונכשל כשאין חיישנים.
  * read() מחזיר { m, p, a, reps }: סיבוב (שורה אחרי שורה), הזזה במטרים, תאוצה, ספירה של שני
- * סוגי התנועות (reps), והתרגיל של האימון עם הספירה שלו (set)
+ * סוגי התנועות (reps), התרגיל של האימון עם הספירה שלו (set),
+ * והתרגיל שזוהה (guess), רק כשהזיהוי פועל
  */
 export function startSensors(onRep) {
   let matrix = null;
@@ -107,6 +117,9 @@ export function startSensors(onRep) {
   const free = [createFree('horizontal', 'fly'), createFree('vertical', 'pull')];
   let set = null;
   let setCounter = null;
+  const recognizer = createRecognizer();
+  let guessing = false;
+  let lastMatrix = null;
   let resolveReady;
   let rejectReady;
   const ready = new Promise((resolve, reject) => {
@@ -134,7 +147,10 @@ export function startSensors(onRep) {
     energy.fly = energy.fly * keep + (x * x + z * z) * seconds;
     energy.pull = energy.pull * keep + y * y * seconds;
     free.forEach((counter) => counter.add(acceleration, seconds));
-    setCounter?.add(acceleration, seconds);
+    const turn = getTurn(lastMatrix ?? matrix, matrix, seconds);
+    setCounter?.add(acceleration, seconds, turn);
+    if (guessing) recognizer.add(acceleration, turn, seconds);
+    lastMatrix = matrix;
   };
   window.addEventListener('deviceorientation', handleOrientation);
   window.addEventListener('devicemotion', handleMotion);
@@ -152,6 +168,7 @@ export function startSensors(onRep) {
         a: acceleration.map(round),
         reps,
         set,
+        guess: guessing ? recognizer.getGuess() : null,
       };
     },
     /** הכיוון הנוכחי של הטלפון הופך לכיוון של הטלוויזיה */
@@ -170,7 +187,13 @@ export function startSensors(onRep) {
         });
       onRep(0);
     },
+    /** זיהוי התרגיל שעושים עכשיו */
+    setGuessing(next) {
+      guessing = next;
+      recognizer.reset();
+    },
     resetReps() {
+      recognizer.reset();
       reps.fly = 0;
       reps.pull = 0;
       free.forEach((counter) => counter.forget());

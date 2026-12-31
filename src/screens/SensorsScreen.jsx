@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Crosshair, Move3d, RotateCcw } from 'lucide-react';
+import { Crosshair, Move3d, RotateCcw, ScanSearch } from 'lucide-react';
+import ExerciseImage from '../components/ExerciseImage.jsx';
 import SectionTitle from '../components/SectionTitle.jsx';
+import { findExercise } from '../data/exercises.js';
 import { SECTIONS } from '../data/theme.js';
+import { GUESS_IDS } from '../motion/recognizer.js';
 import MotionStage from '../motion/MotionStage.jsx';
 import { MOTION_ERRORS } from '../motion/useMotionSender.js';
 import MotionRecorder from '../recording/MotionRecorder.jsx';
@@ -17,19 +20,77 @@ const EXERCISES = [
 ];
 const NO_REPS = { fly: 0, pull: 0 };
 
+/** משחק הזיהוי: האנימציה והשם של התרגיל שעושים עכשיו. */
+function GuessView({ guess, live }) {
+  const [previous, setPrevious] = useState(null);
+  // התרגיל האחרון נשאר כתוב גם במנוחה
+  useEffect(() => {
+    if (guess.id && guess.count > 0) setPrevious(guess);
+  }, [guess]);
+
+  const exercise = guess.id && findExercise(guess.id);
+  if (!live || !exercise) {
+    return (
+      <main className="guess guess--waiting">
+        <div className="guess__title" role="status">
+          {live ? 'מחכה לתנועה…' : 'הטלפון לא מחובר'}
+        </div>
+        <p className="guess__hint">
+          {previous
+            ? `קודם: ${findExercise(previous.id).title}, ${previous.count} חזרות`
+            : 'מתחילים תרגיל, והוא יופיע כאן אחרי חזרה או שתיים'}
+        </p>
+        <ul className="guess__options">
+          {GUESS_IDS.map((id) => (
+            <li key={id}>
+              <ExerciseImage exercise={findExercise(id)} />
+              {findExercise(id).title}
+            </li>
+          ))}
+        </ul>
+      </main>
+    );
+  }
+  return (
+    <main className="guess" key={exercise.id}>
+      <div className="guess__media">
+        <ExerciseImage exercise={exercise} size="large" />
+      </div>
+      <div className="guess__details" aria-live="polite">
+        <div className="guess__title">{exercise.title}</div>
+        <span
+          key={guess.count}
+          className={`guess__count${guess.count > 0 ? ' sensors__count--new' : ''}`}
+        >
+          {guess.count}
+        </span>
+        <div className="guess__hint">חזרות</div>
+      </div>
+    </main>
+  );
+}
+
 /** הטלוויזיה: טלפון בתלת ממד שזז לפי החיישנים של הטלפון האמיתי. */
 function SensorsView({ subscribe }) {
   const barsRef = useRef(null);
   const [live, setLive] = useState(false);
   const [reps, setReps] = useState(NO_REPS);
+  const [guess, setGuess] = useState(null); // { id, count }, או null כשהזיהוי כבוי
 
   // עשרות עדכונים בשנייה, ולכן המד נכתב ישר למסך בלי לעבור דרך React
   useEffect(
     () =>
       subscribe((pose) => {
         setLive(Boolean(pose));
+        // בהפסקה קצרה בחיבור נשארים במסך הזיהוי
+        if (pose) {
+          const next = pose.guess ?? null;
+          setGuess((prev) =>
+            prev?.id === next?.id && prev?.count === next?.count && !prev === !next ? prev : next
+          );
+        }
         const values = pose?.a ?? [0, 0, 0];
-        [...barsRef.current.children].forEach((row, i) => {
+        [...(barsRef.current?.children ?? [])].forEach((row, i) => {
           const share = Math.max(-1, Math.min(1, values[i] / FULL_BAR));
           row.querySelector('i').style.transform = `scaleX(${share})`;
           row.querySelector('bdi').textContent = Math.abs(values[i]).toFixed(1);
@@ -40,6 +101,8 @@ function SensorsView({ subscribe }) {
       }),
     [subscribe]
   );
+
+  if (guess) return <GuessView guess={guess} live={live} />;
 
   return (
     <main className="sensors">
@@ -82,16 +145,19 @@ function SensorsView({ subscribe }) {
 
 /** הטלפון: מפעיל את החיישנים ושולח אותם. */
 function SensorsRemote({ motion, signedIn }) {
-  const { status, error, start, stop, center, resetReps } = motion;
+  const { status, error, guessing, start, setGuessing, stop, center, resetReps } = motion;
   return (
     <main className="panel sensors-remote">
       <SectionTitle as="h1" {...SECTIONS.sensors}>
         חיישנים
       </SectionTitle>
       <p className="sensors-remote__hint">
-        {status === 'on'
-          ? 'מחובר. מטים, מסובבים ומזיזים את הטלפון, והאובייקט בטלוויזיה זז איתו. חזרה נספרת כשהיד חוזרת להתחלה.'
-          : 'מחזיקים את הטלפון מול הטלוויזיה ולוחצים "התחלה". הטלוויזיה תעבור למסך הזה לבד.'}
+        {status === 'on' && guessing &&
+          'מחובר. עושים לחיצת חזה, פרפר או פולי עליון, והתרגיל יופיע בטלוויזיה. אפשר להחליף תוך כדי.'}
+        {status === 'on' && !guessing &&
+          'מחובר. מטים, מסובבים ומזיזים את הטלפון, והאובייקט בטלוויזיה זז איתו. חזרה נספרת כשהיד חוזרת להתחלה.'}
+        {status !== 'on' &&
+          'מחזיקים את הטלפון מול הטלוויזיה ולוחצים "התחלה". הטלוויזיה תעבור למסך הזה לבד.'}
       </p>
       {!signedIn && <p className="sensors-remote__error">צריך להתחבר לחשבון, גם כאן וגם בטלוויזיה.</p>}
       {error && (
@@ -105,24 +171,45 @@ function SensorsRemote({ motion, signedIn }) {
             <RotateCcw aria-hidden="true" />
             איפוס הספירה
           </button>
-          <button type="button" className="btn sensors-remote__secondary" onClick={center}>
-            <Crosshair aria-hidden="true" />
-            איפוס למרכז
+          <button
+            type="button"
+            className="btn sensors-remote__secondary"
+            onClick={() => setGuessing(!guessing)}
+          >
+            {guessing ? <Move3d aria-hidden="true" /> : <ScanSearch aria-hidden="true" />}
+            {guessing ? 'מעבר לטלפון בתלת ממד' : 'מעבר לזיהוי תרגיל'}
           </button>
+          {!guessing && (
+            <button type="button" className="btn sensors-remote__secondary" onClick={center}>
+              <Crosshair aria-hidden="true" />
+              איפוס למרכז
+            </button>
+          )}
           <button type="button" className="btn sensors-remote__secondary" onClick={stop}>
             עצירה
           </button>
         </>
       ) : (
-        <button
-          type="button"
-          className="btn sensors-remote__main"
-          disabled={!signedIn || status === 'connecting'}
-          onClick={start}
-        >
-          <Move3d aria-hidden="true" />
-          {status === 'connecting' ? 'מתחבר…' : 'התחלה'}
-        </button>
+        <>
+          <button
+            type="button"
+            className="btn sensors-remote__main"
+            disabled={!signedIn || status === 'connecting'}
+            onClick={() => start(false)}
+          >
+            <Move3d aria-hidden="true" />
+            {status === 'connecting' ? 'מתחבר…' : 'התחלה'}
+          </button>
+          <button
+            type="button"
+            className="btn sensors-remote__secondary"
+            disabled={!signedIn || status === 'connecting'}
+            onClick={() => start(true)}
+          >
+            <ScanSearch aria-hidden="true" />
+            זיהוי תרגיל
+          </button>
+        </>
       )}
     </main>
   );

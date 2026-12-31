@@ -16,6 +16,7 @@ export const MOTION_ERRORS = {
  * הטלפון: קורא את החיישנים ושולח אותם לטלוויזיה.
  * exerciseId - התרגיל הנוכחי באימון, או null. הספירה מתחילה מחדש כשהוא מתחלף
  * count  - החזרות שנספרו בו
+ * guessing - הטלפון גם מזהה את התרגיל שעושים
  * status - 'off' | 'connecting' | 'on'
  * error  - null | 'sensors' | 'tv' | 'network' | 'closed'
  */
@@ -23,6 +24,7 @@ export function useMotionSender(link, exerciseId) {
   const [status, setStatus] = useState('off');
   const [error, setError] = useState(null);
   const [count, setCount] = useState(0);
+  const [guessing, setGuessing] = useState(false);
   const session = useRef(null);
   const exerciseRef = useRef(exerciseId);
   exerciseRef.current = exerciseId;
@@ -34,8 +36,14 @@ export function useMotionSender(link, exerciseId) {
     setError(reason);
   };
 
-  const start = async () => {
+  const changeGuessing = (next) => {
+    setGuessing(next);
+    session.current?.sensors?.setGuessing(next);
+  };
+
+  const start = async (withGuessing = false) => {
     stop();
+    setGuessing(withGuessing);
     const abort = new AbortController();
     const cleanups = [];
     const current = {
@@ -51,6 +59,7 @@ export function useMotionSender(link, exerciseId) {
       if (abort.signal.aborted) return;
       const sensors = startSensors(setCount);
       sensors.setExercise(exerciseRef.current, getRepAxis(exerciseRef.current));
+      sensors.setGuessing(withGuessing);
       current.sensors = sensors;
       cleanups.push(sensors.stop);
       await sensors.ready;
@@ -92,7 +101,9 @@ export function useMotionSender(link, exerciseId) {
     status,
     error,
     count,
+    guessing,
     start,
+    setGuessing: changeGuessing,
     stop: () => stop(),
     center: () => session.current?.sensors.center(),
     resetReps: () => session.current?.sensors.resetReps(),

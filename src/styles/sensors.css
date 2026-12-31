@@ -158,3 +158,93 @@
   min-height: 56px;
   font-size: 18px;
 }
+
+/* משחק הזיהוי */
+.guess {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 28px;
+  height: calc(100vh / var(--tv-zoom, 1) - 170px);
+  min-height: 340px;
+  animation: guess-in 0.35s ease-out;
+}
+
+@keyframes guess-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.guess__media {
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--surface);
+}
+
+.guess__media .exercise-image {
+  min-height: 0;
+}
+
+.guess__details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.guess__title {
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.guess__count {
+  color: var(--accent);
+  font-size: 190px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.guess__hint {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 24px;
+}
+
+.guess--waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.guess__options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.guess__options li {
+  overflow: hidden;
+  padding-bottom: 14px;
+  border-radius: 16px;
+  background-color: var(--surface);
+}
+
+.guess__options .exercise-image {
+  margin-bottom: 10px;
+}
