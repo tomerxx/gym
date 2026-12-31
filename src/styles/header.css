@@ -15,7 +15,7 @@
 .header__tab,
 .header__resume,
 .header__back {
-  padding: 11px 7px;
+  padding: 11px 5px;
   font-size: 19px;
 }
 
@@ -49,12 +49,12 @@
   content: '';
 }
 
-/* ריבוע בגובה של כפתורי הקטגוריות */
+/* בגובה של כפתורי הקטגוריות, וצרים מעט כדי שהתפריט יישאר בשורה אחת */
 .header__account {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 50px;
+  width: 44px;
   height: 50px;
   padding: 0;
   background-color: var(--surface);
