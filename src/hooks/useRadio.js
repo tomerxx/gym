@@ -3,17 +3,37 @@ import { findStation, neighborStation } from '../data/stations.js';
 
 const RETRY_MS = 3000;
 const MAX_RETRIES = 4;
+const STATION_KEY = 'home_gym_station';
+const FIRST_STATION = 'glglz';
 const isHls = (url) => /\.m3u8(\?|$)/.test(url);
+
+function loadStation() {
+  try {
+    const id = localStorage.getItem(STATION_KEY);
+    return findStation(id) ? id : FIRST_STATION;
+  } catch {
+    return FIRST_STATION;
+  }
+}
 
 /**
  * נגן הרדיו. הוא חי ב-App ולא במסך, ולכן המוזיקה ממשיכה בזמן מעבר בין מסכים ובאימון.
  * muted - המוזיקה מתנגנת בטלוויזיה: הכפתורים עובדים כרגיל, אבל בלי צליל במכשיר הזה.
  *   כשזה נגמר המכשיר נשאר מושהה, כדי שלא יתחיל לנגן יחד עם הטלוויזיה
- * status - 'idle' (לא נבחרה תחנה) | 'loading' | 'playing' | 'paused' | 'error'
+ * התחנה האחרונה נזכרת, ומופיעה מושהית כשפותחים את האפליקציה.
+ * status - 'loading' | 'playing' | 'paused' | 'error'
  */
 export function useRadio({ pauseWhenHidden, muted = false }) {
-  const [stationId, setStationId] = useState(null);
-  const [status, setStatus] = useState('idle');
+  const [stationId, setStationId] = useState(loadStation);
+  const [status, setStatus] = useState('paused');
+  useEffect(() => {
+    try {
+      localStorage.setItem(STATION_KEY, stationId);
+    } catch {
+      // בלי אחסון פשוט לא זוכרים
+    }
+  }, [stationId]);
+
   const audioRef = useRef(null);
   const retry = useRef({ count: 0, timer: null });
   const current = useRef(null); // התחנה שאמורה להתנגן כרגע
@@ -22,8 +42,8 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
   const onBroken = useRef(() => {});
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
-  // ההשהיה באה מסוף השידור ולא מהמשתמש, ולכן אסור לשלוח אותה לטלוויזיה
-  const [leftOnTv, setLeftOnTv] = useState(false);
+  // מושהה בלי שהמשתמש ביקש: בפתיחה, או אחרי סוף השידור. אסור לעצור בגלל זה את הטלוויזיה
+  const [idle, setIdle] = useState(true);
   const blocked = useRef(false); // הדפדפן חסם ניגון שהתחיל בלי לחיצה
 
   const disconnect = useCallback(() => {
@@ -87,7 +107,7 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
   const play = (id) => {
     current.current = id;
     retry.current.count = 0;
-    setLeftOnTv(false);
+    setIdle(false);
     setStationId(id);
     // הגיע מהטלפון כשהאפליקציה ברקע: יתחיל כשחוזרים אליה
     if (pauseWhenHidden && document.hidden) setStatus('loading');
@@ -97,7 +117,7 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
   const pause = () => {
     current.current = null;
     disconnect();
-    setLeftOnTv(false);
+    setIdle(false);
     setStatus('paused');
   };
 
@@ -107,7 +127,7 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
       connect(); // מנתק את הצליל
     } else {
       pause();
-      setLeftOnTv(true);
+      setIdle(true);
     }
   }, [muted]);
 
@@ -124,7 +144,6 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
 
   // שידור חי לא נשמר בצד: השהיה מתנתקת, והמשך מתחבר מחדש לשידור
   const toggle = () => {
-    if (!stationId) return;
     if (status === 'paused' || status === 'error') {
       play(stationId);
     } else {
@@ -133,7 +152,7 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
   };
 
   /** step: ‏1 לתחנה הבאה, ‎-1 לקודמת. מנגן גם אם המוזיקה הייתה מושהית */
-  const changeStation = (step) => stationId && play(neighborStation(stationId, step).id);
+  const changeStation = (step) => play(neighborStation(stationId, step).id);
 
   useEffect(() => {
     const audio = new Audio();
@@ -203,5 +222,5 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [pauseWhenHidden, connect, disconnect]);
 
-  return { stationId, status, play, toggle, changeStation, applyRemote, leftOnTv };
+  return { stationId, status, play, toggle, changeStation, applyRemote, idle };
 }

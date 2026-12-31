@@ -19,7 +19,6 @@ export function SpeakerIcon({ playing }) {
 
 /** התחנה שנבחרה, ליד כפתור הפליי. note - תוספת אחרי השם */
 export default function NowPlaying({ stationId, status, note }) {
-  if (!stationId) return null;
   return (
     <span className={`now-playing${status === 'playing' ? ' now-playing--active' : ''}`}>
       <SpeakerIcon playing={status === 'playing'} />

@@ -71,20 +71,18 @@ export default function MobileHeader({
         )}
         {/* כשיש אימון להמשך, המקום שלו */}
         {!canResume && <span className="mobile-top__version">{__APP_VERSION__}</span>}
-        {stationId && (
-          <div className="mobile-top__music">
-            <MusicControls
-              status={musicStatus}
-              onToggle={onToggleMusic}
-              onChange={onChangeStation}
-            />
-            <NowPlaying
-              stationId={stationId}
-              status={musicStatus}
-              note={broadcast.status === 'on' && musicStatus === 'playing' && 'בטלוויזיה'}
-            />
-          </div>
-        )}
+        <div className="mobile-top__music">
+          <MusicControls
+            status={musicStatus}
+            onToggle={onToggleMusic}
+            onChange={onChangeStation}
+          />
+          <NowPlaying
+            stationId={stationId}
+            status={musicStatus}
+            note={broadcast.status === 'on' && musicStatus === 'playing' && 'בטלוויזיה'}
+          />
+        </div>
         <BroadcastBar broadcast={broadcast} />
       </header>
 

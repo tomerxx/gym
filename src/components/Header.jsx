@@ -63,16 +63,12 @@ export default function Header({
         {/* המוזיקה, הפליי והתחנה תחומים יחד ברקע אחד */}
         <div className="header__music">
           {renderTab(MUSIC_TAB)}
-          {stationId && (
-            <>
-              <MusicControls
-                status={musicStatus}
-                onToggle={onToggleMusic}
-                onChange={onChangeStation}
-              />
-              <NowPlaying stationId={stationId} status={musicStatus} />
-            </>
-          )}
+          <MusicControls
+            status={musicStatus}
+            onToggle={onToggleMusic}
+            onChange={onChangeStation}
+          />
+          <NowPlaying stationId={stationId} status={musicStatus} />
         </div>
         {canResume && (
           <button type="button" className="btn header__resume" aria-label="המשך אימון" onClick={() => onNavigate('workout')}>

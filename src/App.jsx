@@ -194,7 +194,7 @@ export default function App() {
     mobile &&
     JSON.stringify({
       screen: screen === 'account' ? null : screen,
-      radio: radio.stationId && !radio.leftOnTv && {
+      radio: !radio.idle && {
         stationId: radio.stationId,
         playing: radio.status !== 'paused',
       },

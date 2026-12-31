@@ -40,7 +40,7 @@ export default function MusicScreen({ stationId, status, onPlay }) {
       </p>
 
       <div className="music__groups">
-        {STATION_GROUPS.map((group, g) => (
+        {STATION_GROUPS.map((group) => (
           <section key={group.id} className={`panel music__group music__group--${group.id}`}>
             <h2 className="music__group-title">{group.title}</h2>
             <ul className="music__list">
@@ -55,7 +55,7 @@ export default function MusicScreen({ stationId, status, onPlay }) {
                       className={`btn station${active ? ' station--active' : ''}`}
                       style={{ '--tint': tint }}
                       aria-current={active || undefined}
-                      data-autofocus={(stationId ? active : g + i === 0) || undefined}
+                      data-autofocus={active || undefined}
                       // תחנה מושהית, או כזו שנכשלה או נתקעה: לחיצה נוספת מנסה שוב
                       onClick={() => (active && status === 'playing') || onPlay(id)}
                     >

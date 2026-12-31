@@ -6,7 +6,7 @@ const PLAY = 'M7 4.5v15l12.5-7.5Z';
 const PAUSE = 'M6 4.5h4.5v15H6ZM13.5 4.5H18v15h-4.5Z';
 
 /**
- * תחנה קודמת, פליי/פאוז ותחנה הבאה. מוצג בכל המסכים, אחרי שבחרו תחנה.
+ * תחנה קודמת, פליי/פאוז ותחנה הבאה. מוצג בכל המסכים.
  * onChange(step): ‏1 לתחנה הבאה, ‎-1 לקודמת
  */
 export default function MusicControls({ status, onToggle, onChange }) {
