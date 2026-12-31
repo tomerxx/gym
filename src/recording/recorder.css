@@ -34,6 +34,16 @@
   color: var(--warning);
 }
 
+.recorder__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 22px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
 .recorder__field {
   display: flex;
   flex-direction: column;
@@ -54,20 +64,20 @@
   font-size: 18px;
 }
 
-.recorder__positions {
+.recorder__choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
-.recorder__position {
+.recorder__choice {
   min-height: 48px;
   background-color: var(--bg);
   color: var(--text-soft);
   font-size: 17px;
 }
 
-.recorder__position--active {
+.recorder__choice--active {
   border-color: var(--accent);
   background-color: var(--selected);
   color: #fff;
