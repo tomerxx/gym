@@ -3,7 +3,8 @@ import { STARTER_PROGRAMS } from './starterPrograms.js';
 // עד כמה תרגילים תוכנית נחשבת קצרה (בערך 25 דקות)
 const QUICK_MAX_EXERCISES = 4;
 
-const isStarter = ({ id }) => STARTER_PROGRAMS.some((starter) => starter.id === id);
+/** תוכנית שבאה עם האפליקציה, ונבנתה ב-AI */
+export const isStarter = ({ id }) => STARTER_PROGRAMS.some((starter) => starter.id === id);
 const isQuick = ({ exerciseIds }) => exerciseIds.length <= QUICK_MAX_EXERCISES;
 // המזהה של תוכנית שהמשתמש יצר הוא prog-<זמן היצירה>
 const createdAt = ({ id }) => Number(id.replace('prog-', '')) || 0;
