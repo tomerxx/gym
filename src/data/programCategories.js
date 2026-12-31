@@ -1,9 +1,10 @@
 import { STARTER_PROGRAMS } from './starterPrograms.js';
 
-// עד כמה תרגילים תוכנית נחשבת זריזה (בערך 25 דקות)
+// עד כמה תרגילים תוכנית נחשבת קצרה (בערך 25 דקות)
 const QUICK_MAX_EXERCISES = 4;
 
-const isStarter = ({ id }) => STARTER_PROGRAMS.some((starter) => starter.id === id);
+/** תוכנית שבאה עם האפליקציה, ונבנתה ב-AI */
+export const isStarter = ({ id }) => STARTER_PROGRAMS.some((starter) => starter.id === id);
 const isQuick = ({ exerciseIds }) => exerciseIds.length <= QUICK_MAX_EXERCISES;
 // המזהה של תוכנית שהמשתמש יצר הוא prog-<זמן היצירה>
 const createdAt = ({ id }) => Number(id.replace('prog-', '')) || 0;
@@ -22,7 +23,7 @@ export const PROGRAM_CATEGORIES = [
   {
     id: 'favorites',
     name: 'מועדפות',
-    empty: 'אין עדיין מועדפות. בפרטי התוכנית לוחצים על הלב, והיא תופיע כאן.',
+    empty: 'אין עדיין מועדפות. לוחצים על הלב בכרטיס של תוכנית, והיא תופיע כאן.',
     filter: (programs, favoriteIds) => programs.filter(({ id }) => favoriteIds.includes(id)),
   },
   {
@@ -42,7 +43,7 @@ export const PROGRAM_CATEGORIES = [
   },
   {
     id: 'quick',
-    name: 'זריזות',
+    name: 'קצרות',
     empty: `כאן יופיעו תוכניות של עד ${QUICK_MAX_EXERCISES} תרגילים.`,
     filter: (programs) => programs.filter(isQuick),
   },

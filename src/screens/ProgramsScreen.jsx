@@ -7,7 +7,7 @@ import ProgramDetails from '../components/ProgramDetails.jsx';
 import SectionTitle from '../components/SectionTitle.jsx';
 import { findExercise } from '../data/exercises.js';
 import { getMuscle } from '../data/muscles.js';
-import { PROGRAM_CATEGORIES, findCategory } from '../data/programCategories.js';
+import { PROGRAM_CATEGORIES, findCategory, isStarter } from '../data/programCategories.js';
 import { CATEGORY_THEME, SECTIONS } from '../data/theme.js';
 import '../styles/programs.css';
 
@@ -62,19 +62,10 @@ export default function ProgramsScreen({
     } else onStart(program);
   };
 
-  const renderFavorite = (program) => (
-    <FavoriteButton
-      active={favoriteIds.includes(program.id)}
-      programName={program.name}
-      onToggle={() => onToggleFavorite(program.id)}
-    />
-  );
-
   const renderDetails = (program) => (
     <ProgramDetails
       key={program.id}
       program={program}
-      favoriteButton={!mobile && renderFavorite(program)}
       getWeightText={getWeightText}
       isVisible={isVisible}
       openedExerciseId={openedExerciseId}
@@ -138,44 +129,60 @@ export default function ProgramsScreen({
               skipped[program.id]?.includes(ex.id)
             ).length;
             const muscles = visible.map((ex) => getMuscle(ex.id));
+            const isFavorite = favoriteIds.includes(program.id);
             const confirming = confirmDeleteId === program.id;
             return (
               <div key={program.id} className={`program${isOpen ? ' program--open' : ''}`}>
-                <button
-                  type="button"
-                  className={`program__select${isSelected ? ' program__select--active' : ''}`}
-                  aria-current={isSelected || undefined}
-                  aria-expanded={mobile && !managing ? isOpen : undefined}
-                  aria-label={
-                    managing || mobile
-                      ? program.name
-                      : `${program.name}, ${visibleCount} תרגילים. התחלת אימון`
-                  }
-                  data-list-current={isSelected || undefined}
-                  data-autofocus={(isSelected && !managing && !openedExerciseId) || undefined}
-                  // מעבר על הכרטיס מציג את הפירוט, ולחיצה מתחילה אימון
-                  onFocus={() => onSelect(program.id)}
-                  onClick={() => handleCardClick(program)}
-                >
-                  <div>
-                    <div className="program__name">
-                      {program.name}
-                      {favoriteIds.includes(program.id) && (
-                        <Heart className="program__favorite" fill="currentColor" aria-label="מועדפת" />
-                      )}
+                <div className={`program__card${isSelected ? ' program__card--active' : ''}`}>
+                  <button
+                    type="button"
+                    className="program__select"
+                    aria-current={isSelected || undefined}
+                    aria-expanded={mobile && !managing ? isOpen : undefined}
+                    aria-label={
+                      managing || mobile
+                        ? `${program.name}${isStarter(program) ? ', נבנתה ב-AI' : ''}`
+                        : `${program.name}, ${isStarter(program) ? 'נבנתה ב-AI, ' : ''}${visibleCount} תרגילים. התחלת אימון`
+                    }
+                    data-list-current={isSelected || undefined}
+                    data-autofocus={(isSelected && !managing && !openedExerciseId) || undefined}
+                    // מעבר על הכרטיס מציג את הפירוט, ולחיצה מתחילה אימון
+                    onFocus={() => onSelect(program.id)}
+                    onClick={() => handleCardClick(program)}
+                  >
+                    <div className="program__text">
+                      <div className="program__name">
+                        {program.name}
+                        {managing && isFavorite && (
+                          <Heart className="program__favorite" fill="currentColor" aria-label="מועדפת" />
+                        )}
+                      </div>
+                      <div className="program__meta">
+                        {visibleCount} תרגילים{skippedCount > 0 && ` • דילוג על ${skippedCount}`}
+                      </div>
                     </div>
-                    <div className="program__meta">
-                      {visibleCount} תרגילים{skippedCount > 0 && ` • דילוג על ${skippedCount}`}
-                    </div>
-                  </div>
-                  {/* במצב עריכה המקום תפוס על ידי כפתורי העריכה והמחיקה */}
+                    {isStarter(program) && (
+                      <span className="program__ai" aria-hidden="true">
+                        AI
+                      </span>
+                    )}
+                    {/* במצב עריכה המקום תפוס על ידי כפתורי העריכה והמחיקה */}
+                    {!managing && (
+                      <div className="program__muscles">
+                        <BodyFigure view="front" marked={muscles} />
+                        <BodyFigure view="back" marked={muscles} />
+                      </div>
+                    )}
+                  </button>
                   {!managing && (
-                    <div className="program__muscles">
-                      <BodyFigure view="front" marked={muscles} />
-                      <BodyFigure view="back" marked={muscles} />
-                    </div>
+                    <FavoriteButton
+                      active={isFavorite}
+                      programName={program.name}
+                      onToggle={() => onToggleFavorite(program.id)}
+                      onFocus={() => onSelect(program.id)}
+                    />
                   )}
-                </button>
+                </div>
 
                 {managing && (
                   <>
@@ -210,7 +217,6 @@ export default function ProgramsScreen({
                         <Play className="btn__icon" fill="currentColor" aria-hidden="true" />
                         התחלת אימון
                       </button>
-                      {renderFavorite(program)}
                     </div>
                     {renderDetails(program)}
                   </div>
