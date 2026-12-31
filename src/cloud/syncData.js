@@ -1,6 +1,7 @@
 import { EXERCISES } from '../data/exercises.js';
 import { STARTER_PROGRAMS, STARTER_WEIGHTS } from '../data/starterPrograms.js';
 import { MAIN_USER_ID } from '../data/users.js';
+import { cleanWorkouts } from '../data/workoutLog.js';
 
 /*
  * הנתונים שמסתנכרנים, כרשימה שטוחה: { 'programs/<id>': תוכנית, 'weights/<מתאמן>/<תרגיל>': משקל, ... }
@@ -17,7 +18,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // סדר השדות קבוע, כדי שאפשר יהיה להשוות
 const cleanProgram = ({ name, exerciseIds }) => ({ name, exerciseIds });
 
-export function flatten({ programs, favoriteIds, hidden, users, listedIds, weights }) {
+export function flatten({ programs, favoriteIds, hidden, users, listedIds, weights, workoutLog }) {
   const flat = {
     'order/programs': programs.map(({ id }) => id),
     'order/users': users.map(({ id }) => id),
@@ -35,6 +36,7 @@ export function flatten({ programs, favoriteIds, hidden, users, listedIds, weigh
       if (weight !== defaults[id]) flat[`weights/${userId}/${id}`] = weight;
     });
   });
+  workoutLog.forEach((workout) => (flat[`workouts/${workout.date}`] = workout));
   return flat;
 }
 
@@ -88,6 +90,7 @@ export function unflatten(flat) {
         },
       ])
     ),
+    workoutLog: cleanWorkouts(childrenOf(flat, 'workouts').map(([, workout]) => workout)),
   };
 }
 
@@ -176,6 +179,10 @@ export function mergeFirstTime(remote, local) {
     } else if (key.startsWith('listed/')) {
       // במתאמן שכבר קיים בחשבון, הסימון שלו שם קובע
       if (!(`users/${key.slice('listed/'.length)}` in remote)) merged[key] = value;
+    } else if (key.startsWith('workouts/')) {
+      if (!(key in remote)) {
+        merged[key] = { ...value, userIds: value.userIds.map((id) => sameUser[id] ?? id) };
+      }
     } else if (!(key in remote)) {
       merged[key] = value;
     }

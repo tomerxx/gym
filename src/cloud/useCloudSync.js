@@ -180,10 +180,10 @@ export function useCloudSync({ data, onApply, onRemote, fast }) {
     };
   }, [uid]);
 
-  const { programs, favoriteIds, hidden, users, listedIds, weights } = data;
+  const { programs, favoriteIds, hidden, users, listedIds, weights, workoutLog } = data;
   useEffect(() => {
     pushRef.current?.();
-  }, [programs, favoriteIds, hidden, users, listedIds, weights]);
+  }, [programs, favoriteIds, hidden, users, listedIds, weights, workoutLog]);
 
   const run = (action) => async (...args) => {
     const firebase = await loadFirebase();

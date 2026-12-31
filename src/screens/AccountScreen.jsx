@@ -40,7 +40,7 @@ function SignedIn({ cloud }) {
         {STATUS_TEXT[cloud.status]}
       </div>
       <div className="users__hint">
-        התוכניות, המועדפות, המתאמנים והמשקלים משותפים לכל מכשיר שמחובר לחשבון הזה.
+        התוכניות, המועדפות, המתאמנים, המשקלים ורישום האימונים משותפים לכל מכשיר שמחובר לחשבון הזה.
       </div>
       <div className="users__form-buttons">
         <button

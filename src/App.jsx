@@ -6,7 +6,7 @@ import MobileHeader from './components/MobileHeader.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
 import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
-import { logWorkout } from './data/workoutLog.js';
+import { createWorkoutRecord, loadWorkouts, saveWorkouts } from './data/workoutLog.js';
 import { useBroadcast } from './hooks/useBroadcast.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
 import { useBackgroundMusic } from './hooks/useBackgroundMusic.js';
@@ -75,6 +75,8 @@ export default function App() {
   // הקטגוריה הפתוחה בתוכניות השמורות
   const [categoryId, setCategoryId] = useState('all');
   const [hidden, setHidden] = useState(initial.hidden);
+  // האימונים שהסתיימו
+  const [workoutLog, setWorkoutLog] = useState(loadWorkouts);
 
   // 'programs' | 'exercises' | 'body' | 'trainees' | 'music' | 'sensors' | 'account' | 'editor' | 'users' | 'workout' | 'summary'
   const [screen, setScreen] = useState('programs');
@@ -120,6 +122,10 @@ export default function App() {
     saveUsers({ users, listedIds, activeIds, weights });
   }, [users, listedIds, activeIds, weights]);
 
+  useEffect(() => {
+    saveWorkouts(workoutLog);
+  }, [workoutLog]);
+
   // נתונים שהגיעו מהחשבון. מתאמן שנמחק במכשיר אחר יוצא גם מהאימון שבאמצע
   const applyCloudData = (data) => {
     const keepUsers = (ids, fallback) => {
@@ -130,6 +136,7 @@ export default function App() {
     setPrograms(data.programs);
     setFavoriteIds(data.favoriteIds);
     setHidden(data.hidden);
+    setWorkoutLog(data.workoutLog);
     setUsers(data.users);
     setWeights(data.weights);
     setListedIds(data.listedIds);
@@ -185,7 +192,7 @@ export default function App() {
   const [broadcasting, setBroadcasting] = useState(false);
 
   const cloud = useCloudSync({
-    data: { programs, favoriteIds, hidden, users, listedIds, weights },
+    data: { programs, favoriteIds, hidden, users, listedIds, weights, workoutLog },
     onApply: applyCloudData,
     onRemote: mobile ? undefined : applyRemote,
     fast: broadcasting,
@@ -387,7 +394,10 @@ export default function App() {
   // הדילוגים תקפים לאימון אחד. פתיחת תרגיל בודד היא לא אימון
   const recordWorkout = (completedIds) => {
     if (!workout.programName) return;
-    if (completedIds.length > 0) logWorkout({ ...workout, completedIds });
+    if (completedIds.length > 0) {
+      const record = createWorkoutRecord({ ...workout, completedIds });
+      setWorkoutLog((prev) => [...prev, record]);
+    }
     setSkipped(({ [workout.programId]: _done, ...rest }) => rest);
   };
 
