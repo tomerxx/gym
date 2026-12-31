@@ -83,16 +83,28 @@ export default function ProgramsScreen({
             {managing ? 'עריכת תוכניות שמורות' : 'תוכניות שמורות'}
           </SectionTitle>
           {programs.length > 0 && (
-            <button
-              type="button"
-              className={`btn manage-button${managing ? ' manage-button--active' : ''}`}
-              aria-pressed={managing}
-              aria-label={managing ? 'סיום מצב עריכה' : 'עריכת התוכניות השמורות'}
-              data-autofocus={(managing && !openedExerciseId) || undefined}
-              onClick={() => onManagingChange(!managing)}
-            >
-              {managing ? '✓ סיום' : <Pencil size={24} aria-hidden="true" />}
-            </button>
+            <div className="programs__actions">
+              {!managing && (
+                <button
+                  type="button"
+                  className="btn manage-button"
+                  aria-label="יצירת תוכנית חדשה"
+                  onClick={onCreate}
+                >
+                  <Plus size={24} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                className={`btn manage-button${managing ? ' manage-button--active' : ''}`}
+                aria-pressed={managing}
+                aria-label={managing ? 'סיום מצב עריכה' : 'עריכת התוכניות השמורות'}
+                data-autofocus={(managing && !openedExerciseId) || undefined}
+                onClick={() => onManagingChange(!managing)}
+              >
+                {managing ? '✓ סיום' : <Pencil size={24} aria-hidden="true" />}
+              </button>
+            </div>
           )}
         </div>
 
