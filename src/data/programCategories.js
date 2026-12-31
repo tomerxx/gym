@@ -29,7 +29,7 @@ export const PROGRAM_CATEGORIES = [
   {
     id: 'recent',
     name: 'אחרונות',
-    empty: 'עוד לא יצרתם תוכנית משלכם. מתחילים בכפתור שלמטה.',
+    empty: 'עוד לא יצרתם תוכנית משלכם. מתחילים בכפתור הפלוס.',
     filter: (programs) =>
       programs
         .filter((program) => !isStarter(program))

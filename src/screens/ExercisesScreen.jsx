@@ -14,7 +14,7 @@ export default function ExercisesScreen({
   onToggleSelected,
   onClearSelected,
   onStartSelected,
-  onCreateProgram,
+  onCreateProgram, // לא בממשק החדש: שם יוצרים רק מהתוכניות
   onStartExercise,
   hidden,
   isVisible,
@@ -110,9 +110,11 @@ export default function ExercisesScreen({
           >
             התחלת אימון מהיר
           </button>
-          <button type="button" className="btn action-bar__primary" onClick={onCreateProgram}>
-            + יצירת תוכנית מהבחירה
-          </button>
+          {onCreateProgram && (
+            <button type="button" className="btn action-bar__primary" onClick={onCreateProgram}>
+              + יצירת תוכנית מהבחירה
+            </button>
+          )}
           <button type="button" className="btn action-bar__secondary" onClick={onClearSelected}>
             ניקוי
           </button>

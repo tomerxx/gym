@@ -8,6 +8,7 @@ import {
   Disc3,
   Drum,
   Dumbbell,
+  Ellipsis,
   Flame,
   Guitar,
   Headphones,
@@ -18,7 +19,9 @@ import {
   Move3d,
   Music,
   PersonStanding,
+  Play,
   Radio,
+  Settings,
   Sparkles,
   Users,
   Weight,
@@ -44,6 +47,10 @@ export const SECTIONS = {
   music: { Icon: Music, tint: MINT },
   sensors: { Icon: Move3d, tint: SKY },
   account: { Icon: CircleUser, tint: SAND },
+  settings: { Icon: Settings, tint: SKY },
+  // רק בממשק החדש
+  home: { Icon: Play, tint: MINT },
+  more: { Icon: Ellipsis, tint: VIOLET },
 };
 
 export const COACH_TINT = SAND;

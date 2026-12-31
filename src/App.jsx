@@ -5,6 +5,13 @@ import Header from './components/Header.jsx';
 import MobileHeader from './components/MobileHeader.jsx';
 import RepFollow from './components/RepFollow.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
+import {
+  activeTab,
+  knownScreen,
+  loadNewInterface,
+  parentOf,
+  saveNewInterface,
+} from './data/interface.js';
 import { loadState, saveState } from './data/storage.js';
 import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
 import { logWorkout } from './data/workoutLog.js';
@@ -17,11 +24,15 @@ import DanceInvite from './dance/DanceInvite.jsx';
 import AccountScreen from './screens/AccountScreen.jsx';
 import AerobicScreen from './screens/AerobicScreen.jsx';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
+import CreateScreen from './screens/CreateScreen.jsx';
 import ExercisesScreen from './screens/ExercisesScreen.jsx';
+import HomeScreen from './screens/HomeScreen.jsx';
+import MoreScreen from './screens/MoreScreen.jsx';
 import MusicScreen from './screens/MusicScreen.jsx';
 import ProgramEditorScreen from './screens/ProgramEditorScreen.jsx';
 import ProgramsScreen from './screens/ProgramsScreen.jsx';
 import SensorsScreen from './screens/SensorsScreen.jsx';
+import SettingsScreen from './screens/SettingsScreen.jsx';
 import SummaryScreen from './screens/SummaryScreen.jsx';
 import TraineesScreen from './screens/TraineesScreen.jsx';
 import UsersScreen from './screens/UsersScreen.jsx';
@@ -39,11 +50,11 @@ import { useMotionSender } from './motion/useMotionSender.js';
 import './styles/mobile.css';
 
 // המסכים של התפריט הראשי
-const TABS = ['programs', 'exercises', 'aerobic', 'body', 'trainees', 'music', 'sensors', 'account'];
+const TABS = ['programs', 'exercises', 'aerobic', 'body', 'trainees', 'music', 'sensors', 'account', 'settings'];
 
 const EMPTY_DRAFT = { id: null, name: '', exerciseIds: [] };
 
-// כמה לחיצות "חזרה" יש מהמסך הנוכחי עד רשימת התוכניות, שהיא המסך הראשי
+// כמה לחיצות "חזרה" יש מהמסך הנוכחי עד המסך הראשי
 function getDepth({
   screen,
   workout,
@@ -52,16 +63,22 @@ function getDepth({
   editorReturnTo,
   managing,
   managingExercises,
+  newInterface,
 }) {
+  const inMore = newInterface ? 2 : 1;
   const depths = {
-    programs: Number(managing),
-    exercises: 1 + Number(managingExercises),
+    home: 0,
+    more: 1,
+    create: 2,
+    programs: Number(newInterface) + Number(managing),
+    exercises: inMore + Number(managingExercises),
     aerobic: 1,
     body: 1,
-    trainees: 1,
-    music: 1,
-    sensors: 1,
-    account: 1,
+    trainees: inMore,
+    music: inMore,
+    sensors: inMore,
+    account: inMore,
+    settings: inMore,
   };
 
   if (screen === 'workout') return depths[workout.returnTo] + 1 + workout.index;
@@ -87,8 +104,14 @@ export default function App() {
   const [categoryId, setCategoryId] = useState('all');
   const [hidden, setHidden] = useState(initial.hidden);
 
-  // 'programs' | 'exercises' | 'aerobic' | 'body' | 'trainees' | 'music' | 'sensors' | 'account' | 'editor' | 'users' | 'workout' | 'summary'
-  const [screen, setScreen] = useState('programs');
+  const [newInterface, setNewInterface] = useState(loadNewInterface);
+  const homeScreen = newInterface ? 'home' : 'programs';
+  // 'programs' | 'exercises' | 'aerobic' | 'body' | 'trainees' | 'music' | 'sensors' | 'account' | 'settings'
+  // | 'editor' | 'users' | 'workout' | 'summary', ובממשק החדש גם 'home' | 'more' | 'create'
+  const [openScreen, setScreen] = useState(homeScreen);
+  const screen = knownScreen(openScreen, newInterface);
+  // המסך האחרון שנפתח מתוך "עוד", כדי שהפוקוס יחזור אליו
+  const [lastMoreId, setLastMoreId] = useState(null);
   const [filter, setFilter] = useState({ muscle: MUSCLE_GROUPS[0].id, equipment: 'all' });
   const [lastExerciseId, setLastExerciseId] = useState(null);
   // תרגילים שנבחרו לאימון מהיר, לפי סדר הבחירה
@@ -202,11 +225,11 @@ export default function App() {
     fast: broadcasting,
   });
 
-  // מסך החשבון לא משודר: הטלוויזיה נשארת במסך שהייתה בו
+  // החשבון וההגדרות לא משודרים: הטלוויזיה נשארת במסך שהייתה בו
   const view =
     mobile &&
     JSON.stringify({
-      screen: screen === 'account' ? null : screen,
+      screen: ['account', 'settings'].includes(screen) ? null : screen,
       radio: !radio.idle && {
         stationId: radio.stationId,
         playing: radio.status !== 'paused',
@@ -399,16 +422,18 @@ export default function App() {
       programName,
       returnTo,
     };
-    if (programName) {
+    // במסך הראשי החדש מתחילים בלחיצה אחת. עם כמה מתאמנים צריך לבחור מי
+    const solo = returnTo === 'home' && listedIds.length === 1;
+    if (programName && !solo) {
       setPendingWorkout(nextWorkout);
       setScreen('users');
     } else {
-      beginWorkout(nextWorkout);
+      beginWorkout(nextWorkout, solo ? listedIds : undefined);
     }
   };
 
-  const beginWorkout = (nextWorkout) => {
-    setWorkout({ ...nextWorkout, userIds: activeUsers.map(({ id }) => id) });
+  const beginWorkout = (nextWorkout, userIds = activeUsers.map(({ id }) => id)) => {
+    setWorkout({ ...nextWorkout, userIds });
     if (nextWorkout.programName && nextWorkout.returnTo === 'exercises') setQuickIds([]);
     setScreen('workout');
   };
@@ -484,18 +509,19 @@ export default function App() {
   const endWorkout = () => {
     recordWorkout(workout.completedIds);
     setWorkout(null);
-    setScreen('programs');
+    setScreen(homeScreen);
   };
 
   const navigate = (target) => {
     setOpenedExerciseId(null);
     setManagingPrograms(false);
     setManagingExercises(false);
+    setLastMoreId(activeTab(target) === 'more' ? target : null);
     setScreen(target);
   };
 
   const goBack = () => {
-    if (screen === 'programs') {
+    if (screen === 'programs' && managingPrograms) {
       setManagingPrograms(false);
     } else if (screen === 'workout' && workout.index > 0) {
       setWorkout({ ...workout, index: workout.index - 1 });
@@ -511,7 +537,7 @@ export default function App() {
     } else if (screen === 'summary') {
       setScreen(summary.returnTo);
     } else {
-      setScreen('programs');
+      setScreen(parentOf(screen, newInterface));
     }
   };
 
@@ -567,6 +593,7 @@ export default function App() {
     editorReturnTo,
     managing: managingPrograms,
     managingExercises,
+    newInterface,
   });
   useTvNavigation({ rootRef, view: screen, depth, onBack: goBack, mobile, remoteCount });
 
@@ -574,7 +601,7 @@ export default function App() {
   const appClass = [
     'app',
     mobile && 'app--mobile',
-    mobile && TABS.includes(screen) && 'app--with-nav',
+    mobile && (newInterface ? activeTab(screen) : TABS.includes(screen)) && 'app--with-nav',
   ]
     .filter(Boolean)
     .join(' ');
@@ -584,6 +611,7 @@ export default function App() {
       {/* העורך תופס את כל המסך, עם כותרת משלו */}
       {screen !== 'editor' && (
         <ScreenHeader
+          newInterface={newInterface}
           screen={screen}
           programCount={programs.length}
           stationId={radio.stationId}
@@ -621,8 +649,10 @@ export default function App() {
           onStartSelected={() => {
             startWorkout(visibleQuickIds, 'exercises', 'אימון מהיר');
           }}
-          onCreateProgram={() =>
-            openEditor({ ...EMPTY_DRAFT, exerciseIds: visibleQuickIds }, 'exercises')
+          onCreateProgram={
+            newInterface
+              ? null
+              : () => openEditor({ ...EMPTY_DRAFT, exerciseIds: visibleQuickIds }, 'exercises')
           }
           hidden={hidden}
           isVisible={isVisible}
@@ -714,6 +744,35 @@ export default function App() {
 
       {screen === 'account' && <AccountScreen cloud={cloud} />}
 
+      {screen === 'settings' && (
+        <SettingsScreen
+          newInterface={newInterface}
+          onNewInterfaceChange={(on) => {
+            saveNewInterface(on);
+            setNewInterface(on);
+          }}
+        />
+      )}
+
+      {screen === 'home' && (
+        <HomeScreen
+          programs={programs}
+          favoriteIds={favoriteIds}
+          isVisible={isVisible}
+          onStart={(program) => startWorkout(program.exerciseIds, 'home', program.name, program.id)}
+          onAll={() => navigate('programs')}
+        />
+      )}
+
+      {screen === 'more' && <MoreScreen lastId={lastMoreId} onNavigate={navigate} />}
+
+      {screen === 'create' && (
+        <CreateScreen
+          onBody={() => navigate('body')}
+          onManual={() => openEditor(draft.id ? EMPTY_DRAFT : draft, 'create')}
+        />
+      )}
+
       {screen === 'users' && (
         <UsersScreen
           users={getUsers(listedIds)}
@@ -756,6 +815,7 @@ export default function App() {
       {screen === 'programs' && (
         <ProgramsScreen
           mobile={mobile}
+          newInterface={newInterface}
           programs={programs}
           categoryId={categoryId}
           onCategoryChange={setCategoryId}
@@ -778,7 +838,11 @@ export default function App() {
             setSelectedProgramId(program.id);
             startWorkout(program.exerciseIds, 'programs', program.name, program.id);
           }}
-          onCreate={() => openEditor(draft.id ? EMPTY_DRAFT : draft, 'programs')}
+          onCreate={() =>
+            newInterface
+              ? navigate('create')
+              : openEditor(draft.id ? EMPTY_DRAFT : draft, 'programs')
+          }
           // חזרה לעריכה שלא נשמרה ממשיכה מאותה נקודה
           onEdit={(program) =>
             openEditor(draft.id === program.id ? draft : program, 'programs')
