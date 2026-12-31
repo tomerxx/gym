@@ -115,8 +115,10 @@
   grid-template-columns: repeat(6, 1fr);
   height: var(--nav-height);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--border);
-  background-color: var(--surface);
+  /* בהיר מהתוכן, עם זוהר עדין כלפי מעלה, כדי שלא ייבלע ברקע */
+  border-top: 1px solid rgb(56 189 248 / 55%);
+  background: linear-gradient(#25507a, #1b3557);
+  box-shadow: 0 -4px 22px rgb(56 189 248 / 28%);
 }
 
 .mobile-nav__tab {
@@ -128,7 +130,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--text-muted);
+  color: var(--text-soft);
   font-size: 13px;
   font-weight: 700;
 }
