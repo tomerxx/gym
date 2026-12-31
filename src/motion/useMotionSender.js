@@ -18,6 +18,7 @@ export const MOTION_ERRORS = {
  * exerciseId - התרגיל הנוכחי באימון, או null. הספירה מתחילה מחדש כשהוא מתחלף
  * count  - החזרות שנספרו בו
  * mode - 'phone' | 'guess' (הטלפון גם מזהה את התרגיל) | 'dance' (הדמות רוקדת)
+ * lesson - הדמות רוקדת יחד עם המדריכה
  * danceStep - השלב בכיול של הדמות: 'down' | 'point' | 'on'
  * status - 'off' | 'connecting' | 'on'
  * error  - null | 'sensors' | 'tv' | 'network' | 'closed'
@@ -28,6 +29,7 @@ export function useMotionSender(link, exerciseId) {
   const [count, setCount] = useState(0);
   const [mode, setMode] = useState('phone');
   const [danceStep, setDanceStep] = useState('down');
+  const [lesson, setLesson] = useState(false);
   const session = useRef(null);
   const exerciseRef = useRef(exerciseId);
   exerciseRef.current = exerciseId;
@@ -54,9 +56,15 @@ export function useMotionSender(link, exerciseId) {
     if (session.current?.sensors) applyMode(session.current, next, side);
   };
 
+  const changeLesson = (next) => {
+    setLesson(next);
+    session.current?.sensors?.setLesson(next);
+  };
+
   /** side - היד שעליה הטלפון, רק ב-'dance' */
   const start = async (nextMode = 'phone', side = null) => {
     stop();
+    setLesson(false); // מתחילים בלי המדריכה, עד שקוראים לה
     setMode(nextMode);
     const abort = new AbortController();
     const cleanups = [];
@@ -121,6 +129,8 @@ export function useMotionSender(link, exerciseId) {
     count,
     mode,
     danceStep,
+    lesson,
+    setLesson: changeLesson,
     start,
     setMode: changeMode,
     stop: () => stop(),

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Star } from 'lucide-react';
 import '../styles/dance.css';
 
 const STEPS = {
@@ -6,21 +7,59 @@ const STEPS = {
   point: { title: 'מצביעים עם היד לטלוויזיה', hint: 'ולא זזים, עד הצפצוף הארוך' },
 };
 
+const PRAISE = ['ננסה שוב בפעם הבאה', 'כמעט!', 'יפה מאוד!', 'מושלם!'];
+
+const Stars = ({ count }) => (
+  <span className="dance__stars" aria-label={`${count} כוכבים מתוך 3`}>
+    {[1, 2, 3].map((n) => (
+      <Star key={n} className={n <= count ? 'dance__star--full' : ''} aria-hidden="true" />
+    ))}
+  </span>
+);
+
+/** השם של התנועה, הציון של הקודמת וסך הכוכבים. */
+function LessonInfo({ move }) {
+  return (
+    <>
+      {/* key חדש בכל תנועה מפעיל מחדש את ההופעה */}
+      <div key={move.name} className="dance__title dance__title--new">
+        {move.name}
+      </div>
+      <div className="dance__hint">הבא: {move.next}</div>
+      {move.stars !== null && (
+        <div key={`${move.name}-stars`} className="dance__result dance__title--new">
+          <Stars count={move.stars} />
+          {PRAISE[move.stars]}
+        </div>
+      )}
+      <div className="dance__total">
+        <Star className="dance__star--full" aria-hidden="true" />
+        {move.total}
+      </div>
+    </>
+  );
+}
+
 /** הטלוויזיה: הדמות שרוקדת עם מי שמחזיק את הטלפון. step - 'down' | 'point' | 'on' */
 export default function DanceView({ subscribe, step, live }) {
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
   const [cheer, setCheer] = useState(false);
+  const [move, setMove] = useState(null); // התנועה בשיעור
+  const [lesson, setLesson] = useState(false);
 
   useEffect(() => {
     let active = true;
     let scene = null;
     import('./danceScene.js')
       .then(({ createDanceScene }) => {
-        if (active) scene = createDanceScene(ref.current);
+        if (active) scene = createDanceScene(ref.current, setMove);
       })
       .catch(() => active && setFailed(true));
-    const unsubscribe = subscribe((pose) => scene?.setPose(pose));
+    const unsubscribe = subscribe((pose) => {
+      scene?.setPose(pose);
+      if (pose?.dance) setLesson(Boolean(pose.dance.lesson));
+    });
     return () => {
       active = false;
       unsubscribe();
@@ -49,7 +88,9 @@ export default function DanceView({ subscribe, step, live }) {
             <div className="dance__hint">{guide.hint}</div>
           </>
         )}
-        {live && !guide && cheer && <div className="dance__title">רוקדים!</div>}
+        {live && !guide && lesson && !move && <div className="dance__title">המדריכה מגיעה!</div>}
+        {live && !guide && lesson && move && <LessonInfo move={move} />}
+        {live && !guide && !lesson && cheer && <div className="dance__title">רוקדים!</div>}
       </div>
     </main>
   );

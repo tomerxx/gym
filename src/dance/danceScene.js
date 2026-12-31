@@ -1,6 +1,5 @@
 import {
   AmbientLight,
-  CircleGeometry,
   Color,
   DirectionalLight,
   InstancedMesh,
@@ -14,10 +13,16 @@ import {
   WebGLRenderer,
 } from 'three';
 import { createCharacter } from './character.js';
+import { createFatigue } from './fatigue.js';
 import { createGroove } from './groove.js';
+import { createLesson } from './lesson.js';
+import { moveBody } from './moveBody.js';
 
-const HIP_HEIGHT = 1.2;
-const ANKLE = 0.2;
+const GIRL_X = -3;
+const BACKSTAGE_X = -7.5;
+const WALK_SPEED = 2.6;
+const GREET_SECONDS = 1.8;
+const BOY_X = 0.55; // בשיעור. מימינו מקום לשם התנועה
 const TILES = 10;
 const FOLLOW = 20; // כמה היד צמודה לטלפון
 const OTHER_FOLLOW = 7; // היד השנייה מתעכבת קצת, כדי שלא תיראה כמו מראה מושלמת
@@ -27,6 +32,8 @@ const UP = new Vector3(0, 1, 0);
 const TILE_COLORS = ['#7c3aed', '#db2777', '#0284c7', '#0d9488'].map((color) => new Color(color));
 
 const ARM_DOWN = new Vector3(0.12, -1, 0.1).normalize();
+const LYING_LOW = { arm: [-0.3, 1, 0.3], upper: [-0.15, 0.9, 0.5] };
+const LYING_HIGH = { arm: [0.45, -0.6, 0.55], upper: [0.05, -0.75, 0.75] };
 const ARM_POINT = new Vector3(0, 0.05, 1).normalize();
 
 /** רצפת ריקודים שמהבהבת בקצב */
@@ -60,10 +67,11 @@ function createFloor() {
 }
 
 /**
- * הדמות הרוקדת. setPose(pose) מקבל את מה שהטלפון שולח, ו-null כשאין חיבור.
+ * הדמות הרוקדת, ובשיעור גם המדריכה. setPose(pose) מקבל את מה שהטלפון שולח, ו-null כשאין חיבור.
  * היד עם הטלפון זזה לפי החיישנים, וגם הסיבוב של הגוף. כל השאר מומצא, לפי הקצב והעוצמה.
+ * onLesson - ראו createLesson. מקבל null כשאין שיעור
  */
-export function createDanceScene(container) {
+export function createDanceScene(container, onLesson) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   container.append(renderer.domElement);
@@ -77,15 +85,18 @@ export function createDanceScene(container) {
   const back = new DirectionalLight('#a78bfa', 2);
   back.position.set(-4, 3, -4);
   const { floor, update: updateFloor } = createFloor();
-  const shadow = new Mesh(
-    new CircleGeometry(0.85, 36).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ color: '#020617', transparent: true, opacity: 0.6 })
-  );
-  shadow.position.y = 0.01;
-  const character = createCharacter();
-  scene.add(new AmbientLight('#ffffff', 1.5), key, back, floor, shadow, character.root);
+  const boy = createCharacter('boy');
+  const girl = createCharacter('girl');
+  girl.root.position.x = BACKSTAGE_X;
+  girl.root.visible = false;
+  scene.add(new AmbientLight('#ffffff', 1.5), key, back, floor, boy.root, girl.root);
 
   const groove = createGroove();
+  const fatigue = createFatigue();
+  let resting = false; // עייף, ולכן לא עוקב אחרי הטלפון
+  let lesson = null;
+  let wanted = false; // קראו למדריכה
+  let greeting = 0;
   let strength = 0;
   let step = 'down';
   let side = 1; // הצד במסך של היד עם הטלפון
@@ -97,8 +108,7 @@ export function createDanceScene(container) {
   const other = ARM_DOWN.clone();
   const wish = new Vector3();
   const look = new Vector3();
-  const foot = new Vector3();
-  let energy = 0;
+  const girlArm = new Vector3();
   let turn = 0;
   let height = 0;
   let speed = 0;
@@ -110,69 +120,137 @@ export function createDanceScene(container) {
     arm.normalize();
   };
 
+  const endLesson = () => {
+    greeting = 0;
+    if (!lesson) return;
+    lesson = null;
+    onLesson(null);
+  };
+
+  /** נכנסת לבמה, אומרת שלום ומתחילה ללמד. כשהשיעור נגמר היא יוצאת */
+  const animateGirl = (seconds, guide) => {
+    const { root } = girl;
+    const goal = wanted ? GIRL_X : BACKSTAGE_X;
+    const distance = goal - root.position.x;
+    root.visible = wanted || distance !== 0;
+    if (!root.visible) return;
+
+    if (distance) {
+      const direction = Math.sign(distance);
+      root.position.x += direction * Math.min(WALK_SPEED * seconds, Math.abs(distance));
+      root.rotation.y = direction * 1.2;
+      for (const s of [1, -1]) {
+        girl.setArm(s, girlArm.set(s * 0.25, -0.75, s * Math.sin(time * 9) * 0.8).normalize());
+      }
+      moveBody(girl, { time, phase: time * 2.9, groovy: 0.55 });
+      girl.setFace(time, 0.5, look.set(0, 0, 0));
+      return;
+    }
+    if (!guide) {
+      // מנופפת לשלום. גם מחכה ככה אם התלמיד נח
+      greeting += seconds;
+      const waving = greeting < GREET_SECONDS;
+      root.rotation.y = 0;
+      girl.setArm(-1, girlArm.set(-ARM_DOWN.x - 0.1, ARM_DOWN.y, ARM_DOWN.z).normalize());
+      if (waving) girlArm.set(0.15 + Math.sin(time * 11) * 0.5, 1, 0.1).normalize();
+      else girlArm.set(ARM_DOWN.x + 0.1, ARM_DOWN.y, ARM_DOWN.z).normalize();
+      girl.setArm(1, girlArm);
+      moveBody(girl, { time, phase: time * 1.5, groovy: 0.12 });
+      girl.setFace(time, waving ? 0.6 : 0.3, look.set(waving ? 0 : 1, 0, 0));
+      return;
+    }
+    for (const s of [1, -1]) girl.setArm(s, guide.arms[s], guide.upper(s), guide.stretch);
+    root.rotation.y = (guide.spin * Math.PI) / 180;
+    moveBody(girl, {
+      time,
+      phase: guide.beat,
+      groovy: 0.8,
+      height: guide.jump ? Math.abs(Math.sin(guide.beat * Math.PI)) * 0.45 : 0,
+    });
+    girl.setFace(time, 0.35 + guide.match * 0.5, look.set(0.5, 0, 0)); // מסתכלת על התלמיד
+  };
+
+  /** מנגב את המצח, ואז שוכב על הצד: יד אחת מתחת לראש והשנייה על הבטן */
+  const animateTired = (seconds, { stage, fall }) => {
+    const wiping = stage === 'wipe';
+    const lying = fall > 0.25;
+    const pose = (s) => {
+      if (lying) return s === 1 ? LYING_LOW : LYING_HIGH;
+      if (wiping && s === side) {
+        return {
+          arm: [-s * (0.8 + Math.sin(time * 6) * 0.14), 0.5, 0.3],
+          upper: [s * 0.55, 0.75, 0.42],
+          stretch: 1.5,
+        };
+      }
+      return { arm: [s * 0.1, -1, 0.35] };
+    };
+    for (const [s, arm] of [[side, local], [-side, other]]) {
+      const { arm: to, upper, stretch } = pose(s);
+      follow(arm, wish.fromArray(to).normalize(), 9, seconds);
+      boy.setArm(s, arm, upper, stretch);
+    }
+    lead.copy(local).applyAxisAngle(UP, spin); // כשקמים היד ממשיכה מכאן
+    moveBody(boy, { time, phase: 0, groovy: 0, slump: 1, fall });
+    boy.setFace(time, 0, look.set(0, wiping ? 0.4 : 0, 0), true);
+  };
+
   const animate = (seconds) => {
     time += seconds;
     const dancing = step === 'on';
     const beat = groove.add(dancing ? strength : 0, seconds);
-    energy = dancing ? beat.energy : 0;
-    const swing = Math.sin(beat.phase * Math.PI); // צד אחר בכל פעימה
-    const bounce = Math.abs(Math.cos(beat.phase * Math.PI));
+    const energy = dancing ? beat.energy : 0;
     const groovy = Math.min(energy * 2.5, 1);
 
-    follow(lead, target, FOLLOW, seconds);
+    if (!resting) follow(lead, target, FOLLOW, seconds);
     spin += (spinTarget - spin) * (1 - Math.exp(-SPIN_FOLLOW * seconds));
-    character.root.rotation.y = spin;
+    boy.root.rotation.y = spin;
     local.copy(lead).applyAxisAngle(UP, -spin);
+
+    const tired = fatigue.update(seconds, energy);
+    resting = dancing && tired.stage !== 'fresh';
+    if (wanted && dancing && !lesson && greeting > GREET_SECONDS) lesson = createLesson(onLesson);
+    const guide =
+      dancing && lesson && !resting
+        ? lesson.update(seconds, { arm: local, side, spin: (spinTarget * 180) / Math.PI, energy })
+        : null;
+    animateGirl(seconds, guide);
+    const { position } = boy.root;
+    position.x += ((wanted ? BOY_X : 0) - position.x) * (1 - Math.exp(-2.5 * seconds));
+
+    if (resting) {
+      height = 0;
+      animateTired(seconds, tired);
+      updateFloor(beat.phase, 0.2);
+      return;
+    }
+
     // היד השנייה: תמונת מראה, ועם העוצמה גם תנועה משלה
-    wish.set(-local.x, local.y, local.z);
     if (dancing) {
+      wish.set(-local.x, local.y, local.z);
       wish.y += Math.sin(beat.phase * Math.PI + 1) * 0.55 * groovy;
       wish.x += Math.cos(beat.phase * Math.PI) * 0.35 * groovy;
+      // מי שמחקה טוב את המדריכה, גם היד השנייה שלו עושה את מה שצריך
+      if (guide) wish.normalize().lerp(guide.arms[-side], Math.min(guide.match * 1.4, 1));
     } else {
       wish.set(-side * ARM_DOWN.x, ARM_DOWN.y, ARM_DOWN.z);
     }
     follow(other, wish.normalize(), OTHER_FOLLOW, seconds);
-    character.setArm(side, local);
-    character.setArm(-side, other);
+    boy.setArm(side, local);
+    boy.setArm(-side, other);
 
     if (dancing && beat.jump && height === 0) speed = 3.4;
     speed -= GRAVITY * seconds;
     height = Math.max(0, height + speed * seconds);
     if (height === 0) speed = 0;
 
-    const { body, head } = character;
     turn += ((dancing ? local.x * 0.3 : 0) - turn) * (1 - Math.exp(-5 * seconds));
-    const breath = Math.sin(time * 1.8) * 0.012;
-    body.position.set(
-      swing * 0.2 * groovy,
-      HIP_HEIGHT - 0.06 - (1 - bounce) * 0.2 * groovy + breath + height,
-      0
-    );
-    body.rotation.set(0.05 * groovy, turn + swing * 0.16 * groovy, -swing * 0.1 * groovy);
-    head.rotation.set(
-      (1 - bounce) * 0.22 * groovy - 0.04,
-      dancing && energy < 0.06 ? Math.sin(time * 0.7) * 0.35 : turn * 0.4,
-      swing * 0.2 * groovy
-    );
-
-    for (const footSide of [-1, 1]) {
-      // בכל פעימה רגל אחרת עולה
-      const lift = Math.max(0, swing * footSide) * groovy;
-      // כשמשתעממים, תופפים ברגל
-      const tap = dancing && energy < 0.06 && footSide === 1 ? Math.max(0, Math.sin(time * 7)) * 0.05 : 0;
-      foot.set(
-        footSide * (0.3 + groovy * 0.1) + swing * 0.05 * groovy,
-        ANKLE + lift * 0.34 + tap + height,
-        0.05 + lift * 0.22
-      );
-      character.setFoot(footSide, foot);
-    }
-
+    const bored = dancing && energy < 0.06;
+    moveBody(boy, { time, phase: guide ? guide.beat : beat.phase, groovy, turn, height, bored });
     look.set(local.x * 0.8, dancing ? local.y * 0.6 : 0, 0);
-    character.setFace(time, dancing ? Math.max(energy, 0) : 0.2, look);
-    shadow.position.x = body.position.x;
-    shadow.scale.setScalar(1 - Math.min(height * 0.4, 0.5));
-    updateFloor(beat.phase, 0.25 + energy * 0.75);
+    if (guide && bored) look.set(-1, 0, 0); // מציץ במדריכה
+    boy.setFace(time, dancing ? energy : 0.2, look);
+    updateFloor(guide ? guide.beat : beat.phase, guide ? 0.7 : 0.25 + energy * 0.75);
   };
 
   const resize = () => {
@@ -202,6 +280,8 @@ export function createDanceScene(container) {
       step = pose.dance.step;
       side = pose.dance.side === 'left' ? -1 : 1;
       spinTarget = (-(pose.dance.spin ?? 0) * Math.PI) / 180; // במראה הסיבוב הפוך
+      wanted = Boolean(pose.dance.lesson) && step === 'on';
+      if (!wanted) endLesson();
       // בזמן הכיול הדמות מדגימה את התנוחה
       if (step === 'down') target.set(side * ARM_DOWN.x, ARM_DOWN.y, ARM_DOWN.z);
       else if (step === 'point') target.copy(ARM_POINT);
