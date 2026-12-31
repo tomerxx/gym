@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Crosshair, Move3d, PersonStanding } from 'lucide-react';
+import { Crosshair, GraduationCap, Move3d, PersonStanding } from 'lucide-react';
 import '../styles/dance.css';
 
 const SIDE_KEY = 'home_gym_dance_side';
@@ -13,8 +13,11 @@ const loadSide = () => (localStorage.getItem(SIDE_KEY) === 'left' ? 'left' : 'ri
 const STEP_HINTS = {
   down: 'מורידים את היד לצד הגוף ולא זזים, עד הצפצוף.',
   point: 'מצביעים עם היד ישר לטלוויזיה ולא זזים, עד הצפצוף הארוך.',
-  on: 'רוקדים! אם היד של הדמות פונה לכיוון לא נכון, לוחצים "כיול מחדש".',
+  on: 'רוקדים! "ללמוד ריקוד" קורא למדריכה לבמה. אם היד של הדמות פונה לכיוון לא נכון, לוחצים "כיול מחדש".',
 };
+
+const LESSON_HINT =
+  'מחקים את המדריכה, כמו מול מראה. מקבלים כוכבים לפי היד עם הטלפון ולפי הסיבובים.';
 
 /** הבחירה של היד וההפעלה. */
 export function DanceStart({ disabled, onStart }) {
@@ -54,16 +57,25 @@ export function DanceStart({ disabled, onStart }) {
 
 /** הטלפון בזמן שהדמות רוקדת. */
 export default function DanceRemote({ motion }) {
-  const { danceStep, setMode, stop } = motion;
+  const { danceStep, lesson, setLesson, setMode, stop } = motion;
   return (
     <main className="panel sensors-remote">
       <h1 className="dance-remote__title">דמות רוקדת</h1>
       <p className="sensors-remote__hint" role="status">
-        {STEP_HINTS[danceStep]}
+        {danceStep === 'on' && lesson ? LESSON_HINT : STEP_HINTS[danceStep]}
       </p>
       <button
         type="button"
         className="btn sensors-remote__main"
+        disabled={danceStep !== 'on'}
+        onClick={() => setLesson(!lesson)}
+      >
+        {lesson ? <PersonStanding aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}
+        {lesson ? 'סיום השיעור' : 'ללמוד ריקוד'}
+      </button>
+      <button
+        type="button"
+        className="btn sensors-remote__secondary"
         onClick={() => setMode('dance', loadSide())}
       >
         <Crosshair aria-hidden="true" />

@@ -121,6 +121,7 @@ export function startSensors(onRep) {
   const recognizer = createRecognizer();
   let guessing = false;
   let arm = null;
+  let lesson = false;
   let lastMatrix = null;
   let resolveReady;
   let rejectReady;
@@ -172,7 +173,7 @@ export function startSensors(onRep) {
         reps,
         set,
         guess: guessing ? recognizer.getGuess() : null,
-        dance: arm?.read() ?? null,
+        dance: arm && { ...arm.read(), lesson },
       };
     },
     /** הכיוון הנוכחי של הטלפון הופך לכיוון של הטלוויזיה */
@@ -199,6 +200,10 @@ export function startSensors(onRep) {
     /** הדמות הרוקדת. side - היד שעליה הטלפון, או null לכיבוי. onStep(step) נקראת בכל שלב בכיול */
     setDance(side, onStep) {
       arm = side && createArmTracker(side, onStep);
+    },
+    /** השיעור עם המדריכה, או ריקוד חופשי */
+    setLesson(next) {
+      lesson = next;
     },
     resetReps() {
       recognizer.reset();
