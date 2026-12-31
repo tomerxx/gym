@@ -7,9 +7,11 @@ const isHls = (url) => /\.m3u8(\?|$)/.test(url);
 
 /**
  * נגן הרדיו. הוא חי ב-App ולא במסך, ולכן המוזיקה ממשיכה בזמן מעבר בין מסכים ובאימון.
+ * muted - המוזיקה מתנגנת בטלוויזיה: הכפתורים עובדים כרגיל, אבל בלי צליל במכשיר הזה.
+ *   כשזה נגמר המכשיר נשאר מושהה, כדי שלא יתחיל לנגן יחד עם הטלוויזיה
  * status - 'idle' (לא נבחרה תחנה) | 'loading' | 'playing' | 'paused' | 'error'
  */
-export function useRadio({ pauseWhenHidden }) {
+export function useRadio({ pauseWhenHidden, muted = false }) {
   const [stationId, setStationId] = useState(null);
   const [status, setStatus] = useState('idle');
   const audioRef = useRef(null);
@@ -18,6 +20,10 @@ export function useRadio({ pauseWhenHidden }) {
   const hlsRef = useRef(null);
   const attempt = useRef(0); // מזהה ניסיון החיבור האחרון, כדי להתעלם מטעינה שהתחלפה באמצע
   const onBroken = useRef(() => {});
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  // ההשהיה באה מסוף השידור ולא מהמשתמש, ולכן אסור לשלוח אותה לטלוויזיה
+  const [leftOnTv, setLeftOnTv] = useState(false);
   const blocked = useRef(false); // הדפדפן חסם ניגון שהתחיל בלי לחיצה
 
   const disconnect = useCallback(() => {
@@ -38,6 +44,10 @@ export function useRadio({ pauseWhenHidden }) {
     const { url } = findStation(id);
     disconnect();
     blocked.current = false;
+    if (mutedRef.current) {
+      setStatus('playing');
+      return;
+    }
     const thisAttempt = attempt.current;
     setStatus('loading');
     const audio = audioRef.current;
@@ -77,6 +87,7 @@ export function useRadio({ pauseWhenHidden }) {
   const play = (id) => {
     current.current = id;
     retry.current.count = 0;
+    setLeftOnTv(false);
     setStationId(id);
     // הגיע מהטלפון כשהאפליקציה ברקע: יתחיל כשחוזרים אליה
     if (pauseWhenHidden && document.hidden) setStatus('loading');
@@ -86,8 +97,19 @@ export function useRadio({ pauseWhenHidden }) {
   const pause = () => {
     current.current = null;
     disconnect();
+    setLeftOnTv(false);
     setStatus('paused');
   };
+
+  useEffect(() => {
+    if (!current.current) return;
+    if (muted) {
+      connect(); // מנתק את הצליל
+    } else {
+      pause();
+      setLeftOnTv(true);
+    }
+  }, [muted]);
 
   /** מצב שהגיע ממכשיר אחר */
   const applyRemote = ({ stationId: id, playing }) => {
@@ -181,5 +203,5 @@ export function useRadio({ pauseWhenHidden }) {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [pauseWhenHidden, connect, disconnect]);
 
-  return { stationId, status, play, toggle, changeStation, applyRemote };
+  return { stationId, status, play, toggle, changeStation, applyRemote, leftOnTv };
 }

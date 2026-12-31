@@ -78,7 +78,11 @@ export default function MobileHeader({
               onToggle={onToggleMusic}
               onChange={onChangeStation}
             />
-            <NowPlaying stationId={stationId} status={musicStatus} />
+            <NowPlaying
+              stationId={stationId}
+              status={musicStatus}
+              note={broadcast.status === 'on' && musicStatus === 'playing' && 'בטלוויזיה'}
+            />
           </div>
         )}
         <BroadcastBar broadcast={broadcast} />
