@@ -23,7 +23,7 @@ export const PROGRAM_CATEGORIES = [
   {
     id: 'favorites',
     name: 'מועדפות',
-    empty: 'אין עדיין מועדפות. בפרטי התוכנית לוחצים על הלב, והיא תופיע כאן.',
+    empty: 'אין עדיין מועדפות. לוחצים על הלב בכרטיס של תוכנית, והיא תופיע כאן.',
     filter: (programs, favoriteIds) => programs.filter(({ id }) => favoriteIds.includes(id)),
   },
   {

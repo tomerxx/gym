@@ -10,7 +10,6 @@ import '../styles/program-details.css';
 /** פרטי תוכנית. לחיצה על תרגיל פותחת אותו על כל המסך, וכפתור "דלג" מדלג עליו באימון הקרוב. */
 export default function ProgramDetails({
   program,
-  favoriteButton,
   getWeightText,
   isVisible,
   openedExerciseId,
@@ -33,7 +32,6 @@ export default function ProgramDetails({
           {program.name}
         </SectionTitle>
         <p className="program-details__count">{exercises.length} תרגילים</p>
-        {favoriteButton}
       </div>
       {hiddenCount > 0 && (
         <p className="program-details__hidden">

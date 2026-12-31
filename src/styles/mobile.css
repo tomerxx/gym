@@ -215,13 +215,20 @@
   border-color: var(--accent);
 }
 
-.app--mobile .program__select {
+.app--mobile .program__card {
   flex: 1 1 100%;
-  min-height: 84px;
-  padding: 10px 16px;
   border: none;
   border-radius: 0;
   background: none;
+}
+
+.app--mobile .program__select {
+  min-height: 84px;
+  padding: 10px 16px;
+}
+
+.app--mobile .program__card .favorite-button {
+  margin-inline-end: 4px;
 }
 
 .app--mobile .program__name {

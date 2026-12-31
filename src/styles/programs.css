@@ -35,17 +35,29 @@
   margin: 0;
 }
 
+/* הכרטיס: לחיצה עליו בוחרת תוכנית, ובצד שמאל שלו הלב של המועדפות */
+.program__card {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background-color: var(--bg);
+}
+
 .program__select {
   display: flex;
   flex: 1;
+  align-self: stretch;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
   padding: 10px 20px;
-  border: 2px solid var(--border-strong);
-  border-radius: 14px;
-  background-color: var(--bg);
+  border: 0;
+  border-radius: 12px;
+  background: none;
   color: var(--text);
   text-align: start;
 }
@@ -70,7 +82,7 @@
   height: 92px;
 }
 
-.program__select--active {
+.program__card--active {
   border-color: var(--accent);
 }
 
@@ -116,17 +128,17 @@
 .favorite-button {
   display: grid;
   flex: none;
+  /* בגובה הכרטיס: כך חץ למטה בשלט עובר מלב ללב, ולא לכרטיס הבא */
+  align-self: stretch;
   place-items: center;
   min-width: 52px;
-  min-height: 48px;
   padding: 8px 12px;
-  border-color: var(--border-strong);
-  background-color: var(--bg);
+  border-color: transparent;
+  background: none;
   color: var(--text-soft);
 }
 
 .favorite-button--active {
-  border-color: var(--favorite);
   color: var(--favorite);
 }
 
