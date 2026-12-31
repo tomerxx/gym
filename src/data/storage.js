@@ -4,9 +4,9 @@ import { STARTER_PROGRAMS, STARTER_WEIGHTS } from './starterPrograms.js';
 const STORAGE_KEY = 'home_gym_tv_state_v1';
 
 // מעלים את המספר כדי להוסיף תוכניות מוכנות חדשות גם למי שכבר השתמש באתר
-const STARTER_VERSION = 3;
+const STARTER_VERSION = 4;
 // תוכניות שנוספו אחרי גרסה 2. השאר לא חוזרות למי שכבר קיבל אותן ומחק
-const ADDED_IN = { 'starter-phone-reps': 3 };
+const ADDED_IN = { 'starter-phone-reps': 3, 'starter-phone-trio': 4 };
 
 // התוכניות לדוגמה מהגרסה הקודמת. מוחלפות בתוכניות המוכנות רק אם לא נערכו
 const OLD_SAMPLES = [
@@ -107,7 +107,8 @@ function addStarters({ weights, programs, ...rest }) {
     ...rest,
     starterVersion: STARTER_VERSION,
     weights: { ...weights, ...Object.fromEntries(untouched) },
-    programs: [...kept, ...missing],
+    // תוכנית חדשה מופיעה למעלה אצל מי שכבר השתמש באתר
+    programs: known ? [...missing, ...kept] : [...kept, ...missing],
   };
 }
 

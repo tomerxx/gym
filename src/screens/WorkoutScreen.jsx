@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import ExerciseImage from '../components/ExerciseImage.jsx';
 import { MuscleIcon, MuscleLabel } from '../components/Muscle.jsx';
-import { RepDisplay, RepRemote } from '../components/RepCounter.jsx';
+import { PhoneInviteButton } from '../components/RepFollow.jsx';
+import { PhoneWindow, RepDisplay, RepRemote, useAutoNext, useReps } from '../components/RepCounter.jsx';
 import { findExercise } from '../data/exercises.js';
 import { SECTIONS } from '../data/theme.js';
-import { getRepAxis } from '../motion/repExercises.js';
 import '../styles/workout.css';
 
 const WEIGHT_STEP = 5;
@@ -49,11 +49,22 @@ export default function WorkoutScreen({
   subscribe,
   motion,
   onStartReps,
+  phoneInvite, // הטלוויזיה: שליחת החלון לטלפון. null כשאי אפשר
 }) {
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const { exerciseIds, index, completedIds, programName } = workout;
   const exercise = findExercise(exerciseIds[index]);
   const nextExercise = findExercise(exerciseIds[index + 1]);
+  const reps = useReps(subscribe, exercise.id);
+  // המכשיר שמחליט על התרגיל הוא זה שמתקדם: הטלפון כשהוא משדר, והטלוויזיה כשהוא עוקב אחריה
+  useAutoNext({
+    ...(motion
+      ? { active: motion.status === 'on' && motion.mode !== 'follow', count: motion.count }
+      : { active: reps.live && reps.follow, count: reps.count }),
+    exerciseId: exercise.id,
+    isLast: !nextExercise,
+    onNext: onFinishExercise,
+  });
 
   return (
     <main className="workout">
@@ -77,12 +88,14 @@ export default function WorkoutScreen({
             <p className="workout__description">{exercise.description}</p>
           </div>
 
-          {getRepAxis(exercise.id) &&
-            (motion ? (
-              <RepRemote motion={motion} onStart={onStartReps} />
-            ) : (
-              subscribe && <RepDisplay subscribe={subscribe} exerciseId={exercise.id} />
-            ))}
+          {motion && (
+            <RepRemote motion={motion} exerciseId={exercise.id} onStart={onStartReps} />
+          )}
+          {reps.shown && (
+            <RepDisplay reps={reps} exerciseId={exercise.id} isLast={!nextExercise} />
+          )}
+
+          {phoneInvite && !reps.shown && <PhoneInviteButton onSend={phoneInvite} />}
 
           <div className={`weights${users.length > 1 ? ' weights--compact' : ''}`}>
             {users.map((user) => (
@@ -103,6 +116,7 @@ export default function WorkoutScreen({
 
         <div className="workout__media">
           <ExerciseImage key={exercise.id} exercise={exercise} size="large" />
+          {reps.shown && <PhoneWindow subscribe={subscribe} />}
         </div>
       </section>
 

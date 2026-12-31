@@ -24,7 +24,7 @@ async function describe(peer, description) {
 }
 
 /** צד הטלפון. מחזיר { send, close }, או נכשל עם 'tv' כשאין תשובה ו-'network' כשאין חיבור */
-export async function callTv(link, { onClose, signal, workout }) {
+export async function callTv(link, { onClose, onData, signal, workout }) {
   const peer = new RTCPeerConnection(CONFIG);
   // עדכון שאבד לא נשלח שוב: עד שיגיע כבר יהיה חדש ממנו
   const channel = peer.createDataChannel('motion', { ordered: false, maxRetransmits: 0 });
@@ -68,6 +68,7 @@ export async function callTv(link, { onClose, signal, workout }) {
     link.send('motionOffer', {}).catch(() => {});
   }
 
+  channel.onmessage = ({ data }) => onData(JSON.parse(data));
   channel.onclose = () => connected && onClose();
   return {
     send(data) {
@@ -83,16 +84,18 @@ export async function callTv(link, { onClose, signal, workout }) {
   };
 }
 
-/** צד הטלוויזיה: עונה לטלפון שמתקשר, ומעביר את מה שהוא שולח. מחזיר פונקציית עצירה */
+/** צד הטלוויזיה: עונה לטלפון שמתקשר, ומעביר את מה שהוא שולח. מחזיר { send, stop } */
 export function answerPhone(link, onData) {
   let peer = null;
   let currentId = null;
+  let open = null;
 
   const answer = async ({ id, sdp }) => {
     peer?.close();
     const next = new RTCPeerConnection(CONFIG);
     peer = next;
     next.ondatachannel = ({ channel }) => {
+      open = channel;
       channel.onmessage = ({ data }) => peer === next && onData(JSON.parse(data));
     };
     await next.setRemoteDescription({ type: 'offer', sdp });
@@ -106,9 +109,14 @@ export function answerPhone(link, onData) {
     answer(offer).catch(() => {});
   });
 
-  return () => {
-    stopWatching();
-    peer?.close();
-    peer = null;
+  return {
+    send(data) {
+      if (open?.readyState === 'open') open.send(JSON.stringify(data));
+    },
+    stop() {
+      stopWatching();
+      peer?.close();
+      peer = null;
+    },
   };
 }

@@ -18,6 +18,8 @@ export const MOTION_ERRORS = {
  * exerciseId - התרגיל הנוכחי באימון, או null. הספירה מתחילה מחדש כשהוא מתחלף
  * count  - החזרות שנספרו בו
  * mode - 'phone' | 'guess' (הטלפון גם מזהה את התרגיל) | 'dance' (הדמות רוקדת)
+ *        | 'follow' (סופר חזרות באימון שפתוח בטלוויזיה, לפי מה שהיא שולחת)
+ * tv - המצב של האימון בטלוויזיה, רק ב-'follow': { exerciseId, index, total }, או null
  * lesson - הדמות רוקדת יחד עם המדריכה
  * danceStep - השלב בכיול של הדמות: 'down' | 'point' | 'on'
  * status - 'off' | 'connecting' | 'on'
@@ -31,8 +33,10 @@ export function useMotionSender(link, exerciseId) {
   const [danceStep, setDanceStep] = useState('down');
   const [lesson, setLesson] = useState(false);
   const session = useRef(null);
-  const exerciseRef = useRef(exerciseId);
-  exerciseRef.current = exerciseId;
+  const [tv, setTv] = useState(null);
+  const currentId = mode === 'follow' ? (tv?.exerciseId ?? null) : exerciseId;
+  const exerciseRef = useRef(currentId);
+  exerciseRef.current = currentId;
 
   const stop = (reason = null) => {
     session.current?.end();
@@ -66,6 +70,8 @@ export function useMotionSender(link, exerciseId) {
     stop();
     setLesson(false); // מתחילים בלי המדריכה, עד שקוראים לה
     setMode(nextMode);
+    setTv(null);
+    const follow = nextMode === 'follow';
     const abort = new AbortController();
     const cleanups = [];
     const current = {
@@ -89,13 +95,18 @@ export function useMotionSender(link, exerciseId) {
       cleanups.push(sensors.stop);
       await sensors.ready;
       if (abort.signal.aborted) return;
-      const tv = await callTv(link, {
+      const connection = await callTv(link, {
         signal: abort.signal,
         // באימון הטלוויזיה כבר במסך הנכון
-        workout: Boolean(exerciseRef.current),
+        workout: follow || Boolean(exerciseRef.current),
+        onData: (state) => {
+          if (!follow || !state) return;
+          if (state.end) stop();
+          else setTv((prev) => (JSON.stringify(prev) === JSON.stringify(state) ? prev : state));
+        },
         onClose: () => stop('closed'),
       });
-      cleanups.push(tv.close);
+      cleanups.push(connection.close);
       if (abort.signal.aborted) {
         current.end();
         return;
@@ -103,7 +114,7 @@ export function useMotionSender(link, exerciseId) {
       sensors.center();
       sensors.resetReps();
       applyMode(current, nextMode, side);
-      const timer = setInterval(() => tv.send(sensors.read()), SEND_INTERVAL_MS);
+      const timer = setInterval(() => connection.send({ ...sensors.read(), follow }), SEND_INTERVAL_MS);
       cleanups.push(() => clearInterval(timer));
       setStatus('on');
       // מסך שנכבה עוצר את החיישנים
@@ -120,14 +131,15 @@ export function useMotionSender(link, exerciseId) {
   useEffect(() => () => session.current?.end(), []);
 
   useEffect(() => {
-    session.current?.sensors?.setExercise(exerciseId, getRepAxis(exerciseId));
-  }, [exerciseId]);
+    session.current?.sensors?.setExercise(currentId, getRepAxis(currentId));
+  }, [currentId]);
 
   return {
     status,
     error,
     count,
     mode,
+    tv,
     danceStep,
     lesson,
     setLesson: changeLesson,

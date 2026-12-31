@@ -2,6 +2,15 @@
 // בכל תוכנית התרגילים הגדולים קודמים לתרגילי הבידוד.
 export const STARTER_PROGRAMS = [
   {
+    id: 'starter-phone-trio',
+    name: 'חזה, פרפר ופולי עם הטלפון',
+    exerciseIds: [
+      'chest-037', // לחיצת חזה במכשיר
+      'chest-040', // פרפר במכשיר
+      'back-011', // פולי עליון
+    ],
+  },
+  {
     id: 'starter-push-arms',
     name: 'חזה, כתפיים וידיים',
     exerciseIds: [

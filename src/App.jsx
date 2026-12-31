@@ -3,6 +3,7 @@ import { useCloudSync } from './cloud/useCloudSync.js';
 import { BroadcastBar } from './components/Broadcast.jsx';
 import Header from './components/Header.jsx';
 import MobileHeader from './components/MobileHeader.jsx';
+import RepFollow from './components/RepFollow.jsx';
 import { MUSCLE_GROUPS, findExercise } from './data/exercises.js';
 import { loadState, saveState } from './data/storage.js';
 import { MAIN_USER_ID, createUser, formatWeights, loadUsers, saveUsers } from './data/users.js';
@@ -13,7 +14,6 @@ import { useBackgroundMusic } from './hooks/useBackgroundMusic.js';
 import { useRadio } from './hooks/useRadio.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import DanceInvite from './dance/DanceInvite.jsx';
-import { clearDanceRequest, useDanceRequest } from './dance/danceRequest.js';
 import AccountScreen from './screens/AccountScreen.jsx';
 import AerobicScreen from './screens/AerobicScreen.jsx';
 import BodyMapScreen from './screens/BodyMapScreen.jsx';
@@ -27,6 +27,13 @@ import TraineesScreen from './screens/TraineesScreen.jsx';
 import UsersScreen from './screens/UsersScreen.jsx';
 import WorkoutScreen from './screens/WorkoutScreen.jsx';
 import { OFFER_MAX_AGE_MS } from './motion/connection.js';
+import {
+  DANCE_REQUEST,
+  REPS_REQUEST,
+  clearRequest,
+  sendRequest,
+  usePhoneRequest,
+} from './motion/phoneRequest.js';
 import { useMotionReceiver } from './motion/useMotionReceiver.js';
 import { useMotionSender } from './motion/useMotionSender.js';
 import './styles/mobile.css';
@@ -226,10 +233,19 @@ export default function App() {
     cloud.link,
     screen === 'workout' ? workout.exerciseIds[workout.index] : null
   );
-  const subscribeMotion = useMotionReceiver(cloud.link, !mobile);
+  // הטלפון שסופר חזרות עוקב אחרי האימון שבטלוויזיה. end - אין אחרי מה לעקוב
+  const getWorkoutState = () => {
+    if (screen === 'workout') {
+      const { exerciseIds, index } = workout;
+      return { exerciseId: exerciseIds[index], index, total: exerciseIds.length };
+    }
+    const waiting = screen === 'users' || (workout && !['aerobic', 'sensors'].includes(screen));
+    return waiting ? { wait: true } : { end: true };
+  };
+  const subscribeMotion = useMotionReceiver(cloud.link, !mobile, getWorkoutState());
   const usesMotion = screen === 'workout' || screen === 'sensors';
   useEffect(() => {
-    if (!usesMotion) motion.stop();
+    if (!usesMotion && motion.mode !== 'follow') motion.stop();
   }, [usesMotion]);
 
   const broadcast = useBroadcast({
@@ -255,12 +271,50 @@ export default function App() {
   }, [mobile]);
 
   // בטלוויזיה נכנסו ל"אירובי", ומחכים ללחיצה בטלפון
-  const [danceRequest, closeDanceRequest] = useDanceRequest(cloud.link, mobile && signedIn);
+  const [danceRequest, closeDanceRequest] = usePhoneRequest(
+    cloud.link,
+    DANCE_REQUEST,
+    mobile && signedIn
+  );
   const acceptDance = (side) => {
     closeDanceRequest();
-    clearDanceRequest(cloud.link); // נעלם גם בטלפונים האחרים
+    clearRequest(cloud.link, DANCE_REQUEST); // נעלם גם בטלפונים האחרים
     setScreen('sensors');
     motion.start('dance', side);
+  };
+
+  // בטלוויזיה מתחילים אימון: בטלפון קופץ חלון, ולחיצה בו מחברת אותו לספירת החזרות
+  const canInvite =
+    !mobile &&
+    ['users', 'workout'].includes(screen) &&
+    ['synced', 'syncing'].includes(cloud.status);
+  const [phoneLive, setPhoneLive] = useState(false);
+  const phoneLiveRef = useRef(false);
+  phoneLiveRef.current = phoneLive;
+  useEffect(
+    () => subscribeMotion((pose) => setPhoneLive(Boolean(pose && (pose.follow || pose.set)))),
+    [subscribeMotion]
+  );
+  useEffect(() => {
+    if (!canInvite || phoneLiveRef.current) return undefined;
+    sendRequest(cloud.link, REPS_REQUEST).catch(() => {});
+    return () => clearRequest(cloud.link, REPS_REQUEST);
+  }, [canInvite]);
+  const invitePhone = canInvite ? () => sendRequest(cloud.link, REPS_REQUEST) : null;
+
+  const [repsRequest, closeRepsRequest] = usePhoneRequest(
+    cloud.link,
+    REPS_REQUEST,
+    mobile && signedIn
+  );
+  const following = motion.mode === 'follow' && (motion.status !== 'off' || motion.error);
+  // כשהטלפון עצמו משדר את האימון, הספירה מתחילה בכפתור שבמסך האימון
+  const repsInvited =
+    repsRequest && !danceRequest && motion.status === 'off' && broadcast.status === 'off';
+  const acceptReps = () => {
+    closeRepsRequest();
+    clearRequest(cloud.link, REPS_REQUEST);
+    motion.start('follow');
   };
 
   const getUsers = (ids) => users.filter(({ id }) => ids.includes(id));
@@ -648,6 +702,16 @@ export default function App() {
         <DanceInvite onStart={acceptDance} onClose={closeDanceRequest} />
       )}
 
+      {(following || repsInvited) && (
+        <RepFollow
+          motion={motion}
+          invited={Boolean(repsInvited)}
+          onAccept={acceptReps}
+          onDecline={closeRepsRequest}
+          onClose={motion.stop}
+        />
+      )}
+
       {screen === 'account' && <AccountScreen cloud={cloud} />}
 
       {screen === 'users' && (
@@ -657,6 +721,8 @@ export default function App() {
           programName={pendingWorkout.programName}
           onToggle={toggleUser}
           onStart={() => beginWorkout(pendingWorkout)}
+          phoneInvite={invitePhone}
+          phoneLive={phoneLive}
         />
       )}
 
@@ -668,6 +734,7 @@ export default function App() {
           onAdjustWeight={adjustWeight}
           onFinishExercise={finishExercise}
           onEndWorkout={endWorkout}
+          phoneInvite={invitePhone}
           subscribe={mobile ? null : subscribeMotion}
           motion={mobile && signedIn ? motion : null}
           onStartReps={() => {

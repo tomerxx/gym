@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
 
 /*
- * הטלוויזיה מבקשת מהטלפון להתחיל את הדמות הרוקדת, דרך השדה danceRequest בחשבון: { id, at }.
+ * הטלוויזיה מבקשת מהטלפון להתחבר אליה, דרך שדה בחשבון: { id, at }. בטלפון קופץ חלון.
  * חייבים לחיצה בטלפון, כי בלעדיה הוא לא נותן לקרוא את החיישנים.
  */
-const FIELD = 'danceRequest';
+export const DANCE_REQUEST = 'danceRequest'; // הדמות הרוקדת
+export const REPS_REQUEST = 'repsRequest'; // ספירת החזרות באימון
+
 const MAX_AGE_MS = 5 * 60 * 1000; // השעונים של המכשירים לא תמיד זהים
 
-export const sendDanceRequest = (link) =>
-  link.send(FIELD, { id: Math.random().toString(36).slice(2), at: Date.now() });
+export const sendRequest = (link, field) =>
+  link.send(field, { id: Math.random().toString(36).slice(2), at: Date.now() });
 
-export const clearDanceRequest = (link) => link.send(FIELD, {}).catch(() => {});
+export const clearRequest = (link, field) => link.send(field, {}).catch(() => {});
 
 /** הטלפון: מחזיר [id של הבקשה שמחכה או null, סגירה שלה במכשיר הזה] */
-export function useDanceRequest(link, enabled) {
+export function usePhoneRequest(link, field, enabled) {
   const [request, setRequest] = useState(null);
   const [closedId, setClosedId] = useState(null);
 
@@ -23,7 +25,7 @@ export function useDanceRequest(link, enabled) {
       return undefined;
     }
     let timer;
-    const stop = link.watch(FIELD, (next) => {
+    const stop = link.watch(field, (next) => {
       clearTimeout(timer);
       const left = next?.id ? next.at + MAX_AGE_MS - Date.now() : 0;
       setRequest(left > 0 ? next.id : null);

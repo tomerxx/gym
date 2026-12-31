@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Smartphone } from 'lucide-react';
 import DanceView from '../dance/DanceView.jsx';
-import { clearDanceRequest, sendDanceRequest } from '../dance/danceRequest.js';
+import { DANCE_REQUEST, clearRequest, sendRequest } from '../motion/phoneRequest.js';
 
 const GONE_MS = 5000; // הפסקה קצרה בחיבור לא מחזירה למסך הפתיחה
 const SENT_MS = 3000;
@@ -34,14 +34,14 @@ export default function AerobicScreen({ subscribe, link, syncStatus, onLogIn, on
 
   useEffect(() => {
     if (!online) return undefined;
-    sendDanceRequest(link).catch(() => {});
-    return () => clearDanceRequest(link);
+    sendRequest(link, DANCE_REQUEST).catch(() => {});
+    return () => clearRequest(link, DANCE_REQUEST);
   }, [online]);
 
   useEffect(() => () => clearTimeout(sentTimer.current), []);
 
   const sendAgain = () => {
-    sendDanceRequest(link)
+    sendRequest(link, DANCE_REQUEST)
       .then(() => {
         setSent(true);
         clearTimeout(sentTimer.current);
