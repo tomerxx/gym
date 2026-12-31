@@ -17,13 +17,13 @@ export function SpeakerIcon({ playing }) {
   );
 }
 
-/** התחנה שנבחרה, ליד כפתור הפליי. */
-export default function NowPlaying({ stationId, status }) {
-  if (!stationId) return null;
+/** התחנה שנבחרה, ליד כפתור הפליי. note - תוספת אחרי השם */
+export default function NowPlaying({ stationId, status, note }) {
   return (
     <span className={`now-playing${status === 'playing' ? ' now-playing--active' : ''}`}>
       <SpeakerIcon playing={status === 'playing'} />
       <bdi className="now-playing__name">{findStation(stationId).name}</bdi>
+      {note && <span className="now-playing__note">{note}</span>}
     </span>
   );
 }

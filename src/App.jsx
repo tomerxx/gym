@@ -137,7 +137,9 @@ export default function App() {
     setSummary((prev) => prev && { ...prev, userIds: keepUsers(prev.userIds, [MAIN_USER_ID]) });
   };
 
-  const radio = useRadio({ pauseWhenHidden: !mobile });
+  // בזמן שידור המוזיקה מתנגנת רק בטלוויזיה
+  const [musicOnTv, setMusicOnTv] = useState(false);
+  const radio = useRadio({ pauseWhenHidden: !mobile, muted: musicOnTv });
 
   // מה שמשודר מהטלפון: הטלוויזיה עוברת למסך שלו, עם אותן בחירות
   const [remoteCount, setRemoteCount] = useState(0);
@@ -192,7 +194,7 @@ export default function App() {
     mobile &&
     JSON.stringify({
       screen: screen === 'account' ? null : screen,
-      radio: radio.stationId && {
+      radio: !radio.idle && {
         stationId: radio.stationId,
         playing: radio.status !== 'paused',
       },
@@ -229,7 +231,10 @@ export default function App() {
     onSend: cloud.sendRemote,
     busy: motion.status === 'on',
   });
-  useEffect(() => setBroadcasting(broadcast.status !== 'off'), [broadcast.status]);
+  useEffect(() => {
+    setBroadcasting(broadcast.status !== 'off');
+    setMusicOnTv(broadcast.status === 'on');
+  }, [broadcast.status]);
 
   // טלפון שהפעיל את החיישנים פותח בטלוויזיה את המסך שלהם
   const lastOfferId = useRef(null);
@@ -514,6 +519,7 @@ export default function App() {
           stationId={radio.stationId}
           musicStatus={radio.status}
           onToggleMusic={radio.toggle}
+          onChangeStation={radio.changeStation}
           syncStatus={cloud.status}
           broadcast={broadcast}
           canGoBack={depth > 0}
