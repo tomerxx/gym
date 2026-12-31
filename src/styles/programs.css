@@ -37,6 +37,7 @@
 
 /* הכרטיס: לחיצה עליו בוחרת תוכנית, ובצד שמאל שלו הלב של המועדפות */
 .program__card {
+  position: relative;
   display: flex;
   flex: 1;
   align-items: center;
@@ -44,6 +45,30 @@
   border: 2px solid var(--border-strong);
   border-radius: 14px;
   background-color: var(--bg);
+}
+
+/* מסגרת הפוקוס מקיפה את כל הכרטיס, גם כשעומדים על הלב. transform היה מצמצם אותה לכפתור עצמו */
+.program__select:focus-visible,
+.program__card .favorite-button:focus-visible {
+  outline: none;
+  transform: none;
+}
+
+.program__select:focus-visible::after,
+.program__card .favorite-button:focus-visible::after {
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  outline: 4px solid var(--accent);
+  outline-offset: 3px;
+  content: '';
+  pointer-events: none;
+}
+
+/* כשעומדים על הלב, גם הוא עצמו מסומן */
+.program__card .favorite-button:focus-visible {
+  background-color: var(--accent);
+  color: var(--bg);
 }
 
 .program__select {
