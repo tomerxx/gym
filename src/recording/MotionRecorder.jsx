@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Circle, Send, Square, Trash2 } from 'lucide-react';
 import { EXERCISES, MUSCLE_GROUPS, findExercise } from '../data/exercises.js';
+import { createSignal } from '../motion/signal.js';
 import { openRecorder } from './recorder.js';
 import { deleteRecording, loadRecordings, saveRecording } from './recordingStore.js';
 import { shareRecordings } from './shareRecordings.js';
@@ -33,30 +34,6 @@ const MESSAGES = {
   storage: 'לא הצלחתי לשמור בטלפון. אולי אין מקום פנוי.',
   downloaded: 'הקובץ ירד לתיקיית ההורדות. אפשר לצרף אותו לשיחה.',
 };
-
-// הטלפון על היד ולא רואים את המסך, ולכן יש צליל ורטט
-function createSignal() {
-  let audio = null;
-  try {
-    audio = new AudioContext();
-  } catch {
-    // בלי צליל
-  }
-  return {
-    play(frequency, seconds) {
-      navigator.vibrate?.(seconds * 1000);
-      if (!audio) return;
-      const tone = audio.createOscillator();
-      const volume = audio.createGain();
-      volume.gain.value = 0.25;
-      tone.frequency.value = frequency;
-      tone.connect(volume).connect(audio.destination);
-      tone.start();
-      tone.stop(audio.currentTime + seconds);
-    },
-    close: () => audio?.close().catch(() => {}),
-  };
-}
 
 const formatSeconds = (seconds) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
