@@ -13,6 +13,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { createCharacter } from './character.js';
+import { createDog } from './dog.js';
 import { createFatigue } from './fatigue.js';
 import { createGroove } from './groove.js';
 import { createLesson } from './lesson.js';
@@ -23,6 +24,8 @@ const BACKSTAGE_X = -7.5;
 const WALK_SPEED = 2.6;
 const GREET_SECONDS = 1.8;
 const BOY_X = 0.55; // בשיעור. מימינו מקום לשם התנועה
+const DOG_ALONE = { x: -1.95, z: 0.5 };
+const DOG_LESSON = { x: -1.3, z: 1 }; // בין המדריכה לתלמיד
 const TILES = 10;
 const FOLLOW = 20; // כמה היד צמודה לטלפון
 const OTHER_FOLLOW = 7; // היד השנייה מתעכבת קצת, כדי שלא תיראה כמו מראה מושלמת
@@ -89,7 +92,10 @@ export function createDanceScene(container, onLesson) {
   const girl = createCharacter('girl');
   girl.root.position.x = BACKSTAGE_X;
   girl.root.visible = false;
-  scene.add(new AmbientLight('#ffffff', 1.5), key, back, floor, boy.root, girl.root);
+  const dog = createDog();
+  dog.root.position.set(DOG_ALONE.x, 0, DOG_ALONE.z);
+  dog.root.rotation.y = 0.5; // פונה קצת אל הילד
+  scene.add(new AmbientLight('#ffffff', 1.5), key, back, floor, boy.root, girl.root, dog.root);
 
   const groove = createGroove();
   const fatigue = createFatigue();
@@ -217,7 +223,16 @@ export function createDanceScene(container, onLesson) {
         : null;
     animateGirl(seconds, guide);
     const { position } = boy.root;
-    position.x += ((wanted ? BOY_X : 0) - position.x) * (1 - Math.exp(-2.5 * seconds));
+    const moving = 1 - Math.exp(-2.5 * seconds);
+    position.x += ((wanted ? BOY_X : 0) - position.x) * moving;
+    const dogPlace = wanted ? DOG_LESSON : DOG_ALONE;
+    dog.root.position.x += (dogPlace.x - dog.root.position.x) * moving;
+    dog.root.position.z += (dogPlace.z - dog.root.position.z) * moving;
+    dog.update({
+      time,
+      phase: guide ? guide.beat : beat.phase,
+      groovy: resting ? 0 : guide ? Math.max(groovy, 0.6) : groovy,
+    });
 
     if (resting) {
       height = 0;
@@ -250,7 +265,7 @@ export function createDanceScene(container, onLesson) {
     moveBody(boy, { time, phase: guide ? guide.beat : beat.phase, groovy, turn, height, bored });
     look.set(local.x * 0.8, dancing ? local.y * 0.6 : 0, 0);
     if (guide && bored) look.set(-1, 0, 0); // מציץ במדריכה
-    boy.setFace(time, dancing ? energy : 0.2, look);
+    boy.setFace(time, dancing ? Math.max(energy, 0.3) : 0.3, look);
     updateFloor(guide ? guide.beat : beat.phase, guide ? 0.7 : 0.25 + energy * 0.75);
   };
 

@@ -7,6 +7,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  PlaneGeometry,
   Quaternion,
   SphereGeometry,
   TorusGeometry,
@@ -152,6 +153,25 @@ function createPigtails(materials) {
   });
 }
 
+const SMILE_Y = 0.33;
+const smileTop = (u) => 0.1 * u * u;
+const smileBottom = (u) => smileTop(u) - 0.17 * (1 - u * u);
+
+/** חלק מהחיוך, צמוד לעיגול של הפנים. from, to - מלמטה (0) למעלה (1). width - חצי הרוחב */
+function smilePart(material, { from = 0, to = 1, width = 0.235, reach = 1, lift }) {
+  const geometry = new PlaneGeometry(2, 1, 28, 6);
+  const { position } = geometry.attributes;
+  for (let i = 0; i < position.count; i += 1) {
+    const u = position.getX(i) * reach;
+    const v = from + (position.getY(i) + 0.5) * (to - from);
+    const x = u * width;
+    const y = smileBottom(u) + (smileTop(u) - smileBottom(u)) * v;
+    const up = y + SMILE_Y - 0.6; // ביחס למרכז הראש
+    position.setXYZ(i, x, y, 0.94 * Math.sqrt(0.66 ** 2 - x * x - up * up) + lift);
+  }
+  return new Mesh(geometry, material);
+}
+
 function createHead(materials, girl) {
   const head = new Group();
   const skull = mesh(new SphereGeometry(0.66, 36, 28), materials.skin, 0, 0.6, 0);
@@ -199,20 +219,24 @@ function createHead(materials, girl) {
     head.add(eye, cheek, brow);
   }
   const nose = mesh(new SphereGeometry(0.085, 16, 12), materials.nose, 0, 0.5, 0.65);
-  const smile = mesh(new TorusGeometry(0.17, 0.028, 8, 24, Math.PI), black, 0, 0.36, 0.585);
-  smile.rotation.set(0.35, 0, Math.PI);
-  const flat = mesh(new CapsuleGeometry(0.026, 0.2, 4, 8), black, 0.03, 0.29, 0.6);
-  flat.rotation.z = Math.PI / 2 + 0.12;
   const open = new Group();
   open.position.set(0, 0.27, 0.56);
   open.rotation.x = 0.35;
   const hole = mesh(new SphereGeometry(0.2, 22, 16), black);
   hole.scale.set(1, 0.85, 0.35);
-  const tongue = mesh(new SphereGeometry(0.11, 16, 12), new MeshBasicMaterial({ color: '#f43f5e' }), 0, -0.08, 0.04);
-  tongue.scale.set(1.1, 0.6, 0.4);
+  const tongue = mesh(new SphereGeometry(0.11, 16, 12), new MeshBasicMaterial({ color: '#f43f5e' }), 0.05, -0.2, 0.1);
+  tongue.scale.set(1.1, 1.5, 0.4);
   const teeth = mesh(new BoxGeometry(0.2, 0.05, 0.03), shine, 0, 0.115, 0.055);
   open.add(hole, tongue, teeth);
-  head.add(nose, smile, flat, open);
+  // חיוך רחב עם שיניים
+  const grin = new Group();
+  grin.position.y = SMILE_Y;
+  grin.add(
+    smilePart(new MeshBasicMaterial({ color: '#7f1d3a' }), { lift: 0.015 }),
+    smilePart(new MeshBasicMaterial({ color: '#fb7185' }), { to: 0.36, reach: 0.6, lift: 0.02 }),
+    smilePart(shine, { from: 0.56, to: 0.97, reach: 0.93, lift: 0.025 })
+  );
+  head.add(nose, open, grin);
 
   // טיפות זיעה, רק כשעייפים
   const water = new MeshStandardMaterial({ color: '#7dd3fc', roughness: 0.15 });
@@ -227,10 +251,10 @@ function createHead(materials, girl) {
   let blinkAt = 2;
   return {
     head,
-    /** mood - 0 משועמם, 1 מאושר. look - לאן מסתכלים. tired - פרצוף מותש, עם לשון בחוץ */
+    /** מחייכים תמיד, חוץ מכשעייפים. mood - 0 רגוע, 1 מאושר. look - לאן מסתכלים. tired - פרצוף מותש, עם לשון בחוץ */
     setFace(time, mood, look, tired = false) {
       if (time > blinkAt + 0.13) blinkAt = time + 1.5 + Math.random() * 3;
-      const opened = tired ? 0.36 + Math.sin(time * 2) * 0.1 : 0.5 + Math.min(mood * 5, 1) * 0.5;
+      const opened = tired ? 0.36 + Math.sin(time * 2) * 0.1 : 1;
       const lids = time > blinkAt ? 0.08 : opened;
       eyes.forEach(({ group, pupil, spark }) => {
         group.scale.y += (lids - group.scale.y) * 0.5;
@@ -242,14 +266,12 @@ function createHead(materials, girl) {
       brows.forEach(({ part, side }) => {
         part.position.y = tired ? 0.86 : 0.88 + mood * 0.12;
         const tilt = tired ? 0.55 : 0.25;
-        part.rotation.z = Math.PI / 2 - side * (mood < 0.1 && !tired ? -0.2 : tilt);
+        part.rotation.z = Math.PI / 2 - side * tilt;
       });
-      open.visible = tired || mood > 0.38;
-      smile.visible = !open.visible && mood > 0.08;
-      flat.visible = !open.visible && !smile.visible;
-      open.scale.y = tired ? 0.85 + Math.sin(time * 9) * 0.12 : 0.6 + mood * 0.6;
-      tongue.position.set(tired ? 0.05 : 0, tired ? -0.2 : -0.08, tired ? 0.1 : 0.04);
-      tongue.scale.y = tired ? 1.5 : 0.6;
+      open.visible = tired; // פה פתוח רק כשמתנשפים
+      open.scale.y = 0.85 + Math.sin(time * 9) * 0.12;
+      grin.visible = !tired;
+      grin.scale.y = 0.75 + Math.min(mood, 1) * 0.35;
       sweat.forEach(({ drop, x, y, delay }) => {
         const part = (time * 0.9 + delay) % 1;
         drop.visible = tired;

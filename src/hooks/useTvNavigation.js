@@ -31,7 +31,8 @@ function findNearest(root, current, direction) {
     if (el === current) continue;
     if (isFloating(el, current)) continue;
     // כפתור צדדי בכותרת: מגיעים אליו רק מתוכה, בחץ שמאלה אחרי הכפתור האחרון
-    if (el.matches('[data-header-only]') && !current.closest('header')) continue;
+    const sideButton = el.matches('[data-header-only]');
+    if (sideButton && !(direction === 'left' && current.closest('header'))) continue;
     // לתפריט העליון מגיעים רק בחץ למעלה. בלי זה, חץ לצד שאין בו כלום קופץ אליו
     if (horizontal && el.closest('header') !== current.closest('header')) continue;
     // למעלה ולמטה נשארים באותה עמודה. בין עמודות עוברים רק לצדדים
