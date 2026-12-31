@@ -93,9 +93,14 @@
 }
 
 .header__music .now-playing {
-  max-width: 144px;
-  padding-inline: 8px 12px;
+  max-width: 134px;
+  padding-inline: 6px 10px;
   font-size: 17px;
+}
+
+/* חיצים צרים, כדי שהתפריט יישאר בשורה אחת */
+.header__music .music-controls__arrow {
+  width: 28px;
 }
 
 .header__resume {
@@ -106,19 +111,6 @@
   border-color: var(--border-strong);
   background-color: var(--bg);
   color: #e2e8f0;
-}
-
-.header__music-toggle {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin-inline-start: 6px;
-  padding: 0;
-  border-radius: 50%;
-  background-color: var(--bg);
-  color: var(--music);
 }
 
 .header__version {

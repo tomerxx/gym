@@ -1,7 +1,7 @@
 import React from 'react';
 import AccountButton from './AccountButton.jsx';
 import Clock from './Clock.jsx';
-import MusicToggle from './MusicToggle.jsx';
+import MusicControls from './MusicControls.jsx';
 import NowPlaying from './NowPlaying.jsx';
 import PhoneButton from './PhoneButton.jsx';
 import { SECTIONS } from '../data/theme.js';
@@ -22,6 +22,7 @@ export default function Header({
   stationId,
   musicStatus,
   onToggleMusic,
+  onChangeStation,
   syncStatus,
   canResume,
   canGoBack,
@@ -62,16 +63,12 @@ export default function Header({
         {/* המוזיקה, הפליי והתחנה תחומים יחד ברקע אחד */}
         <div className="header__music">
           {renderTab(MUSIC_TAB)}
-          {stationId && (
-            <>
-              <MusicToggle
-                status={musicStatus}
-                onToggle={onToggleMusic}
-                className="header__music-toggle"
-              />
-              <NowPlaying stationId={stationId} status={musicStatus} />
-            </>
-          )}
+          <MusicControls
+            status={musicStatus}
+            onToggle={onToggleMusic}
+            onChange={onChangeStation}
+          />
+          <NowPlaying stationId={stationId} status={musicStatus} />
         </div>
         {canResume && (
           <button type="button" className="btn header__resume" aria-label="המשך אימון" onClick={() => onNavigate('workout')}>

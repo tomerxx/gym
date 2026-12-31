@@ -18,6 +18,13 @@
   white-space: nowrap;
 }
 
+.now-playing__note {
+  flex-shrink: 0;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .speaker {
   flex-shrink: 0;
   width: 26px;
