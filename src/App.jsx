@@ -19,6 +19,7 @@ import { useBroadcast } from './hooks/useBroadcast.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
 import { useBackgroundMusic } from './hooks/useBackgroundMusic.js';
 import { useRadio } from './hooks/useRadio.js';
+import { IS_COMPUTER } from './data/device.js';
 import { useTvNavigation } from './hooks/useTvNavigation.js';
 import DanceInvite from './dance/DanceInvite.jsx';
 import AccountScreen from './screens/AccountScreen.jsx';
@@ -174,7 +175,7 @@ export default function App() {
 
   // בזמן שידור המוזיקה מתנגנת רק בטלוויזיה
   const [musicOnTv, setMusicOnTv] = useState(false);
-  const radio = useRadio({ pauseWhenHidden: !mobile, muted: musicOnTv });
+  const radio = useRadio({ pauseWhenHidden: !mobile && !IS_COMPUTER, muted: musicOnTv });
   useBackgroundMusic(radio, mobile && !musicOnTv);
 
   // מה שמשודר מהטלפון: הטלוויזיה עוברת למסך שלו, עם אותן בחירות

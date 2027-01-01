@@ -210,7 +210,8 @@ export function useRadio({ pauseWhenHidden, muted = false }) {
     };
   }, [connect]);
 
-  // בטלוויזיה המוזיקה נעצרת כשיוצאים מהאפליקציה וחוזרת איתה. בטלפון היא ממשיכה גם במסך כבוי
+  // בטלוויזיה המוזיקה נעצרת כשיוצאים מהאפליקציה וחוזרת איתה.
+  // בטלפון היא ממשיכה גם במסך כבוי, ובמחשב גם בכרטיסייה אחרת או בחלון ממוזער
   useEffect(() => {
     if (!pauseWhenHidden) return undefined;
     const handleVisibility = () => {
